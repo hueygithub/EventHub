@@ -11,6 +11,7 @@
 * Ansh Anand Parekh (s4060237)
 * Vidhathra Dharan (s3944867)
 * Hieu Nguyen (s3952783)
+* Hayley Doan (s4093405)
 
 ## Records
 
