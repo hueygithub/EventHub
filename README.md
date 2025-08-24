@@ -15,6 +15,7 @@
 ## Records
 
 * Github repository: https://github.com/cosc2299-2025/team-project-group-p03-06
-* Github Project Board : https://github.com/orgs/cosc2299-2025/projects/81
+* Github Project Board: https://github.com/orgs/cosc2299-2025/projects/81
+* Microsoft Teams: https://teams.microsoft.com/l/team/19%3AKq05HuuEELSn_G_Ni1kuci1l5THfCcEIJ3lQyyFsiak1%40thread.tacv2/conversations?groupId=35284cce-f30f-4979-be7c-0338b037a45e&tenantId=d1323671-cdbe-4417-b4d4-bdb24b51316b
 
 See [Instructions](INSTRUCTIONS.md)
