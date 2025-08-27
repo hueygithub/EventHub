@@ -1,5 +1,7 @@
+-- Create database
 CREATE DATABASE IF NOT EXISTS eventhub;
 
+-- Use database
 USE eventhub;
 
 -- User-related tables
