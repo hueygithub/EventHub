@@ -1,0 +1,43 @@
+package au.edu.rmit.sept.webapp.event.models;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public class Event {
+    private Integer eventId;
+    private Integer organiser;
+    private String name;
+    private String description;
+    private LocalDateTime date;
+    private String location;
+    private Integer capacity;
+    private BigDecimal price;
+    private EventStatus status;
+
+    public Integer getEventId() { return eventId; }
+    public void setEventId(Integer eventId) { this.eventId = eventId; }
+
+    public Integer getOrganiser() { return organiser; }
+    public void setOrganiser(Integer organiser) { this.organiser = organiser; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public LocalDateTime getDate() { return date; }
+    public void setDate(LocalDateTime date) { this.date = date; }
+
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
+
+    public Integer getCapacity() { return capacity; }
+    public void setCapacity(Integer capacity) { this.capacity = capacity; }
+
+    public BigDecimal getPrice() { return price; }
+    public void setPrice(BigDecimal price) { this.price = price; }
+
+    public EventStatus getStatus() { return status; }
+    public void setStatus(EventStatus status) { this.status = status; }
+}

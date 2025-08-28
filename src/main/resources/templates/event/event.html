@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Events</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #ddd; vertical-align: top; }
+    th { text-align: left; }
+    .muted { color: #666; font-size: 0.9rem; }
+    .pill { padding: 3px 8px; border-radius: 12px; background: #eee; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<h1>All Events</h1>
+
+<table>
+  <thead>
+  <tr>
+    <th>Name</th>
+    <th>Date</th>
+    <th>Location</th>
+    <th>Capacity</th>
+    <th>Price</th>
+    <th>Status</th>
+    <th>Description</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="event : ${events}">
+    <td>
+      <strong th:text="${event.name}">Event name</strong><br/>
+      <span class="muted">Organiser ID: <span th:text="${event.organiser}">1</span></span>
+    </td>
+    <td th:text="${#temporals.format(event.date, 'yyyy-MM-dd HH:mm')}">2025-08-21 18:00</td>
+    <td th:text="${event.location}">Location</td>
+    <td th:text="${event.capacity}">100</td>
+    <td th:text="${event.price}">0.00</td>
+    <td><span class="pill" th:text="${event.status}">ACTIVE</span></td>
+    <td th:text="${event.description}">Description</td>
+  </tr>
+  </tbody>
+</table>
+
+</body>
+</html>
