@@ -3,6 +3,7 @@ package au.edu.rmit.sept.webapp.event.models;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+// Event Attributes
 public class Event {
     private Integer eventId;
     private Integer organiser;
@@ -13,6 +14,7 @@ public class Event {
     private Integer capacity;
     private BigDecimal price;
     private EventStatus status;
+    private String imageUrl;
 
     public Integer getEventId() { return eventId; }
     public void setEventId(Integer eventId) { this.eventId = eventId; }
@@ -40,4 +42,8 @@ public class Event {
 
     public EventStatus getStatus() { return status; }
     public void setStatus(EventStatus status) { this.status = status; }
+
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }

@@ -1,0 +1,12 @@
+/* simple, clean look close to your mockup */
+.event-card { border-radius: 16px; overflow: hidden; }
+.card-body {padding-top: 0.8rem; }
+.event-img  { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.card-footer { padding-top: 0.8rem; padding-bottom:0.8rem;}
+
+.club-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}

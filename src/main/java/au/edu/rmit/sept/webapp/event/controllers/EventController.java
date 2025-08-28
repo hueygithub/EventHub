@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import java.util.List;
 
+// Event controller returns events to event homepage.
 @Controller
 public class EventController {
 

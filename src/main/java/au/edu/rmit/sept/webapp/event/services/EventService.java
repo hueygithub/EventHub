@@ -17,7 +17,7 @@ public class EventService {
     }
 
     public List<Event> getAllEvents() {
-        // Use visible by default
+        // Return visible events
         return repository.findAllVisible();
     }
 }

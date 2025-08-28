@@ -16,25 +16,14 @@ public class EventRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    // Show “visible” events (exclude deleted). Adjust if you want truly all.
+    // Only show visible events
     public List<Event> findAllVisible() {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`
+                   `Location`,`Capacity`,`Price`,`Status`, 'ImageUrl'
             FROM `Event`
-            WHERE `Status` <> 'deleted'
-            ORDER BY `Date` DESC
-            """;
-        return jdbcTemplate.query(sql, rowMapper);
-    }
-
-    // If you really want every row including deleted, use this.
-    public List<Event> findAllIncludingDeleted() {
-        String sql = """
-            SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`
-            FROM `Event`
-            ORDER BY `Date` DESC
+            WHERE `Status` <> 'deleted' AND `Date` >= NOW()
+            ORDER BY `Date` ASC
             """;
         return jdbcTemplate.query(sql, rowMapper);
     }

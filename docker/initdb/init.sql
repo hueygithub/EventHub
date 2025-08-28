@@ -10,7 +10,8 @@ CREATE TABLE User (
     Name VARCHAR(100) NOT NULL,
     DOB DATE,
     Email VARCHAR(150) UNIQUE NOT NULL,
-    Password VARCHAR(255) NOT NULL
+    Password VARCHAR(255) NOT NULL,
+    ImageUrl VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE Admin (
@@ -62,6 +63,7 @@ CREATE TABLE Event (
     Capacity INT,
     Price DECIMAL(10,2) DEFAULT 0.00,
     Status ENUM('active','cancelled','deleted') DEFAULT 'active',
+    ImageUrl VARCHAR(512) NULL,
     FOREIGN KEY (Organiser) REFERENCES User(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -114,6 +116,16 @@ CREATE TABLE Feedback (
     FOREIGN KEY (UserID) REFERENCES User(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+
+-- Images / Media
+CREATE TABLE Image (
+    ImageID INT AUTO_INCREMENT PRIMARY KEY,
+    EventID INT,
+    Image LONGBLOB,
+    Status ENUM('visible','hidden','removed') DEFAULT 'visible',
+    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE Report (
     ReportID INT AUTO_INCREMENT PRIMARY KEY,
     UserID INT,
@@ -130,14 +142,6 @@ CREATE TABLE Report (
     FOREIGN KEY (ImageID) REFERENCES Image(ImageID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- Images / Media
-CREATE TABLE Image (
-    ImageID INT AUTO_INCREMENT PRIMARY KEY,
-    EventID INT,
-    Image LONGBLOB,
-    Status ENUM('visible','hidden','removed') DEFAULT 'visible',
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
-) ENGINE=InnoDB;
 
 -- Notifications
 CREATE TABLE Notification (

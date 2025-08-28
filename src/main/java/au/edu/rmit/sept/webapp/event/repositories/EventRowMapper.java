@@ -36,6 +36,9 @@ public class EventRowMapper implements RowMapper<Event> {
                 : EventStatus.valueOf(statusStr.toUpperCase());
         e.setStatus(status);
 
+        e.setImageUrl(rs.getString("ImageUrl"));
+
+
         return e;
     }
 }

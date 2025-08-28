@@ -1,0 +1,17 @@
+.brand-mid { font-size: 1.75rem; line-height: 1.1; white-space: nowrap; }
+
+.searchbar {
+  display: flex; align-items: center; gap: 0;
+  border: 1px solid #d0d5dd; border-radius: 9999px; overflow: hidden;
+  height: 44px;
+  flex: 0 1 clamp(320px, 40vw, 560px);
+  width: auto;
+}
+.searchbar-input { flex: 1 1 auto; border: none; outline: 0; padding: 0 14px 0 16px; height: 100%; font-size: .95rem; }
+.searchbar-segment { appearance: none; background: #fff; border: none; border-left: 1px solid #d0d5dd; padding: 0 12px; height: 100%; font-size: .95rem; color: #344054; }
+.searchbar-button { display: grid; place-items: center; height: 100%; width: 48px; border: none; border-left: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
+
+.navbar { padding-left: 0; padding-right: 0;}
+.nav-gap { margin-bottom: 1.5rem; }
+
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #eee; }
