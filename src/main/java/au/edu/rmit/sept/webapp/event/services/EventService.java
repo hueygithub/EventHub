@@ -10,14 +10,16 @@ import java.util.List;
 @Service
 public class EventService {
 
+    // Create repository
     private final EventRepository repository;
 
+    // Initialize repository
     public EventService(EventRepository repository) {
         this.repository = repository;
     }
 
+    // Return visible events
     public List<Event> getAllEvents() {
-        // Return visible events
         return repository.findAllVisible();
     }
 }

@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 
+// Map each event to a row and return it using rowmapper
 public class EventRowMapper implements RowMapper<Event> {
     @Override
     public Event mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -18,7 +19,6 @@ public class EventRowMapper implements RowMapper<Event> {
         e.setName(rs.getString("Name"));
         e.setDescription(rs.getString("Description"));
 
-        // MySQL DATETIME -> LocalDateTime
         LocalDateTime dt = rs.getTimestamp("Date").toLocalDateTime();
         e.setDate(dt);
 

@@ -12,12 +12,17 @@ import java.util.List;
 @Controller
 public class EventController {
 
+    // Initialize event service
     private final EventService service;
-
     public EventController(EventService service) {
         this.service = service;
+
     }
+
+    // Page event
     @GetMapping("/event")
+    
+    // List all the events
     public String listEvents(Model model) {
         List<Event> events = service.getAllEvents();
         model.addAttribute("events", events);
