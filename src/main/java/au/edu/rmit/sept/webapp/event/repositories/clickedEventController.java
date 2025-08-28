@@ -1,5 +1,5 @@
 package au.edu.rmit.sept.webapp.event.repositories;
 
-public class repository {
+public class clickedEventController {
     
 }
