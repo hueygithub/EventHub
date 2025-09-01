@@ -26,14 +26,13 @@
       </div>
 
       <!-- tags -->
-      <div class="mb-3 d-flex flex-wrap gap-2">
-        <span
-          class="badge rounded-pill text-bg-light"
-          th:each="t : ${vm.tags}"
-          th:text="${t}"
-          >Tag</span
-        >
-      </div>
+        <div class="tags mb-3">
+        <span class="tag-chip"
+                th:each="t,iter : ${vm.tags}"
+                th:text="${t}"
+                th:classappend="' tag-c' + ${iter.index % 6}">
+        </span>
+        </div>
 
       <div class="row g-4">
         <!-- left -->
