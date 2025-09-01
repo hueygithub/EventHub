@@ -1,7 +1,7 @@
 package au.edu.rmit.sept.webapp.event.repositories;
 
-import au.edu.rmit.sept.webapp.event.models.Event;
-import au.edu.rmit.sept.webapp.event.models.EventStatus;
+import au.edu.rmit.sept.webapp.event.models.EventModel;
+import au.edu.rmit.sept.webapp.event.models.EventStatusModel;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.math.BigDecimal;
@@ -10,10 +10,10 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 
 // Map each event to a row and return it using rowmapper
-public class EventRowMapper implements RowMapper<Event> {
+public class EventRowMapper implements RowMapper<EventModel> {
     @Override
-    public Event mapRow(ResultSet rs, int rowNum) throws SQLException {
-        Event e = new Event();
+    public EventModel mapRow(ResultSet rs, int rowNum) throws SQLException {
+        EventModel e = new EventModel();
         e.setEventId(rs.getInt("EventID"));
         e.setOrganiser(rs.getInt("Organiser"));
         e.setName(rs.getString("Name"));
@@ -31,9 +31,9 @@ public class EventRowMapper implements RowMapper<Event> {
         e.setPrice(price == null ? BigDecimal.ZERO : price);
 
         String statusStr = rs.getString("Status");
-        EventStatus status = (statusStr == null)
-                ? EventStatus.ACTIVE
-                : EventStatus.valueOf(statusStr.toUpperCase());
+        EventStatusModel status = (statusStr == null)
+                ? EventStatusModel.ACTIVE
+                : EventStatusModel.valueOf(statusStr.toUpperCase());
         e.setStatus(status);
 
         e.setImageUrl(rs.getString("ImageUrl"));

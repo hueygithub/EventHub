@@ -1,0 +1,49 @@
+.object-cover { object-fit: cover; }
+.ratio-21x9 { --bs-aspect-ratio: calc(100% * 9 / 21); }
+.badge { font-weight: 500; }
+.share-btns .btn { display:inline-flex; align-items:center; }
+.share-icon {width: 18px; height: 18px; display: block; }
+.share-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.share-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  text-decoration: none;
+  line-height: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+}
+
+/* brand backgrounds (circle colors) */
+.share-x        { background: #000000; }
+.share-reddit   { background: #FF4500; }   /* Reddit orange */
+.share-wa       { background: #25D366; }   /* WhatsApp green */
+.share-imessage { background: #34C759; }   /* Messages green */
+.share-discord  { background: #5865F2; }   /* Discord purple */
+
+/* the white glyph inside the circle */
+.share-glyph {
+  width: 28px;
+  height: 28px;
+  background: #fff;
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+}
+
+/* point each circle to the right SVG */
+.share-x .share-glyph        { --icon: url("/icons/x.svg"); }
+.share-reddit .share-glyph   { --icon: url("/icons/reddit-new.svg"); }
+.share-wa .share-glyph       { --icon: url("/icons/whatsapp.svg"); }
+.share-imessage .share-glyph { --icon: url("/icons/imessage.svg"); }
+.share-discord .share-glyph  { --icon: url("/icons/discord.svg"); }
+
+.share-btn:hover { filter: brightness(0.95); }
+.share-btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+

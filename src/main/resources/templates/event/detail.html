@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title th:text="${vm.event.name}">Event</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="stylesheet"
+      th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}"
+    />
+    <link rel="stylesheet" th:href="@{/css/nav.css}" />
+    <link rel="stylesheet" th:href="@{/css/event-detail.css}" />
+  </head>
+  <body class="bg-light">
+    <div th:replace="~{common/navbar :: navbar}"></div>
+
+    <main class="container my-4">
+      <!-- hero -->
+      <div class="ratio ratio-21x9 rounded-3 overflow-hidden shadow-sm mb-3">
+        <img
+          th:src="${#strings.isEmpty(vm.event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${vm.event.imageUrl}"
+          alt="cover"
+          class="w-100 h-100 object-cover"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+
+      <!-- tags -->
+      <div class="mb-3 d-flex flex-wrap gap-2">
+        <span
+          class="badge rounded-pill text-bg-light"
+          th:each="t : ${vm.tags}"
+          th:text="${t}"
+          >Tag</span
+        >
+      </div>
+
+      <div class="row g-4">
+        <!-- left -->
+        <div class="col-lg-8">
+          <h2 class="fw-semibold mb-1" th:text="${vm.event.name}">
+            Event name
+          </h2>
+
+          <div class="text-muted mb-3">
+            <span
+              th:text="${#temporals.format(vm.event.date, 'EEEE, d MMMM yyyy h:mm a')}"
+              >Date</span
+            >
+            <span class="mx-2">•</span>
+            <span
+              ><span class="me-1">📍</span
+              ><span th:text="${vm.event.location}">Location</span></span
+            >
+            <span class="mx-2">•</span>
+            <span
+              th:text="${(vm.event.price == null or vm.event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(vm.event.price, 0, 'COMMA', 2, 'POINT')}"
+              >Free</span
+            >
+          </div>
+
+          <h5 class="mb-2">About</h5>
+          <div class="card shadow-sm mb-4">
+            <div class="card-body">
+              <p class="mb-0" th:text="${vm.event.description}">
+                Event description...
+              </p>
+            </div>
+          </div>
+
+          <h5 class="mb-2">Location</h5>
+          <div class="card shadow-sm mb-4">
+            <div class="ratio ratio-16x9">
+              <iframe
+                th:if="${vm.mapEmbedUrl != null}"
+                th:src="${vm.mapEmbedUrl}"
+                style="border:0;"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+              <div
+                th:if="${vm.mapEmbedUrl == null}"
+                class="d-flex align-items-center justify-content-center text-muted"
+              >
+                No map
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="small text-muted" th:text="${vm.event.location}">
+                Address
+              </div>
+            </div>
+          </div>
+
+          <h5 class="mb-2">More Events</h5>
+          <div class="row g-3">
+            <div
+              class="col-12 col-md-6 col-lg-4"
+              th:each="e : ${vm.moreEvents}"
+            >
+              <a
+                class="text-decoration-none text-reset d-block"
+                th:href="@{/events/{id}(id=${e.eventId})}"
+              >
+                <div class="card h-100 shadow-sm">
+                  <div class="ratio ratio-16x9">
+                    <img
+                      th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+                      class="w-100 h-100 object-cover"
+                      alt="event"
+                      referrerpolicy="no-referrer"
+                    />
+                  </div>
+                  <div class="card-body py-2">
+                    <div
+                      class="small text-muted"
+                      th:text="${#temporals.format(e.date, 'EEE, d MMM')}"
+                    >
+                      Date
+                    </div>
+                    <div class="fw-semibold text-truncate" th:text="${e.name}">
+                      Event Name
+                    </div>
+                    <div
+                      class="small text-muted text-truncate"
+                      th:text="${e.location}"
+                    >
+                      Location
+                    </div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: organiser hard-coded for now -->
+        <div class="col-lg-4">
+          <div class="card shadow-sm mb-3">
+            <div class="card-body">
+              <div class="d-flex align-items-center mb-3">
+                <img
+                  th:src="@{/images/club-placeholder.jpg}"
+                  class="rounded-circle me-3"
+                  width="56"
+                  height="56"
+                  style="object-fit:cover"
+                  alt="club"
+                />
+                <div>
+                  <div class="fw-semibold">RMIT Club</div>
+                  <div class="small text-muted">Student Organisation</div>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2 mb-3">
+                <a
+                  class="btn btn-danger"
+                  th:href="@{'/events/' + ${vm.event.eventId} + '/tickets'}"
+                  >Buy Tickets ›</a
+                >
+                <a class="btn btn-outline-secondary">Contact Host</a>
+              </div>
+
+              <div>
+                <div class="small text-muted mb-1">1,240 Members</div>
+                <p class="small mb-0">
+                  We host meetups and campus activities across the semester.
+                  Everyone is welcome—no experience needed.
+                </p>
+              </div>
+
+              <!-- Share via DM -->
+              <div class="mt-3">
+                <div class="small text-muted mb-2 text-center">
+                  Share via DM
+                </div>
+
+                <div class="share-row">
+                  <a
+                    class="share-btn share-x"
+                    th:href="|https://twitter.com/messages/compose?text=${shareTextEnc}|"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Share via X DM"
+                  >
+                    <span class="share-glyph" aria-hidden="true"></span>
+                  </a>
+
+                  <a
+                    class="share-btn share-reddit"
+                    th:href="|https://www.reddit.com/message/compose/?message=${shareTextEnc}|"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Share via Reddit DM"
+                  >
+                    <span class="share-glyph" aria-hidden="true"></span>
+                  </a>
+
+                  <a
+                    class="share-btn share-wa"
+                    th:href="|https://wa.me/?text=${shareTextEnc}|"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Share via WhatsApp"
+                  >
+                    <span class="share-glyph" aria-hidden="true"></span>
+                  </a>
+
+                  <button
+                    class="share-btn share-imessage"
+                    id="shareNative"
+                    type="button"
+                    aria-label="Share via Messages"
+                  >
+                    <span class="share-glyph" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+
+              <script th:inline="javascript">
+                (function () {
+                  const btn = document.getElementById('shareNative');
+                  if (!btn) return;
+
+                  const text = /*[[${shareText}]]*/ '';
+                  const url = /*[[${shareUrl}]]*/ window.location.href;
+
+                  if (navigator.share) {
+                    btn.addEventListener('click', () => {
+                      navigator
+                        .share({ title: document.title, text, url })
+                        .catch(() => {});
+                    });
+                    return;
+                  }
+                  // SMS fallback
+                  btn.addEventListener('click', () => {
+                    const body = encodeURIComponent(text + ' ' + url);
+                    const sms = /Android/i.test(navigator.userAgent)
+                      ? `sms:?body=${body}`
+                      : `sms:&body=${body}`;
+                    window.location.href = sms;
+                  });
+                })();
+              </script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script
+      th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"
+    ></script>
+  </body>
+</html>

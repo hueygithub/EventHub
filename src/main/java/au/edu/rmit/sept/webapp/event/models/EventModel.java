@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 // Event Attributes
-public class Event {
+public class EventModel {
     private Integer eventId;
     private Integer organiser;
     private String name;
@@ -13,7 +13,7 @@ public class Event {
     private String location;
     private Integer capacity;
     private BigDecimal price;
-    private EventStatus status;
+    private EventStatusModel status;
     private String imageUrl;
 
     public Integer getEventId() { return eventId; }
@@ -40,9 +40,8 @@ public class Event {
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
 
-    public EventStatus getStatus() { return status; }
-    public void setStatus(EventStatus status) { this.status = status; }
-
+    public EventStatusModel getStatus() { return status; }
+    public void setStatus(EventStatusModel status) { this.status = status; }
 
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }

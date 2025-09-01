@@ -40,6 +40,7 @@ CREATE TABLE UserBadge (
 CREATE TABLE Club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
+    ImageUrl VARCHAR(512) NULL,
     Description TEXT
 ) ENGINE=InnoDB;
 
