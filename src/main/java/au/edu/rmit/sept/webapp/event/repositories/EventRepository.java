@@ -22,7 +22,7 @@ public class EventRepository {
     public List<EventModel> findAllVisible() {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`, 'ImageUrl'
+                `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
             FROM `Event`
             WHERE `Status` <> 'deleted' AND `Date` >= NOW()
             ORDER BY `Date` ASC
