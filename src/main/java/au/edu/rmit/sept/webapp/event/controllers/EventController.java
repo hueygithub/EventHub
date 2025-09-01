@@ -20,7 +20,7 @@ public class EventController {
     }
 
     // Page event
-    @GetMapping("/event")
+    @GetMapping("/")
     
     // List all the events
     public String listEvents(Model model) {
