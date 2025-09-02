@@ -27,9 +27,14 @@ public class EventController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String price,
             @RequestParam(required = false) String dates,
+            @RequestParam(required = false) Integer userId, // <— for demo
             Model model) {
 
-        List<EventModel> events = service.searchEvents(q, category, price, dates);
+        // highlighted first (top of page)
+        model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
+
+        // the standard search grid below
+        var events = service.searchEvents(q, category, price, dates);
         model.addAttribute("events", events);
 
         // keep the form filled

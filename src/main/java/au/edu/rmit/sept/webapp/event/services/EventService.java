@@ -28,6 +28,14 @@ public class EventService {
                          : repository.search(_q, _c, _p, _d);
     }
 
+    public List<EventModel> getHighlightedEvents(Integer userId, int limit) {
+    if (userId != null) {
+        var matches = repository.findHighlightedByUser(userId, limit);
+        if (!matches.isEmpty()) return matches;
+    }
+    return repository.findUpcoming(limit);
+}
+
     public EventDetailVM getEventDetail(int eventId) {
         var event = repository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
         var tags = repository.findTagsByEventId(eventId);

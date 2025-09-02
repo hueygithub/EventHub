@@ -14,6 +14,47 @@
 <div th:replace="~{common/navbar :: navbar}"></div>
 
   <main class="container py-4 ">
+    <div th:if="${highlighted != null and !#lists.isEmpty(highlighted)}" class="mb-4">
+  <div id="highlightedCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="6000">
+    <div class="carousel-inner">
+
+      <div class="carousel-item"
+           th:classappend="${iter.index == 0} ? ' active'"
+           th:each="e, iter : ${highlighted}">
+        <a class="d-block text-decoration-none text-reset" th:href="@{/events/{id}(id=${e.eventId})}">
+          <img class="d-block w-100 hero-img"
+               th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+               alt="highlighted event" referrerpolicy="no-referrer">
+
+          <div class="carousel-caption text-start">
+            <h5 class="fw-semibold mb-1 text-white text-shadow" th:text="${e.name}">Event name</h5>
+            <div class="small text-white-50 text-shadow">
+              <span th:text="${#temporals.format(e.date, 'EEE, d MMM h:mm a')}">Fri, 5 Sep 7:00 PM</span>
+              <span class="mx-2">•</span>
+              <span th:text="${e.location}">Location</span>
+            </div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#highlightedCarousel" data-bs-slide="prev" aria-label="Previous">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#highlightedCarousel" data-bs-slide="next" aria-label="Next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </button>
+
+    <div class="carousel-indicators">
+      <button type="button"
+              th:each="e, i : ${highlighted}"
+              data-bs-target="#highlightedCarousel"
+              th:attr="data-bs-slide-to=${i.index}"
+              th:classappend="${i.index == 0} ? 'active'"></button>
+    </div>
+  </div>
+</div>
     <!-- GRID -->
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
       <div class="col" th:each="event : ${events}">

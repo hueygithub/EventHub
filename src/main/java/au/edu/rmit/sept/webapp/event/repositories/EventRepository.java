@@ -143,4 +143,32 @@ public class EventRepository {
             """;
         return jdbc.query(sql, rowMapper, excludeEventId, limit);
     }
+
+    public List<EventModel> findHighlightedByUser(int userId, int limit) {
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`,
+               COUNT(*) AS score
+        FROM `Event` e
+        JOIN `EventTag` et ON et.`EventID` = e.`EventID`
+        JOIN `UserTag` ut ON ut.`TagID` = et.`TagID` AND ut.`UserID` = ?
+        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+        GROUP BY e.`EventID`
+        ORDER BY score DESC, e.`Date` ASC
+        LIMIT ?
+        """;
+    return jdbc.query(sql, rowMapper, userId, limit);
+}
+
+public List<EventModel> findUpcoming(int limit) {
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+        FROM `Event` e
+        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+        ORDER BY e.`Date` ASC
+        LIMIT ?
+        """;
+    return jdbc.query(sql, rowMapper, limit);
+}
 }
