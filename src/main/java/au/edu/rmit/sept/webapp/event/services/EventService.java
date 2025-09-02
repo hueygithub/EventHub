@@ -1,6 +1,7 @@
 package au.edu.rmit.sept.webapp.event.services;
 
-import au.edu.rmit.sept.webapp.event.models.*;
+import au.edu.rmit.sept.webapp.event.models.EventDetailVM;
+import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.event.support.EventNotFoundException;
 import org.springframework.stereotype.Service;
@@ -9,41 +10,38 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-
 @Service
 public class EventService {
-
-    // Create repository
     private final EventRepository repository;
+    public EventService(EventRepository repository) { this.repository = repository; }
 
-    // Initialize repository
-    public EventService(EventRepository repository) {
-        this.repository = repository;
-    }
+    public List<EventModel> getAllEvents() { return repository.findAllVisible(); }
 
-    // Return visible events
-    public List<EventModel> getAllEvents() {
-        return repository.findAllVisible();
+    public List<EventModel> searchEvents(String q, String category, String price, String dates) {
+        String _q = trimOrNull(q);
+        String _c = trimOrNull(category);
+        String _p = trimOrNull(price);
+        String _d = trimOrNull(dates);
+
+        boolean noFilters = isBlank(_q) && isBlank(_c) && isBlank(_p) && isBlank(_d);
+        return noFilters ? repository.findAllVisible()
+                         : repository.search(_q, _c, _p, _d);
     }
 
     public EventDetailVM getEventDetail(int eventId) {
-        EventModel event = repository.findById(eventId)
-                .orElseThrow(() -> new EventNotFoundException(eventId));
-
-        List<String> tags = repository.findTagsByEventId(eventId);
-        // organiser/club not used by UI yet, but prepared for later:
+        var event = repository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
+        var tags = repository.findTagsByEventId(eventId);
         var club = repository.findPrimaryClubByEventId(eventId).orElse(null);
         int members = (club == null) ? 0 : repository.countMembersForClub(club.getClubId());
-        List<EventModel> more = repository.findMoreEvents(eventId, 3);
+        var more = repository.findMoreEvents(eventId, 3);
 
         String mapEmbed = null;
         if (event.getLocation() != null && !event.getLocation().isBlank()) {
             mapEmbed = "https://www.google.com/maps?q=" +
-                    URLEncoder.encode(event.getLocation(), StandardCharsets.UTF_8) +
-                    "&output=embed";
+                    URLEncoder.encode(event.getLocation(), StandardCharsets.UTF_8) + "&output=embed";
         }
 
-        EventDetailVM vm = new EventDetailVM();
+        var vm = new EventDetailVM();
         vm.setEvent(event);
         vm.setTags(tags);
         vm.setClub(club);
@@ -52,4 +50,7 @@ public class EventService {
         vm.setMapEmbedUrl(mapEmbed);
         return vm;
     }
+
+    private static String trimOrNull(String s) { return s == null ? null : s.trim(); }
+    private static boolean isBlank(String s) { return s == null || s.isBlank(); }
 }

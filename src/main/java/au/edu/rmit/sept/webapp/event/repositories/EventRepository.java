@@ -5,6 +5,7 @@ import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,23 +15,81 @@ public class EventRepository {
     private final JdbcTemplate jdbc;
     private final EventRowMapper rowMapper = new EventRowMapper();
 
-    public EventRepository(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
+    public EventRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    // Only show visible events
     public List<EventModel> findAllVisible() {
         String sql = """
-            SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
-            FROM `Event`
-            WHERE `Status` <> 'deleted' AND `Date` >= NOW()
-            ORDER BY `Date` ASC
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+            FROM `Event` e
+            WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+            ORDER BY e.`Date` ASC
             """;
         return jdbc.query(sql, rowMapper);
     }
 
-        public Optional<EventModel> findById(int id) {
+    public List<EventModel> search(String q, String category, String price, String dates) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+            FROM `Event` e
+            WHERE e.`Status` <> 'deleted'
+            """);
+        List<Object> params = new ArrayList<>();
+
+        // dates (default: future)
+        if (dates != null && !dates.isBlank()) {
+            switch (dates.toLowerCase()) {
+                case "today" -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 1 DAY ");
+                case "week"  -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 7 DAY ");
+                case "month" -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 1 MONTH ");
+                default      -> sql.append(" AND e.`Date` >= NOW() ");
+            }
+        } else {
+            sql.append(" AND e.`Date` >= NOW() ");
+        }
+
+        // q over name/desc/location
+        if (q != null && !q.isBlank()) {
+            sql.append("""
+                AND (
+                  LOWER(e.`Name`) LIKE ?
+                  OR LOWER(e.`Description`) LIKE ?
+                  OR LOWER(e.`Location`) LIKE ?
+                )
+                """);
+            String like = "%" + q.toLowerCase() + "%";
+            params.add(like); params.add(like); params.add(like);
+        }
+
+        // category via Tag (ignore "All")
+        if (category != null && !category.isBlank() && !"all".equalsIgnoreCase(category)) {
+            sql.append("""
+                AND EXISTS (
+                  SELECT 1
+                  FROM `EventTag` et
+                  JOIN `Tag` t ON t.`TagID` = et.`TagID`
+                  WHERE et.`EventID` = e.`EventID`
+                    AND LOWER(t.`Name`) = ?
+                )
+                """);
+            params.add(category.toLowerCase());
+        }
+
+        // price
+        if (price != null && !price.isBlank()) {
+            if ("free".equalsIgnoreCase(price)) {
+                sql.append(" AND (e.`Price` IS NULL OR e.`Price` = 0) ");
+            } else if ("paid".equalsIgnoreCase(price)) {
+                sql.append(" AND (e.`Price` IS NOT NULL AND e.`Price` > 0) ");
+            }
+        }
+
+        sql.append(" ORDER BY e.`Date` ASC ");
+        return jdbc.query(sql.toString(), params.toArray(), rowMapper);
+    }
+
+    public Optional<EventModel> findById(int id) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
                    `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
@@ -38,7 +97,6 @@ public class EventRepository {
             """;
         return jdbc.query(sql, rowMapper, id).stream().findFirst();
     }
-
 
     public List<String> findTagsByEventId(int eventId) {
         String sql = """
@@ -51,7 +109,6 @@ public class EventRepository {
         return jdbc.query(sql, (rs, i) -> rs.getString(1), eventId);
     }
 
-    // optional/for later wiring
     public Optional<ClubSummary> findPrimaryClubByEventId(int eventId) {
         String sql = """
             SELECT c.`ClubID`, c.`Name`, COALESCE(c.`Description`, '') AS `Description`
