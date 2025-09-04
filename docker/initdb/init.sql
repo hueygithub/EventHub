@@ -1,5 +1,5 @@
 -- Create database
-CREATE DATABASE IF NOT EXISTS eventhub;
+CREATE DATABASE IF NOT EXISTS eventhub DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- Use database
 USE eventhub;
@@ -11,7 +11,7 @@ CREATE TABLE User (
     DOB DATE,
     Email VARCHAR(150) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL,
-    ImageUrl VARCHAR(512) NULL
+    ImageURL VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE Admin (
@@ -26,6 +26,7 @@ CREATE TABLE Badge (
     BadgeID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Description TEXT
+    ImageURL VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE UserBadge (
@@ -40,8 +41,8 @@ CREATE TABLE UserBadge (
 CREATE TABLE Club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
-    ImageUrl VARCHAR(512) NULL,
     Description TEXT
+    ImageURL VARCHAR(512) NULL,
 ) ENGINE=InnoDB;
 
 CREATE TABLE UserClub (
@@ -64,7 +65,7 @@ CREATE TABLE Event (
     Capacity INT,
     Price DECIMAL(10,2) DEFAULT 0.00,
     Status ENUM('active','cancelled','deleted') DEFAULT 'active',
-    ImageUrl VARCHAR(512) NULL,
+    ImageURL VARCHAR(512) NULL
     FOREIGN KEY (Organiser) REFERENCES User(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
