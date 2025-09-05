@@ -82,6 +82,8 @@
       <div class="card-body">
         <h5 class="card-title mb-1" th:text="${event.name}">Event title</h5>
         <div class="small text-muted">
+          <span th:text="${event.location}">Location</span>
+          <br>
           <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
         </div>
         
