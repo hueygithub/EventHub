@@ -55,6 +55,18 @@
     </div>
   </div>
 </div>
+
+  <!-- Empty state -->
+  <div th:if="${#lists.isEmpty(events)}"
+       class="text-center py-5 my-4 border rounded-3 bg-white">
+    <h5 class="mb-1">No events to show</h5>
+    <p class="text-muted mb-3"
+       th:text="${q != null && !#strings.isEmpty(q) ? 'No matches for &quot;' + q + '&quot;.' : 'There are no upcoming events right now.'}">
+      There are no upcoming events right now.
+    </p>
+    <a class="btn btn-outline-secondary" th:href="@{/events}">Clear search</a>
+  </div>
+
     <!-- GRID -->
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
       <div class="col" th:each="event : ${events}">
