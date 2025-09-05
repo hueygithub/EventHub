@@ -1,10 +1,14 @@
+-- ======= INIT: eventhub =======
+
 -- Create database
 CREATE DATABASE IF NOT EXISTS eventhub DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 
 -- Use database
 USE eventhub;
 
+-- ----------------------
 -- User-related tables
+-- ----------------------
 CREATE TABLE User (
     UserID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
@@ -25,7 +29,7 @@ CREATE TABLE Admin (
 CREATE TABLE Badge (
     BadgeID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
-    Description TEXT
+    Description TEXT,
     ImageURL VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
@@ -37,12 +41,14 @@ CREATE TABLE UserBadge (
     FOREIGN KEY (BadgeID) REFERENCES Badge(BadgeID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ----------------------
 -- Club-related tables
+-- ----------------------
 CREATE TABLE Club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
-    Description TEXT
-    ImageURL VARCHAR(512) NULL,
+    Description TEXT,
+    ImageURL VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE UserClub (
@@ -54,7 +60,9 @@ CREATE TABLE UserClub (
     FOREIGN KEY (ClubID) REFERENCES Club(ClubID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ----------------------
 -- Event-related tables
+-- ----------------------
 CREATE TABLE Event (
     EventID INT AUTO_INCREMENT PRIMARY KEY,
     Organiser INT NOT NULL,
@@ -65,7 +73,7 @@ CREATE TABLE Event (
     Capacity INT,
     Price DECIMAL(10,2) DEFAULT 0.00,
     Status ENUM('active','cancelled','deleted') DEFAULT 'active',
-    ImageURL VARCHAR(512) NULL
+    ImageURL VARCHAR(512) NULL,
     FOREIGN KEY (Organiser) REFERENCES User(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -85,7 +93,9 @@ CREATE TABLE RSVP (
     FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ----------------------
 -- Tag system
+-- ----------------------
 CREATE TABLE Tag (
     TagID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL
@@ -107,7 +117,9 @@ CREATE TABLE UserTag (
     FOREIGN KEY (TagID) REFERENCES Tag(TagID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- ----------------------
 -- Feedback / Reports
+-- ----------------------
 CREATE TABLE Feedback (
     FeedbackID INT AUTO_INCREMENT PRIMARY KEY,
     EventID INT,
@@ -118,8 +130,6 @@ CREATE TABLE Feedback (
     FOREIGN KEY (UserID) REFERENCES User(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
--- Images / Media
 CREATE TABLE Image (
     ImageID INT AUTO_INCREMENT PRIMARY KEY,
     EventID INT,
@@ -144,8 +154,9 @@ CREATE TABLE Report (
     FOREIGN KEY (ImageID) REFERENCES Image(ImageID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-
+-- ----------------------
 -- Notifications
+-- ----------------------
 CREATE TABLE Notification (
     NotificationID INT AUTO_INCREMENT PRIMARY KEY,
     Type VARCHAR(50),
