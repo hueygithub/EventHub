@@ -171,4 +171,20 @@ public List<EventModel> findUpcoming(int limit) {
         """;
     return jdbc.query(sql, rowMapper, limit);
 }
+
+public List<EventModel> searchTopN(String q, int limit) {
+    String like = "%" + q + "%";
+    String sql = """
+        SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
+               `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
+        FROM `Event`
+        WHERE `Status` <> 'deleted' AND `Date` >= NOW()
+          AND ( `Name` LIKE ? OR `Location` LIKE ? OR `Description` LIKE ? )
+        ORDER BY `Date` ASC
+        LIMIT ?
+        """;
+    return jdbc.query(sql, rowMapper, like, like, like, limit);
 }
+
+}
+

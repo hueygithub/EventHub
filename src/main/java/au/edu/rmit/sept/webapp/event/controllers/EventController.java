@@ -3,11 +3,16 @@ package au.edu.rmit.sept.webapp.event.controllers;
 
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
+import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -64,5 +69,11 @@ public class EventController {
         model.addAttribute("shareUrlEnc", URLEncoder.encode(url, StandardCharsets.UTF_8));
         model.addAttribute("shareTextEnc", URLEncoder.encode(shareText, StandardCharsets.UTF_8));
         return "event/detail";
+    }
+
+    @GetMapping(value = "/api/events/suggest", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public List<EventSuggestDTO> suggest(@org.springframework.web.bind.annotation.RequestParam("q") String q) {
+        return service.searchEvents(q, 6).stream().map(EventSuggestDTO::from).toList();
     }
 }
