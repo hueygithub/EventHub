@@ -11,8 +11,11 @@
       <input class="searchbar-input" type="search" name="q"
              placeholder="Search for events..." th:value="${q}"/>
       <select class="searchbar-segment" name="category">
-        <option th:each="c : ${categories != null ? categories : #strings.listSplit('All,Music,Tech,Food,Sports', ',')}"
-                th:value="${c}" th:text="${c}"></option>
+        <option th:each="c : ${categories}"
+                th:value="${c}"
+                th:text="${c}"
+                th:selected="${category} == ${c}">
+        </option>
       </select>
       <select class="searchbar-segment" name="price">
         <option value="">Price</option>

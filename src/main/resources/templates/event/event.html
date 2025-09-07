@@ -24,6 +24,7 @@
         <a class="d-block text-decoration-none text-reset" th:href="@{/events/{id}(id=${e.eventId})}">
           <img class="d-block w-100 hero-img"
                th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+               th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                alt="highlighted event" referrerpolicy="no-referrer">
 
           <div class="carousel-caption text-start">
