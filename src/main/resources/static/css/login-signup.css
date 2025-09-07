@@ -15,10 +15,10 @@ body, html {
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('../images/city.jpg');
+    background-image: url('../images/blue\ clouds.jpg');
     background-size: cover;
     background-position: center;
-    filter: brightness(50%); /* Dims the image for readability */
+    /* filter: brightness(50%); Dims the image for readability */
     z-index: -1;
 }
 
@@ -93,4 +93,57 @@ input[type="password"] {
 .create-account-link a {
     color: #007bff;
     text-decoration: none;
+}
+
+
+/* interests page */
+/* Tag buttons with pixelated corners */
+.tag-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag {
+  position: relative;
+  padding: 0.5rem 1rem;
+  border: 2px solid #4a90e2;
+  background-color: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: bold;
+  border-radius: 0; /* no smooth corners */
+}
+
+/* Add tiny pixel “corners” using ::before and ::after */
+.tag::before,
+.tag::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: #4a90e2;
+}
+
+.tag::before {
+  top: 0;
+  left: 0;
+}
+
+.tag::after {
+  bottom: 0;
+  right: 0;
+}
+
+.tag:hover {
+  background-color: #e0f0ff;
+  transform: scale(1.05);
+}
+
+/* Selected state */
+.tag.selected {
+  background-color: #4a90e2;
+  color: #fff;
+  transform: scale(1.1);
+  border-color: #357ab8;
 }

@@ -12,9 +12,15 @@ public class UserController {
         return "user/login";
     }
 
-    // TEMP: show registration page
+    // TEMP: show signup page
     @GetMapping("/user/signup")
     public String signupPage() {
         return "user/signup";
+    }
+
+    // TEMP: show interests (preference tags) page
+    @GetMapping("/user/interests")
+    public String interestsPage() {
+        return "user/interests";
     }
 }
