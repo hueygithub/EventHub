@@ -11,7 +11,7 @@ USE eventhub;
 -- ----------------------
 CREATE TABLE User (
     UserID INT AUTO_INCREMENT PRIMARY KEY,
-    Name VARCHAR(100) NOT NULL,
+    Name VARCHAR(512) NOT NULL,
     DOB DATE,
     Email VARCHAR(150) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL,
