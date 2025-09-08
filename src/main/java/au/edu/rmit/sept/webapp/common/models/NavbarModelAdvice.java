@@ -1,4 +1,4 @@
-package au.edu.rmit.sept.webapp.common;
+package au.edu.rmit.sept.webapp.common.models;
 
 import au.edu.rmit.sept.webapp.common.services.TagService;
 import org.springframework.stereotype.Component;
