@@ -173,17 +173,31 @@ public List<EventModel> findUpcoming(int limit) {
 }
 
 public List<EventModel> searchTopN(String q, int limit) {
-    String like = "%" + q + "%";
+    if (q == null || q.isBlank()) return List.of();
+
+    String like = "%" + q.toLowerCase() + "%";
     String sql = """
-        SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-               `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
-        FROM `Event`
-        WHERE `Status` <> 'deleted' AND `Date` >= NOW()
-          AND ( `Name` LIKE ? OR `Location` LIKE ? OR `Description` LIKE ? )
-        ORDER BY `Date` ASC
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+               e.`ImageURL` AS ImageUrl
+        FROM `Event` e
+        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+          AND (
+               LOWER(e.`Name`) LIKE ?
+            OR LOWER(e.`Location`) LIKE ?
+            OR LOWER(e.`Description`) LIKE ?
+            OR EXISTS (
+                 SELECT 1
+                 FROM `EventTag` et
+                 JOIN `Tag` t ON t.`TagID` = et.`TagID`
+                 WHERE et.`EventID` = e.`EventID`
+                   AND LOWER(t.`Name`) LIKE ?
+            )
+          )
+        ORDER BY e.`Date` ASC
         LIMIT ?
         """;
-    return jdbc.query(sql, rowMapper, like, like, like, limit);
+    return jdbc.query(sql, rowMapper, like, like, like, like, limit);
 }
 
 }
