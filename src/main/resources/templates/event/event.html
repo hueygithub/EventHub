@@ -24,6 +24,7 @@
         <a class="d-block text-decoration-none text-reset" th:href="@{/events/{id}(id=${e.eventId})}">
           <img class="d-block w-100 hero-img"
                th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+               th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                alt="highlighted event" referrerpolicy="no-referrer">
 
           <div class="carousel-caption text-start">
@@ -82,6 +83,8 @@
       <div class="card-body">
         <h5 class="card-title mb-1" th:text="${event.name}">Event title</h5>
         <div class="small text-muted">
+          <span th:text="${event.location}">Location</span>
+          <br>
           <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
         </div>
         

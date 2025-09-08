@@ -9,6 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 
+// test
 // Map each event to a row and return it using rowmapper
 public class EventRowMapper implements RowMapper<EventModel> {
     @Override

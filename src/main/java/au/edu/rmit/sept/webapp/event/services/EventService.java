@@ -36,6 +36,11 @@ public class EventService {
     return repository.findUpcoming(limit);
 }
 
+public List<EventModel> searchEvents(String q, int limit) {
+    if (q == null || q.isBlank()) return List.of();
+    return repository.searchTopN(q, limit);
+}
+
     public EventDetailVM getEventDetail(int eventId) {
         var event = repository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
         var tags = repository.findTagsByEventId(eventId);
