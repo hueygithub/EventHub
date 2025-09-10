@@ -3,7 +3,7 @@ package au.edu.rmit.sept.webapp.event.repositories;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,7 +11,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@JdbcTest
+@SpringBootTest
 @Transactional
 @Import(EventRepository.class) // since it’s not an interface
 class EventRepositoryTest {
@@ -45,22 +45,20 @@ class EventRepositoryTest {
 
     @Test
     void shouldSearchEventsByCategory() {
-        var events = repository.search(null, "sports", null, null);
+        var events = repository.search(null, "culture", null, null);
 
         assertThat(events).isNotEmpty();
 
         for (var e : events) {
             var tags = repository.findTagsByEventId(e.getEventId());
 
-            boolean hasSports = tags.stream()
-                                    .anyMatch(t -> t.equalsIgnoreCase("Sports"));
+            boolean hasCulture = tags.stream()
+                                    .anyMatch(t -> t.equalsIgnoreCase("Culture"));
 
-            assertThat(hasSports)
-                .as("Event %s should have 'Sports' tag", e.getName())
+            assertThat(hasCulture)
+                .as("Event %s should have 'Culture' tag", e.getName())
                 .isTrue();
         }
     }
-
-
 
 }

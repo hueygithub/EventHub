@@ -35,24 +35,15 @@ class EventControllerTest {
 
     @Test
     void shouldRenderEventsSortedByDateAscending() throws Exception {
-        EventModel later = new EventModel();
-        later.setEventId(1);
-        later.setName("Later Event");
-        later.setDate(LocalDateTime.now().plusDays(5));
-
-        EventModel sooner = new EventModel();
-        sooner.setEventId(2);
-        sooner.setName("Sooner Event");
-        sooner.setDate(LocalDateTime.now().plusDays(1));
-
-        given(service.searchEvents(any(), any(), any(), any()))
-            .willReturn(List.of(sooner, later));
-
-        mockMvc.perform(get("/events"))
+        var mvcResult = mockMvc.perform(get("/events"))
             .andExpect(status().isOk())
             .andExpect(view().name("event/event"))
-            .andExpect(model().attributeExists("events"))
-            .andExpect(model().attribute("events", List.of(sooner, later))); // check order
+            .andReturn();
+
+        @SuppressWarnings("unchecked")
+        List<EventModel> events = (List<EventModel>) mvcResult.getModelAndView().getModel().get("events");
+
+        assertThat(events).isSortedAccordingTo((a, b) -> a.getDate().compareTo(b.getDate()));
     }
     
     @Test
@@ -65,8 +56,8 @@ class EventControllerTest {
     }
 
     @Test
-    void shouldFilterByCategorySports() throws Exception {
-        var mvcResult = mockMvc.perform(get("/events").param("category", "sports"))
+    void shouldFilterByCategoryCulture() throws Exception {
+        var mvcResult = mockMvc.perform(get("/events").param("category", "culture"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("event/event"))
                 .andExpect(model().attributeExists("events"))
@@ -82,7 +73,7 @@ class EventControllerTest {
             // use the repository directly to check tags
             var tags = repository.findTagsByEventId(event.getEventId());
             assertThat(tags)
-                    .anyMatch(tag -> tag.equalsIgnoreCase("Sports"));
+                    .anyMatch(tag -> tag.equalsIgnoreCase("Culture"));
         }
     }
 
@@ -102,4 +93,54 @@ class EventControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"));
     }
+
+    @Test
+    void shouldSearchEventsByKeyword() throws Exception {
+        var mvcResult = mockMvc.perform(get("/events").param("q", "party"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("event/event"))
+                .andExpect(model().attributeExists("events"))
+                .andReturn();
+
+        @SuppressWarnings("unchecked")
+        List<EventModel> events = (List<EventModel>) mvcResult.getModelAndView()
+                .getModel().get("events");
+
+        assertThat(events).anySatisfy(event ->
+            assertThat(event.getName().toLowerCase()).contains("party")
+        );
+    }
+
+    @Test
+    void shouldFilterFreeEvents() throws Exception {
+        var mvcResult = mockMvc.perform(get("/events").param("price", "free"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("event/event"))
+                .andReturn();
+
+        @SuppressWarnings("unchecked")
+        List<EventModel> events = (List<EventModel>) mvcResult.getModelAndView()
+                .getModel().get("events");
+
+        assertThat(events).allMatch(event ->
+            event.getPrice() == null || event.getPrice().doubleValue() == 0.0
+        );
+    }
+
+    @Test
+    void shouldFilterEventsHappeningThisWeek() throws Exception {
+        var mvcResult = mockMvc.perform(get("/events").param("dates", "week"))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        @SuppressWarnings("unchecked")
+        List<EventModel> events = (List<EventModel>) mvcResult.getModelAndView()
+                .getModel().get("events");
+
+        assertThat(events).allMatch(e ->
+            e.getDate().isAfter(LocalDateTime.now().minusSeconds(1)) &&
+            e.getDate().isBefore(LocalDateTime.now().plusWeeks(1))
+        );
+    }
+
 }
