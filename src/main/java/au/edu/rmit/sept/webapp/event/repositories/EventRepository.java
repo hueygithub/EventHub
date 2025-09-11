@@ -200,5 +200,27 @@ public List<EventModel> searchTopN(String q, int limit) {
     return jdbc.query(sql, rowMapper, like, like, like, like, limit);
 }
 
+public List<EventModel> findTrending(int limit) {
+    String sql = """
+        SELECT
+            e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+            e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+            e.`ImageURL` AS ImageUrl
+        FROM `Event` e
+        LEFT JOIN `RSVP` r ON r.`EventID` = e.`EventID`
+        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+        GROUP BY e.`EventID`
+        ORDER BY
+            /* popularity first (RSVPs), then a small boost for free, then sooner */
+            (COUNT(r.`RSVPID`) * 2)
+          + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
+          + GREATEST(0, 30 - DATEDIFF(e.`Date`, NOW()))/10
+          DESC,
+          e.`Date` ASC
+        LIMIT ?
+        """;
+    return jdbc.query(sql, rowMapper, limit);
+}
+
 }
 

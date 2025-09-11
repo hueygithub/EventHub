@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eventhub — Tickets for good</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Jersey 10 (landing page only) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+  <link th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" rel="stylesheet">
+  <link th:href="@{/css/nav.css}" rel="stylesheet">
+  <link th:href="@{/css/landing.css}" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/event.css}">
+</head>
+<body class="bg-light landing">
+  <div th:replace="~{common/navbar :: navbar}"></div>
+  <div class="blend-bg"><!-- Gradient stage START -->
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-media">
+      <img th:src="@{/images/landing-hero.png}" alt="" class="hero-img">
+      <div class="hero-overlay"></div>
+    </div>
+
+    <div class="container hero-content">
+      <h1 class="display-3 fw-bold hero-title">
+        The <span class="text-accent">Ultimate</span> Hub
+      </h1>
+      <p class="lead hero-sub">
+        Event discovery for students, made simple.
+      </p>
+
+      <div class="d-flex gap-3 flex-wrap">
+        <a class="btn btn-lg btn-accent" th:href="@{/events}">View events</a>
+        <a class="btn btn-lg btn-outline-light" th:href="@{/clubs}">Find clubs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUE STRIP -->
+  <section class="container my-5">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="value-card">
+          <div class="value-dot"></div>
+          <h5 class="mb-1">Student-first</h5>
+          <p class="text-muted mb-0">Curated by RMIT clubs & societies.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="value-card">
+          <div class="value-dot mint"></div>
+          <h5 class="mb-1">Zero friction</h5>
+          <p class="text-muted mb-0">Fast search, smart filters, instant RSVP.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="value-card">
+          <div class="value-dot lav"></div>
+          <h5 class="mb-1">Safe & verified</h5>
+          <p class="text-muted mb-3">Real clubs, real events, real fun.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING EVENTS -->
+    <section class="container py-4">
+    <div class="section-head d-flex align-items-end justify-content-between mb-3">
+        <div>
+        <div class="section-kicker">Trending</div>
+        <h3 class="section-title mb-0">Events students are loving</h3>
+        </div>
+    </div>
+
+    <!-- Grid (3 x 3 on lg) -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4"
+        th:if="${trending != null and !#lists.isEmpty(trending)}">
+        <div class="col" th:each="event,iter : ${trending}" th:if="${iter.index} < 9">
+        <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
+            <div class="card event-card h-100 shadow-sm">
+            <!-- Image -->
+            <img class="card-img-top event-img"
+                th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${event.imageUrl}"
+                th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                alt="event image" referrerpolicy="no-referrer">
+
+            <!-- Body -->
+            <div class="card-body">
+                <h5 class="card-title mb-1" th:text="${event.name}">Event title</h5>
+                <div class="small text-muted">
+                <span th:text="${event.location}">Location</span><br>
+                <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="card-footer bg-white border-0 d-flex align-items-center">
+                <img class="club-avatar me-2" th:src="@{/images/club-placeholder.jpg}" alt="club">
+                <span class="small fw-semibold">RMIT Club</span>
+                <span class="ms-auto fw-semibold"
+                    th:text="${(event.price == null or event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
+                Free
+                </span>
+            </div>
+            </div>
+        </a>
+        </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="text-center py-5 my-4 border rounded-3 bg-white"
+        th:if="${trending == null or #lists.isEmpty(trending)}">
+        <h5 class="mb-1">No trending events yet</h5>
+        <p class="text-muted mb-3">Check back soon or explore everything happening.</p>
+        <a class="btn btn-outline-secondary" th:href="@{/events}">Explore all events</a>
+    </div>
+
+    <!-- Explore-all CTA -->
+    <div class="text-center mt-4"
+        th:if="${trending != null and !#lists.isEmpty(trending)}">
+        <a class="btn btn-outline-secondary btn-lg" th:href="@{/events}">
+        Explore all events
+        </a>
+    </div>
+    </section>
+    </div><!-- /blend-bg -->
+    <section class="about-band">
+    <div class="container about-card">
+      <div class="copy">
+        <div class="section-kicker">About</div>
+        <h3 class="section-title mb-3">Built by students, for students</h3>
+        <p class="mb-3">
+          Eventhub connects RMIT clubs with students through verified events,
+          smart filters, and instant RSVP—no noise, just the good stuff.
+        </p>
+        <ul class="about-bullets">
+          <li>Verified clubs & real events</li>
+          <li>Personalised picks by your interests</li>
+          <li>Quick tickets & campus-first safety</li>
+        </ul>
+        <a class="btn btn-accent mt-3" th:href="@{/about}">Learn more</a>
+      </div>
+
+      <div class="art">
+        <img th:src="@{/images/illustration.png}" alt="Students enjoying an RMIT event">
+        <!-- use any placeholder if you don’t have this yet -->
+      </div>
+    </div>
+  </section>
+
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
