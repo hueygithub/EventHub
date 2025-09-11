@@ -41,6 +41,7 @@ public class EventController {
 
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
+        model.addAttribute("searchContext", "events");
 
         // the standard search grid below
         var events = service.searchEvents(q, category, price, dates);
@@ -72,6 +73,7 @@ public class EventController {
         model.addAttribute("shareText", shareText);
         model.addAttribute("shareUrlEnc", URLEncoder.encode(url, StandardCharsets.UTF_8));
         model.addAttribute("shareTextEnc", URLEncoder.encode(shareText, StandardCharsets.UTF_8));
+        model.addAttribute("searchContext", "events");
         return "event/detail";
     }
 
