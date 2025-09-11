@@ -168,16 +168,15 @@ INSERT INTO `Notification` (`Type`,`Message`,`UserID`) VALUES
 ('update','New comment on your event',1),
 ('promo','New events added this week!',3);
 
--- Load clubs from CSV 
-LOAD DATA LOCAL INFILE 'clubs.csv'
-REPLACE
-INTO TABLE Club
-CHARACTER SET utf8mb4
-FIELDS TERMINATED BY ',' ENCLOSED BY '"'
-LINES TERMINATED BY '\r\n'
-IGNORE 1 LINES
-(@ClubID,@Name,@ImageUrl,@Description)
-SET
-  Name        = LEFT(TRIM(BOTH '\r' FROM @Name), 200),
-  ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
-  Description = NULLIF(TRIM(BOTH '\r' FROM @Description),'');
+-- -- Load clubs from CSV 
+-- LOAD DATA LOCAL INFILE 'clubs.csv'
+-- REPLACE
+-- INTO TABLE Club
+-- CHARACTER SET utf8mb4
+-- FIELDS TERMINATED BY ',' ENCLOSED BY '"'
+-- LINES TERMINATED BY '\r\n'
+-- (@Name,@ImageURL,@Description)
+-- SET
+--   Name        = LEFT(TRIM(BOTH '\r' FROM @Name), 200),
+--   ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
+--   Description = NULLIF(TRIM(BOTH '\r' FROM @Description),'');
