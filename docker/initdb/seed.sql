@@ -179,5 +179,5 @@ IGNORE 1 LINES
 (@ClubID,@Name,@ImageUrl,@Description)
 SET
   Name        = LEFT(TRIM(BOTH '\r' FROM @Name), 200),
-  ImageUrl    = NULLIF(TRIM(BOTH '\r' FROM @ImageUrl),''),
+  ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
   Description = NULLIF(TRIM(BOTH '\r' FROM @Description),'');
