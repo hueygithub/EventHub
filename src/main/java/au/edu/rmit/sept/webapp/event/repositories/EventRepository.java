@@ -40,14 +40,24 @@ public class EventRepository {
         // dates (default: future)
         if (dates != null && !dates.isBlank()) {
             switch (dates.toLowerCase()) {
-                case "today" -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 1 DAY ");
-                case "week"  -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 7 DAY ");
-                case "month" -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 1 MONTH ");
-                default      -> sql.append(" AND e.`Date` >= NOW() ");
+                case "today" -> sql.append(
+                    " AND e.`Date` >= CURDATE() " +
+                    "AND e.`Date` < CURDATE() + INTERVAL '1' DAY "
+                );
+                case "week" -> sql.append(
+                    " AND e.`Date` >= CURDATE() " +
+                    "AND e.`Date` < CURDATE() + INTERVAL '7' DAY "
+                );
+                case "month" -> sql.append(
+                    " AND e.`Date` >= CURDATE() " +
+                    "AND e.`Date` < CURDATE() + INTERVAL '1' MONTH "
+                );
+                default -> sql.append(" AND e.`Date` >= NOW() ");
             }
         } else {
             sql.append(" AND e.`Date` >= NOW() ");
         }
+
 
         // q over name/desc/location
         if (q != null && !q.isBlank()) {
