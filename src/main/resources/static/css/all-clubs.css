@@ -1,0 +1,45 @@
+/* all-clubs.css */
+
+/* Club card container */
+.card {
+  border-radius: 5px;           /* rounded corners */
+  height: 400px;                 /* fixed height */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* push content neatly */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* soft shadow */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hover effect for slight elevation */
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Card title (club name) */
+.card-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+/* Card description */
+.card-text {
+  font-size: 0.95rem;
+  color: #555;
+  flex-grow: 1; /* so description fills space evenly */
+}
+
+/* Badge styling */
+.badge {
+  font-size: 0.8rem;
+  padding: 0.4em 0.6em;
+  border-radius: 8px;
+}
+
+/* Ensure 4 per row (override Bootstrap if needed) */
+.row > .col-md-3 {
+  flex: 0 0 20%;
+  max-width: 20%;
+}
