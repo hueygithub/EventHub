@@ -13,9 +13,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.profiles.active=test")
 @Transactional
-@ActiveProfiles("test") // ensures test DB + data.sql are used
 class EventServiceTest {
 
     @Autowired
