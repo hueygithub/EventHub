@@ -20,7 +20,7 @@ public class EventRepository {
     public List<EventModel> findAllVisible() {
         String sql = """
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
             FROM `Event` e
             WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
             ORDER BY e.`Date` ASC
@@ -31,7 +31,7 @@ public class EventRepository {
     public List<EventModel> search(String q, String category, String price, String dates) {
         StringBuilder sql = new StringBuilder("""
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
             FROM `Event` e
             WHERE e.`Status` <> 'deleted'
             """);
@@ -92,7 +92,7 @@ public class EventRepository {
     public Optional<EventModel> findById(int id) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
+                   `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
             FROM `Event` WHERE `EventID`=?
             """;
         return jdbc.query(sql, rowMapper, id).stream().findFirst();
@@ -135,7 +135,7 @@ public class EventRepository {
     public List<EventModel> findMoreEvents(int excludeEventId, int limit) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
+                   `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
             FROM `Event`
             WHERE `EventID` <> ? AND `Status` <> 'deleted' AND `Date` >= NOW()
             ORDER BY `Date` ASC
@@ -147,7 +147,7 @@ public class EventRepository {
     public List<EventModel> findHighlightedByUser(int userId, int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`,
                COUNT(*) AS score
         FROM `Event` e
         JOIN `EventTag` et ON et.`EventID` = e.`EventID`
@@ -163,7 +163,7 @@ public class EventRepository {
 public List<EventModel> findUpcoming(int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
         FROM `Event` e
         WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
         ORDER BY e.`Date` ASC
@@ -179,7 +179,7 @@ public List<EventModel> searchTopN(String q, int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-               e.`ImageURL` AS ImageUrl
+               e.`ImageURL` AS ImageURL
         FROM `Event` e
         WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
           AND (
