@@ -24,7 +24,8 @@ public class PaymentController {
             @RequestParam String eventName,
             @RequestParam long priceCents // price in cents
     ) throws Exception {
-        String successUrl = baseUrl + "/events/" + eventId + "?payment=success";
+        // Redirect to upcoming events page after successful payment
+        String successUrl = baseUrl + "/events/tickets?payment=success";
         String cancelUrl = baseUrl + "/events/" + eventId + "?payment=cancel";
         String checkoutUrl = paymentService.createCheckoutSession(eventName, priceCents, successUrl, cancelUrl);
         return new RedirectView(checkoutUrl);
