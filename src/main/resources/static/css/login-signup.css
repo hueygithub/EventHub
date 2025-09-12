@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Jersey+10&display=swap');
+
+
+body, html {
+    height: 100%;
+    margin: 0;
+    font-family: 'Jersey 10', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #4D4D4D;
+    text-align: center;
+}
+
+.background-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../images/blue\ clouds.jpg');
+    background-size: cover;
+    background-position: center;
+    /* filter: brightness(50%); Dims the image for readability */
+    z-index: -1;
+}
+
+.shadow-wrapper {
+  display: inline-block;
+  filter: drop-shadow(4px 4px 3px rgba(0,0,0,0.15))
+          drop-shadow(-4px -4px 3px rgba(0,0,0,0.05));
+}
+
+.login-container {
+  position: relative;
+  background: #fff;
+  padding: 2rem;
+  width: 350px;
+  margin: 100px auto;
+  /*  pixel square corners */
+  clip-path: polygon(
+    0px 10px,  10px 10px, 10px 0,
+    
+    /* top-right corner */
+    calc(100% - 10px) 0, calc(100% - 10px) 10px, calc(100%) 10px,
+    
+    /* bottom-right corner */
+    100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px),  calc(100% - 10px) 100%, 
+    
+    /* bottom-left corner */
+    10px 100%, 10px calc(100% - 10px), 0px calc(100% - 10px)
+  );
+  filter: 
+    drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.4))
+    drop-shadow(8px 8px 0 rgba(0, 0, 0, 0.2));
+
+}
+
+
+.container-content {
+    padding: 10px 20px;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: normal;
+    text-align: left;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: normal;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    color: #212121;
+    box-sizing: border-box;
+}
+
+.forgot-password {
+    display: block;
+    text-align: left;
+    color: #BDBDBD;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    transition: 0.3s ease;
+
+}
+
+.forgot-password:hover {
+    color: #868686;
+    text-decoration: none;
+}
+
+.login-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #44678E;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.1em;
+    font-weight: bold;
+    margin-bottom: 1rem;
+    transition: background-color 0.3s ease;
+}
+
+.login-button:hover {
+    background-color: #324b67;
+}
+
+.create-account-link {
+    font-size: 1rem;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.create-account-link a {
+    color: #7f7f7f;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.create-account-link a:hover {
+    color: #363535;
+    text-decoration: none;
+}
+
+/* interests page */
+/* Tag buttons with pixelated corners */
+.tag-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag {
+  position: relative;
+  padding: 0.5rem 1rem;
+  border: 2px solid #4a90e2;
+  background-color: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: bold;
+  border-radius: 0; /* no smooth corners */
+}
+
+/* Add tiny pixel “corners” using ::before and ::after */
+.tag::before,
+.tag::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background-color: clear;
+}
+
+.tag::before {
+  top: 0;
+  left: 0;
+}
+
+.tag::after {
+  bottom: 0;
+  right: 0;
+}
+
+.tag:hover {
+  background-color: #e0f0ff;
+  transform: scale(1.05);
+}
+
+/* Selected state */
+.tag.selected {
+  background-color: #4a90e2;
+  color: #fff;
+  transform: scale(1.1);
+  border-color: #357ab8;
+}
