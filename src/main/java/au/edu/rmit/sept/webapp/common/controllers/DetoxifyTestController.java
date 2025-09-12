@@ -1,9 +1,11 @@
+// src/main/java/au/edu/rmit/sept/webapp/common/controllers/DetoxifyTestController.java
 package au.edu.rmit.sept.webapp.common.controllers;
 
 import au.edu.rmit.sept.webapp.common.services.DetoxifyService;
-import org.springframework.web.bind.annotation.*;
-
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class DetoxifyTestController {
@@ -14,14 +16,15 @@ public class DetoxifyTestController {
         this.detoxifyService = detoxifyService;
     }
 
-    // @GetMapping("/test-detoxify")
-    // public String testDetoxify(@RequestParam String text) {
-    //     String result = detoxifyService.getToxicCategory(text);
-    //     return result != null ? result : "Not toxic";
-    // }
+    /** Returns the raw Hugging Face JSON */
     @GetMapping("/test-detoxify")
     public JsonNode testDetoxify(@RequestParam String text) {
-        return detoxifyService.getToxicCategory(text);
+        return detoxifyService.getToxicJson(text);
     }
 
+    // @GetMapping("/test-detoxify/label")
+    // public String label(@RequestParam String text) {
+    //     String label = detoxifyService.getToxicCategory(text);
+    //     return label != null ? label : "Not toxic";
+    // }
 }

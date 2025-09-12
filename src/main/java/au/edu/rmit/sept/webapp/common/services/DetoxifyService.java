@@ -17,6 +17,8 @@ public class DetoxifyService {
     @Value("${huggingface.api.key}")
     private String huggingfaceApiKey;
 
+    // make threshold configurable if you like: @Value("${tox.threshold:0.8}") private double threshold;
+    private static final double THRESHOLD = 0.8;
     private static final String DETOXIFY_URL = "https://api-inference.huggingface.co/models/unitary/toxic-bert";
 
     private final RestTemplate restTemplate;
@@ -26,62 +28,40 @@ public class DetoxifyService {
         this.restTemplate = restTemplate;
     }
 
-    public JsonNode getToxicCategory(String text) {
-    HttpHeaders headers = new HttpHeaders();
-    headers.setContentType(MediaType.APPLICATION_JSON);
-    headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-    headers.setBearerAuth(huggingfaceApiKey);
+    /** Return the full Hugging Face JSON as-is. */
+    public JsonNode getToxicJson(String text) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
+        headers.setBearerAuth(huggingfaceApiKey);
 
-    Map<String, Object> body = Map.of("inputs", text);
-    HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
+        HttpEntity<Map<String, Object>> entity = new HttpEntity<>(Map.of("inputs", text), headers);
 
-    ResponseEntity<String> response = restTemplate.postForEntity(DETOXIFY_URL, entity, String.class);
+        ResponseEntity<String> response = restTemplate.postForEntity(DETOXIFY_URL, entity, String.class);
+        if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) return null;
 
-    if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
-        return null;
+        try {
+            return mapper.readTree(response.getBody());
+        } catch (Exception e) {
+            return null;
+        }
     }
 
-    try {
-        return mapper.readTree(response.getBody()); // full Hugging Face response
-    } catch (Exception e) {
+    /** Keep old contract: return the first label >= threshold, or null if none. */
+    public String getToxicCategory(String text) {
+        JsonNode root = getToxicJson(text);
+        if (root == null || !root.isArray() || root.isEmpty()) return null;
+
+        JsonNode results = root.get(0); // inner array
+        if (results == null || !results.isArray()) return null;
+
+        for (JsonNode n : results) {
+            double score = n.path("score").asDouble(0.0);
+            String label = n.path("label").asText(null);
+            if (label != null && score >= THRESHOLD) {
+                return label;
+            }
+        }
         return null;
     }
-}
-
-    // public String getToxicCategory(String text) {
-    //     HttpHeaders headers = new HttpHeaders();
-    //     headers.setContentType(MediaType.APPLICATION_JSON);
-    //     headers.setAccept(Collections.singletonList(MediaType.APPLICATION_JSON));
-    //     headers.setBearerAuth(huggingfaceApiKey);
-
-    //     Map<String, Object> body = Map.of("inputs", text);
-    //     HttpEntity<Map<String, Object>> entity = new HttpEntity<>(body, headers);
-
-    //     ResponseEntity<String> response =
-    //             restTemplate.postForEntity(DETOXIFY_URL, entity, String.class);
-
-    //     if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
-    //         return null;
-    //     }
-
-    //     try {
-    //         JsonNode root = mapper.readTree(response.getBody()); // [[ {"label": "...", "score": 0.83}, ... ]]
-    //         if (!root.isArray() || root.isEmpty()) return null;
-
-    //         JsonNode results = root.get(0); // inner array
-    //         double threshold = 0.8;
-
-    //         return results;
-    //         // for (JsonNode n : results) {
-    //         //     double score = n.path("score").asDouble(0.0);
-    //         //     String label = n.path("label").asText(null);
-    //         //     if (label != null && score >= threshold) {
-    //         //         return label;
-    //         //     }
-    //         // }
-    //     } catch (Exception e) {
-    //         return null;
-    //     }
-    //     return null;
-    // }
 }
