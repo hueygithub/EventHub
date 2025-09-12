@@ -1,5 +1,6 @@
 package au.edu.rmit.sept.webapp.user.controllers;
 
+import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.models.UserModel;
 import au.edu.rmit.sept.webapp.user.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,9 @@ public class UserController {
 
     @Autowired
     private ResourceLoader resourceLoader;
+
+    @Autowired
+    private TagRepository tagRepository;
 
     @GetMapping("/login")
     public String loginPage() {
@@ -64,12 +68,12 @@ public class UserController {
 
     @PostMapping("/signup")
     public String signup(@RequestParam String name,
-                         @RequestParam String email,
-                         @RequestParam String password,
-                         @RequestParam String confirmPassword,
-                         @RequestParam(value = "avatar", required = false) String avatar,
-                         Model model,
-                         HttpSession session) {
+                     @RequestParam String email,
+                     @RequestParam String password,
+                     @RequestParam String confirmPassword,
+                     @RequestParam(value = "avatar", required = false) String avatar,
+                     Model model,
+                     HttpSession session) {
         model.addAttribute("name", name);
         model.addAttribute("email", email);
         model.addAttribute("avatars", model.getAttribute("avatars")); // keep avatars on error
@@ -87,7 +91,7 @@ public class UserController {
             if (userOpt.isPresent()) {
                 session.setAttribute("userId", userOpt.get().getUserId());
                 session.setAttribute("email", userOpt.get().getEmail());
-                return "redirect:/";
+                return "redirect:/preferences"; // <-- redirect to preferences
             }
             return "redirect:/login";
         } else {
@@ -106,5 +110,21 @@ public class UserController {
     @GetMapping("/interests")
     public String interestsPage() {
         return "user/interests";
+    }
+
+    @GetMapping("/preferences")
+    public String preferencesPage(Model model) {
+        model.addAttribute("tags", tagRepository.findAll());
+        return "user/interests";
+    }
+
+    @PostMapping("/preferences")
+    public String savePreferences(@RequestParam(value = "selectedTags", required = false) List<Long> selectedTags,
+                             HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId != null && selectedTags != null) {
+            userService.saveUserPreferences(userId, selectedTags);
+        }
+        return "redirect:/";
     }
 }

@@ -216,3 +216,41 @@ input[type="radio"][name="avatar"]:checked + .avatar-img {
   transform: scale(1.12);
   background-color: #eaf1fa;
 }
+
+.avatar-scroll-left, .avatar-scroll-right {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 32px;
+  pointer-events: none;
+  z-index: 2;
+}
+.avatar-scroll-left {
+  left: 0;
+  background: linear-gradient(to right, #fff 80%, transparent 100%);
+}
+.avatar-scroll-right {
+  right: 0;
+  background: linear-gradient(to left, #fff 80%, transparent 100%);
+}
+.avatar-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  color: #44678e99;
+  z-index: 3;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0.7;
+  text-shadow: 0 1px 4px #fff, 0 0 6px #fff;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.avatar-arrow-left {
+  left: -24px;
+}
+.avatar-arrow-right {
+  right: -24px;
+}
+
