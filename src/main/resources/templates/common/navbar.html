@@ -10,21 +10,37 @@
         <form class="searchbar" th:action="@{/events}" method="get" role="search" id="searchForm">
           <input id="navSearchInput" class="searchbar-input" type="search" name="q"
                  placeholder="Search for events..." th:value="${q}"/>
-          <select class="searchbar-segment" name="category">
-            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
-                    th:selected="${category} == ${c}"></option>
-          </select>
-          <select class="searchbar-segment" name="price">
-            <option value="">Price</option>
-            <option value="free" th:selected="${price} == 'free'">Free</option>
-            <option value="paid" th:selected="${price} == 'paid'">Paid</option>
-          </select>
-          <select class="searchbar-segment" name="dates">
-            <option value="">Dates</option>
-            <option value="today" th:selected="${dates} == 'today'">Today</option>
-            <option value="week" th:selected="${dates} == 'week'">This week</option>
-            <option value="month" th:selected="${dates} == 'month'">This month</option>
-          </select>
+
+<!-- Category -->
+<select class="searchbar-segment"
+        name="category" id="navCategory"
+        th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''">
+  <option value="" th:selected="${(category == null) or (category == '')}">All</option>
+  <option th:each="c : ${categories}"
+          th:value="${c}" th:text="${c}"
+          th:selected="${category} == ${c}"></option>
+</select>
+
+<!-- Price -->
+<select class="searchbar-segment"
+        name="price" id="navPrice"
+        th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''">
+  <option value="" th:selected="${(price == null) or (price == '')}">All</option>
+  <option value="free" th:selected="${price} == 'free'">Free</option>
+  <option value="paid" th:selected="${price} == 'paid'">Paid</option>
+</select>
+
+    <!-- Dates -->
+  <select class="searchbar-segment"
+          name="dates" id="navDates"
+          th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''">
+    <option value="" th:selected="${(dates == null) or (dates == '')}">Any Time</option>
+    <option value="today" th:selected="${dates} == 'today'">Today</option>
+    <option value="week"  th:selected="${dates} == 'week'">This Week</option>
+    <option value="month" th:selected="${dates} == 'month'">This Month</option>
+    <option value="year" th:selected="${dates} == 'year'">This Year</option>
+  </select>
+
           <button class="searchbar-button" type="submit" aria-label="Search">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -39,8 +55,8 @@
       </div>
 
       <ul class="navbar-nav ms-auto align-items-center gap-2">
-        <li class="nav-item d-none d-md-block"><a class="nav-link" th:href="@{/tickets}">My Tickets</a></li>
-        <li class="nav-item d-none d-md-block"><a class="nav-link" th:href="@{/clubs}">My Clubs</a></li>
+        <li class="nav-item d-none d-md-block"><a class="nav-link" th:href="@{/events}">Events</a></li>
+        <li class="nav-item d-none d-md-block"><a class="nav-link" th:href="@{/clubs}">Clubs</a></li>
         <li class="nav-item d-flex align-items-center">
           <img class="user-avatar me-2" th:src="@{/images/user-placeholder.png}" alt="user">
           <a class="nav-link p-0" th:href="@{/profile}" th:text="${currentUserName} ?: 'Alya Neem'">Alya Neem</a>
