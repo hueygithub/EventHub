@@ -153,13 +153,19 @@
               </div>
 
               <div class="d-grid gap-2 mb-3">
-                <a
-                  class="btn btn-danger"
-                  th:href="@{'/events/' + ${vm.event.eventId} + '/tickets'}"
-                  >Buy Tickets ›</a
-                >
+                <form th:if="${vm.event.price != null and vm.event.price > 0}"
+                      th:action="@{'/events/' + ${vm.event.eventId} + '/pay'}"
+                      method="post">
+                  <input type="hidden" name="eventName" th:value="${vm.event.name}" />
+                  <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
+                  <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
+                </form>
+                <a th:if="${vm.event.price == null or vm.event.price == 0}"
+                   class="btn btn-danger w-100"
+                   th:href="@{'/events/' + ${vm.event.eventId} + '/tickets'}">
+                  Get Free Ticket
+                </a>
                 <a class="btn btn-outline-secondary">Contact Host</a>
-                <!-- Report Button -->
                 <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#reportModal">
                   Report Event
                 </button>
