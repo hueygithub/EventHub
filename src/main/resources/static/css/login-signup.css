@@ -193,3 +193,26 @@ input[type="password"] {
   transform: scale(1.1);
   border-color: #357ab8;
 }
+
+input[type="radio"][name="avatar"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.avatar-img {
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  transition: border 0.2s, box-shadow 0.2s, transform 0.2s;
+  width: 64px;
+  height: 64px;
+  box-shadow: none;
+}
+
+input[type="radio"][name="avatar"]:checked + .avatar-img {
+  border: 4px solid #44678E;
+  box-shadow: 0 0 12px 2px #44678E55;
+  transform: scale(1.12);
+  background-color: #eaf1fa;
+}
