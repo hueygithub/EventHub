@@ -1,0 +1,32 @@
+package au.edu.rmit.sept.webapp.club.services;
+
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
+import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
+import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Map;
+
+@Service
+public class ClubService {
+    private final ClubRepository clubRepository;
+
+    public ClubService(ClubRepository clubRepository) {
+        this.clubRepository = clubRepository;
+    }
+
+    public List<ClubModel> getAllClubs() {
+        return clubRepository.findAll();
+    }
+
+    public ClubModel getClubById(int id) {
+        return clubRepository.findById(id);
+    }
+
+    public List<ClubModel> searchClubs(String q, String category) {
+        return clubRepository.search(q, category);
+    }
+
+    public List<Map<String, Object>> suggestClubs(String q) {
+        return clubRepository.suggestClubs(q);
+    }
+}

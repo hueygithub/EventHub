@@ -1,0 +1,89 @@
+package au.edu.rmit.sept.webapp.club.repositories;
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Repository
+public class ClubRepository {
+    private final JdbcTemplate jdbc;
+
+    public ClubRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    public List<ClubModel> findAll() {
+        String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club ORDER BY Name ASC";
+        return jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        });
+    }
+
+    public ClubModel findById(int id) {
+        String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club WHERE ClubID = ?";
+        return jdbc.queryForObject(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        }, id);
+    }
+
+    public List<ClubModel> search(String q, String category) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT ClubID, Name, Description, ImageURL
+            FROM Club
+            WHERE 1=1
+        """);
+        List<Object> params = new ArrayList<>();
+
+        if (q != null && !q.isBlank()) {
+            sql.append(" AND (LOWER(Name) LIKE ? OR LOWER(Description) LIKE ?)");
+            String like = "%" + q.toLowerCase() + "%";
+            params.add(like);
+            params.add(like);
+        }
+
+        // Optionally filter by category if you have club categories/tags
+        // if (category != null && !category.isBlank() && !"all".equalsIgnoreCase(category)) {
+        //     sql.append(" AND ...");
+        // }
+
+        sql.append(" ORDER BY Name ASC");
+        return jdbc.query(sql.toString(), params.toArray(), (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        });
+    }
+
+    public List<Map<String, Object>> suggestClubs(String q) {
+        String sql = """
+            SELECT ClubID, Name, Description, ImageURL
+            FROM Club
+            WHERE (LOWER(Name) LIKE ? OR LOWER(Description) LIKE ?)
+            ORDER BY Name ASC
+            LIMIT 6
+        """;
+        String like = "%" + (q == null ? "" : q.toLowerCase()) + "%";
+        return jdbc.query(sql, new Object[]{like, like}, (rs, i) -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("clubId", rs.getInt("ClubID"));
+            map.put("name", rs.getString("Name"));
+            map.put("description", rs.getString("Description"));
+            map.put("imageURL", rs.getString("ImageURL"));
+            return map;
+        });
+    }
+}
