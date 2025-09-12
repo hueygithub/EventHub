@@ -1,0 +1,20 @@
+package au.edu.rmit.sept.webapp.common.repositories;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class ReportRepository {
+    private final JdbcTemplate jdbc;
+
+    public ReportRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public void reportEvent(int eventId, Integer userId, String reason) {
+        jdbc.update(
+            "INSERT INTO Report (EventID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
+            eventId, userId, reason
+        );
+    }
+}
