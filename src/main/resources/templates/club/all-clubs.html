@@ -20,11 +20,16 @@
     <h2>Your Clubs</h2>
     <div class="row">
       <div class="col-md-3 mb-4" th:each="club : ${yourClubs}">
-        <div class="club-card card h-100">
+        <div class="club-card card">
+
+          <!-- Image top -->
+          <div class="club-card-image">
+            <img th:src="@{/images/club-placeholder-colour.png}" alt="Club image">
+          </div>
+
           <div class="club-card-body card-body">
             <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
             <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
-            <span class="badge bg-success">Member</span>
           </div>
         </div>
       </div>
@@ -35,7 +40,11 @@
   <h2 class="mt-5">All Clubs</h2>
   <div class="row">
     <div class="col-md-3 mb-4" th:each="club : ${allClubs}">
-      <div class="club-card card h-100">
+      <div class="club-card card">
+        <div class="club-card-image">
+            <img th:src="@{/images/club-placeholder-colour.png}" alt="Club image">
+        </div>
+
         <div class="club-card-body card-body">
           <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
           <p class="club-card-text card-text" th:text="${club.description}">Club description</p>

@@ -1,12 +1,18 @@
 /* all-clubs.css */
 
+.row {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+
 /* Club card container */
-.card {
-  border-radius: 5px;           /* rounded corners */
-  height: 400px;                 /* fixed height */
+.club-card {
+  border-radius: 8px;            /* rounded corners */
+  height: 250px;                 
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* push content neatly */
+  overflow: hidden;              /* keep image corners rounded */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* soft shadow */
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
@@ -17,17 +23,49 @@
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
 }
 
+.club-card-image {
+  flex: 0 0 60%;                  /* exactly half the card */
+  /* width: 100%; */
+  overflow: hidden;              
+  /* position: relative;   */
+  /* border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-left-radius: 200px;
+  border-bottom-right-radius: 200px; */
+}
+
+/* Top image (fills upper half) */
+.card img 
+.club-card-image img {
+  /* object-fit: cover;       */
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* Card body (fills lower half) */
+.card-body {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
 /* Card title (club name) */
 .card-title {
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
+  text-align: center;
+  color: #526263;
 }
 
 /* Card description */
 .card-text {
-  font-size: 0.95rem;
-  color: #555;
+  font-size: 0.8rem;
+  color: #A3A3A3;
+  text-align: center;
   flex-grow: 1; /* so description fills space evenly */
 }
 
