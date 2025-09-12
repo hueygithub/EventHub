@@ -9,10 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -25,8 +22,15 @@ public class EventController {
     private final EventService service;
     public EventController(EventService service) { this.service = service; }
 
+    // landing page at "/"
+    @GetMapping("/")
+    public String landing(Model model) {
+        model.addAttribute("trending", service.getTrendingEvents(9));
+        return "landing/landing";
+    }
+
     // list + search 
-    @GetMapping({"/", "/events"})
+    @GetMapping({"/events"})
     public String listEvents(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String category,
@@ -37,6 +41,7 @@ public class EventController {
 
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
+        model.addAttribute("searchContext", "events");
 
         // the standard search grid below
         var events = service.searchEvents(q, category, price, dates);
@@ -68,6 +73,7 @@ public class EventController {
         model.addAttribute("shareText", shareText);
         model.addAttribute("shareUrlEnc", URLEncoder.encode(url, StandardCharsets.UTF_8));
         model.addAttribute("shareTextEnc", URLEncoder.encode(shareText, StandardCharsets.UTF_8));
+        model.addAttribute("searchContext", "events");
         return "event/detail";
     }
 

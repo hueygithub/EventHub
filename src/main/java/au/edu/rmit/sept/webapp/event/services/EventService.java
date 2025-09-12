@@ -64,6 +64,18 @@ public List<EventModel> searchEvents(String q, int limit) {
         return vm;
     }
 
+    // Trending = popularity (RSVPs) first, with small nudges (free, recency).
+    public List<EventModel> getTrendingEvents(int limit) {
+        var list = repository.findTrending(limit);   // <- your new repo method
+        if (list.isEmpty()) list = repository.findUpcoming(limit); // safe fallback
+        return list;
+    }
+
+    // Convenience overload (≈ 3 rows on lg screens)
+    public List<EventModel> getTrendingEvents() {
+        return getTrendingEvents(9);
+    }
+
     private static String trimOrNull(String s) { return s == null ? null : s.trim(); }
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
 }

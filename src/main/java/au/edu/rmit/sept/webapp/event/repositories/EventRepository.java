@@ -20,7 +20,7 @@ public class EventRepository {
     public List<EventModel> findAllVisible() {
         String sql = """
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
             FROM `Event` e
             WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
             ORDER BY e.`Date` ASC
@@ -31,7 +31,7 @@ public class EventRepository {
     public List<EventModel> search(String q, String category, String price, String dates) {
         StringBuilder sql = new StringBuilder("""
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
             FROM `Event` e
             WHERE e.`Status` <> 'deleted'
             """);
@@ -40,14 +40,24 @@ public class EventRepository {
         // dates (default: future)
         if (dates != null && !dates.isBlank()) {
             switch (dates.toLowerCase()) {
-                case "today" -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 1 DAY ");
-                case "week"  -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 7 DAY ");
-                case "month" -> sql.append(" AND e.`Date` >= CURDATE() AND e.`Date` < CURDATE() + INTERVAL 1 MONTH ");
-                default      -> sql.append(" AND e.`Date` >= NOW() ");
+                case "today" -> sql.append(
+                    " AND e.`Date` >= CURDATE() " +
+                    "AND e.`Date` < CURDATE() + INTERVAL '1' DAY "
+                );
+                case "week" -> sql.append(
+                    " AND e.`Date` >= CURDATE() " +
+                    "AND e.`Date` < CURDATE() + INTERVAL '7' DAY "
+                );
+                case "month" -> sql.append(
+                    " AND e.`Date` >= CURDATE() " +
+                    "AND e.`Date` < CURDATE() + INTERVAL '1' MONTH "
+                );
+                default -> sql.append(" AND e.`Date` >= NOW() ");
             }
         } else {
             sql.append(" AND e.`Date` >= NOW() ");
         }
+
 
         // q over name/desc/location
         if (q != null && !q.isBlank()) {
@@ -92,7 +102,7 @@ public class EventRepository {
     public Optional<EventModel> findById(int id) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
+                   `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
             FROM `Event` WHERE `EventID`=?
             """;
         return jdbc.query(sql, rowMapper, id).stream().findFirst();
@@ -135,7 +145,7 @@ public class EventRepository {
     public List<EventModel> findMoreEvents(int excludeEventId, int limit) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-                   `Location`,`Capacity`,`Price`,`Status`,`ImageUrl`
+                   `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
             FROM `Event`
             WHERE `EventID` <> ? AND `Status` <> 'deleted' AND `Date` >= NOW()
             ORDER BY `Date` ASC
@@ -147,7 +157,7 @@ public class EventRepository {
     public List<EventModel> findHighlightedByUser(int userId, int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`,
                COUNT(*) AS score
         FROM `Event` e
         JOIN `EventTag` et ON et.`EventID` = e.`EventID`
@@ -163,7 +173,7 @@ public class EventRepository {
 public List<EventModel> findUpcoming(int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageUrl`
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
         FROM `Event` e
         WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
         ORDER BY e.`Date` ASC
@@ -179,7 +189,7 @@ public List<EventModel> searchTopN(String q, int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-               e.`ImageURL` AS ImageUrl
+               e.`ImageURL` AS ImageURL
         FROM `Event` e
         WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
           AND (
@@ -198,6 +208,28 @@ public List<EventModel> searchTopN(String q, int limit) {
         LIMIT ?
         """;
     return jdbc.query(sql, rowMapper, like, like, like, like, limit);
+}
+
+public List<EventModel> findTrending(int limit) {
+    String sql = """
+        SELECT
+            e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+            e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+            e.`ImageURL` AS ImageUrl
+        FROM `Event` e
+        LEFT JOIN `RSVP` r ON r.`EventID` = e.`EventID`
+        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+        GROUP BY e.`EventID`
+        ORDER BY
+            /* popularity first (RSVPs), then a small boost for free, then sooner */
+            (COUNT(r.`RSVPID`) * 2)
+          + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
+          + GREATEST(0, 30 - DATEDIFF(e.`Date`, NOW()))/10
+          DESC,
+          e.`Date` ASC
+        LIMIT ?
+        """;
+    return jdbc.query(sql, rowMapper, limit);
 }
 
 }

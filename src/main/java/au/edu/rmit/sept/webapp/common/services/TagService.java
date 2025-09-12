@@ -19,7 +19,6 @@ public class TagService {
         List<String> names = repo.findAllNames();
         // Ensure “All” is always first option
         List<String> out = new ArrayList<>();
-        out.add("All");
         if (names != null) out.addAll(names);
         return out;
     }

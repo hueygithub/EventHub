@@ -7,24 +7,59 @@
 
       <!-- search wrapper (relative) -->
       <div class="searchbar-wrap me-3 d-none d-sm-flex">
-        <form class="searchbar" th:action="@{/events}" method="get" role="search" id="searchForm">
-          <input id="navSearchInput" class="searchbar-input" type="search" name="q"
+        <!-- Clubs search form -->
+        <form class="searchbar"
+              th:action="@{/clubs}"
+              method="get" role="search" id="clubSearchForm"
+              th:if="${searchContext} == 'clubs'">
+          <input id="clubSearchInput" class="searchbar-input" type="search" name="q"
+                 placeholder="Search for clubs..." th:value="${q}"/>
+          <button class="searchbar-button" type="submit" aria-label="Search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Events search form (with filters) -->
+        <form class="searchbar"
+              th:action="@{/events}"
+              method="get" role="search" id="eventSearchForm"
+              th:if="${searchContext} != 'clubs'">
+          <input id="eventSearchInput" class="searchbar-input" type="search" name="q"
                  placeholder="Search for events..." th:value="${q}"/>
-          <select class="searchbar-segment" name="category">
-            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+
+          <!-- Category -->
+          <select class="searchbar-segment"
+                  name="category" id="navCategory"
+                  th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''">
+            <option value="" th:selected="${(category == null) or (category == '')}">All</option>
+            <option th:each="c : ${categories}"
+                    th:value="${c}" th:text="${c}"
                     th:selected="${category} == ${c}"></option>
           </select>
-          <select class="searchbar-segment" name="price">
-            <option value="">Price</option>
+
+          <!-- Price -->
+          <select class="searchbar-segment"
+                  name="price" id="navPrice"
+                  th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''">
+            <option value="" th:selected="${(price == null) or (price == '')}">All</option>
             <option value="free" th:selected="${price} == 'free'">Free</option>
             <option value="paid" th:selected="${price} == 'paid'">Paid</option>
           </select>
-          <select class="searchbar-segment" name="dates">
-            <option value="">Dates</option>
+
+          <!-- Dates -->
+          <select class="searchbar-segment"
+                  name="dates" id="navDates"
+                  th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''">
+            <option value="" th:selected="${(dates == null) or (dates == '')}">All</option>
             <option value="today" th:selected="${dates} == 'today'">Today</option>
-            <option value="week" th:selected="${dates} == 'week'">This week</option>
+            <option value="week"  th:selected="${dates} == 'week'">This week</option>
             <option value="month" th:selected="${dates} == 'month'">This month</option>
           </select>
+
           <button class="searchbar-button" type="submit" aria-label="Search">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -49,61 +84,112 @@
     </div>
   </nav>
 
-  <script>
-    (function () {
-      const input   = document.getElementById('navSearchInput');
-      const box     = document.getElementById('searchSuggest');
-      const form    = document.getElementById('searchForm');
-      if (!input || !box) return;
+  <!-- Add this inside your <script> in navbar.html -->
+<script>
+(function () {
+  const clubForm = document.getElementById('clubSearchForm');
+  const eventForm = document.getElementById('eventSearchForm');
+  const clubInput = document.getElementById('clubSearchInput');
+  const eventInput = document.getElementById('eventSearchInput');
+  const box = document.getElementById('searchSuggest');
 
-      const tplItem = (e) => `
-        <a class="suggest-item" href="/events/${e.id}">
-          <div class="thumb">
+  // Club live suggest
+  if (clubForm && clubInput) {
+    const tplItem = (c) => `
+      <a class="suggest-item" href="/clubs/${c.clubId}">
+        <div class="thumb">
+          <img
+            src="${c.imageURL || '/images/club-placeholder.jpg'}"
+            alt="club"
+            referrerpolicy="no-referrer"
+            onerror="this.onerror=null; this.src='/images/club-placeholder.jpg';"
+          />
+        </div>
+        <div class="meta">
+          <div class="title">${c.name ?? ''}</div>
+          <div class="sub">${c.description ? c.description.substring(0, 40) : ''}</div>
+        </div>
+      </a>`;
+    const show = (html) => { if (box){ box.innerHTML = html; box.classList.remove('d-none'); } };
+    const hide = () => { if (box){ box.classList.add('d-none'); } };
+    let t;
+    clubInput.addEventListener('input', () => {
+      const q = clubInput.value.trim();
+      clearTimeout(t);
+      if (q.length < 2) { hide(); return; }
+      t = setTimeout(async () => {
+        try {
+          const r = await fetch(`/api/clubs/suggest?q=${encodeURIComponent(q)}`);
+          if (!r.ok) throw 0;
+          const data = await r.json();
+          if (!Array.isArray(data) || data.length === 0) {
+            show('<div class="suggest-empty">No matches</div>');
+            return;
+          }
+          show(data.map(tplItem).join(''));
+        } catch { hide(); }
+      }, 200);
+    });
+    document.addEventListener('click', (e) => {
+      if (!box.contains(e.target) && !clubForm.contains(e.target)) hide();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  }
+
+  // Event live suggest
+  if (eventForm && eventInput) {
+    const tplItem = (e) => `
+      <a class="suggest-item" href="/events/${e.eventId}">
+        <div class="thumb">
           <img
             src="${e.imageUrl || '/images/event-placeholder.jpg'}"
             alt="event"
             referrerpolicy="no-referrer"
             onerror="this.onerror=null; this.src='/images/event-placeholder.jpg';"
           />
-
-          </div>
-          <div class="meta">
-            <div class="title">${e.name ?? ''}</div>
-            <div class="sub">${e.date ?? ''}${e.location ? ' • ' + e.location : ''}</div>
-          </div>
-        </a>`;
-
-      const show = (html) => { box.innerHTML = html; box.classList.remove('d-none'); };
-      const hide = () => { box.classList.add('d-none'); };
-
-      let t;
-      input.addEventListener('input', () => {
-        const q = input.value.trim();
-        clearTimeout(t);
-        if (q.length < 2) { hide(); return; }
-        t = setTimeout(async () => {
-          try {
-            const r = await fetch(`/api/events/suggest?q=${encodeURIComponent(q)}`);
-            if (!r.ok) throw new Error();
-            const data = await r.json();
-            if (!Array.isArray(data) || data.length === 0) {
-              show('<div class="suggest-empty">No matches</div>');
-              return;
-            }
-            show(data.map(tplItem).join(''));
-          } catch {
-            hide();
+        </div>
+        <div class="meta">
+          <div class="title">${e.name ?? ''}</div>
+          <div class="sub">${e.date ?? ''}${e.location ? ' • ' + e.location : ''}</div>
+        </div>
+      </a>`;
+    const show = (html) => { if (box){ box.innerHTML = html; box.classList.remove('d-none'); } };
+    const hide = () => { if (box){ box.classList.add('d-none'); } };
+    let t;
+    eventInput.addEventListener('input', () => {
+      const q = eventInput.value.trim();
+      clearTimeout(t);
+      if (q.length < 1) { hide(); return; }
+      t = setTimeout(async () => {
+        try {
+          const r = await fetch(`/api/events/suggest?q=${encodeURIComponent(q)}`);
+          if (!r.ok) throw 0;
+          const data = await r.json();
+          if (!Array.isArray(data) || data.length === 0) {
+            show('<div class="suggest-empty">No matches</div>');
+            return;
           }
-        }, 200); // debounce
-      });
+          show(data.map(tplItem).join(''));
+        } catch { hide(); }
+      }, 200);
+    });
+    document.addEventListener('click', (e) => {
+      if (!box.contains(e.target) && !eventForm.contains(e.target)) hide();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  }
 
-      // hide on outside click / escape
-      document.addEventListener('click', (e) => {
-        if (!box.contains(e.target) && !form.contains(e.target)) hide();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') hide();
-      });
-    })();
-  </script>
+  // Auto-submit events search form when filters change
+  if (eventForm) {
+    ['navCategory', 'navPrice', 'navDates'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        sel.addEventListener('change', () => {
+          eventForm.requestSubmit ? eventForm.requestSubmit() : eventForm.submit();
+        });
+      }
+    });
+  }
+})();
+</script>
 </header>
