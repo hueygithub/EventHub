@@ -2,7 +2,7 @@ name: CI - Build & Test
 
 on:
   push:
-    branches: [ main, 57-all-events-view-testing ]
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
