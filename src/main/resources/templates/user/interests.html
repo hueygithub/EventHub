@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Select Your Interests</title>
+    <link rel="stylesheet" th:href="@{/css/login-signup.css}" />
+  </head>
+  <body>
+    <div class="background-image"></div>
+    <div class="login-container">
+      <h1>Choose Your Interests</h1>
+      <form>
+        <div class="input-group">
+          <label>Select the topics you like:</label>
+          <div class="tag-buttons">
+            <button type="button" class="tag">Technology</button>
+            <button type="button" class="tag">Music</button>
+            <button type="button" class="tag">Sports</button>
+            <button type="button" class="tag">Art</button>
+            <button type="button" class="tag">Gaming</button>
+            <button type="button" class="tag">Food</button>
+          </div>
+        </div>
+        <button type="submit" class="login-button">Save Interests</button>
+      </form>
+    </div>
+
+    <script>
+      // toggle selected state on tag buttons
+      const tags = document.querySelectorAll(".tag");
+      tags.forEach(tag => {
+        tag.addEventListener("click", () => {
+          tag.classList.toggle("selected");
+        });
+      });
+    </script>
+  </body>
+</html>
