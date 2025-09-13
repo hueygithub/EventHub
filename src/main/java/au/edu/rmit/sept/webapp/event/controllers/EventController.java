@@ -5,6 +5,7 @@ import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -37,7 +38,16 @@ public class EventController {
             @RequestParam(required = false) String price,
             @RequestParam(required = false) String dates,
             @RequestParam(required = false) Integer userId, // <— for demo
-            Model model) {
+            Model model,
+            HttpSession session) {
+
+        // Use session userId if not provided
+        if (userId == null) {
+            Object sessionUserId = session.getAttribute("userId");
+            if (sessionUserId instanceof Long) {
+                userId = ((Long) sessionUserId).intValue();
+            }
+        }
 
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
