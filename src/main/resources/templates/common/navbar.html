@@ -74,17 +74,32 @@
       </div>
 
       <ul class="navbar-nav ms-auto align-items-center gap-2">
-        <li class="nav-item d-none d-md-block"><a class="nav-link" th:href="@{/tickets}">My Tickets</a></li>
-        <li class="nav-item d-none d-md-block"><a class="nav-link" th:href="@{/clubs}">My Clubs</a></li>
-        <li class="nav-item d-flex align-items-center">
-          <img class="user-avatar me-2" th:src="@{/images/user-placeholder.png}" alt="user">
-          <a class="nav-link p-0" th:href="@{/profile}" th:text="${currentUserName} ?: 'Alya Neem'">Alya Neem</a>
+        <!-- Show "Tickets" only if logged in -->
+        <li class="nav-item d-none d-md-block" th:if="${currentUserName}">
+          <a class="nav-link" th:href="@{/tickets}">Tickets</a>
+        </li>
+        <!-- Always show "Clubs" with right margin for spacing -->
+        <li class="nav-item d-none d-md-block me-3">
+          <a class="nav-link" th:href="@{/clubs}">Clubs</a>
+        </li>
+
+        <!-- Show user info if logged in -->
+        <li class="nav-item d-flex align-items-center" th:if="${currentUserName}">
+          <img class="user-avatar me-2"
+               th:src="${currentUserImage} ?: @{/images/user-placeholder.png}"
+               alt="user">
+          <a class="nav-link p-0" th:href="@{/profile}" th:text="${currentUserName}">User</a>
+          <a class="nav-link ms-2" th:href="@{/logout}">Logout</a>
+        </li>
+
+        <!-- Show login button if not logged in, with improved style and spacing -->
+        <li class="nav-item ms-2" th:if="${currentUserName == null}">
+          <a class="btn btn-outline-primary px-4 py-2 fw-semibold" th:href="@{/login}">Login</a>
         </li>
       </ul>
     </div>
   </nav>
 
-  <!-- Add this inside your <script> in navbar.html -->
 <script>
 (function () {
   const clubForm = document.getElementById('clubSearchForm');

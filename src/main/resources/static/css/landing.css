@@ -1,23 +1,25 @@
 :root{
   --accent:#ef9797;
-
-  /* subtle, neutral tints (no green) */
-  --wash-top:#fbf2ee; /* warm peach-tinted white */
-  --wash-mid:#f6f4fb; /* very light lilac-tinted white */
+  --wash-top:#EEE9F6;   /* soft lilac */
+  --wash-mid:#E9E6F0;   /* neutral lilac/grey */
+  --wash-end:#E4E0E8; 
 }
 
-/* soft, visible but minimal colour under hero → cards → trending */
+/*  Gradient */
 .blend-bg{
   position: relative;
   background: linear-gradient(
     180deg,
     var(--wash-top) 0%,
-    var(--wash-mid) 42%,
-    #ffffff 78%
+    #ECE8F2 30%,
+    var(--wash-mid) 58%,
+    #EAE7EE 78%,
+    var(--wash-end) 100%
   );
+  padding-bottom: 48px;
 }
 
-/* Landing-only heading font */
+/* Pixelated Heading Font */
 .landing h1,
 .landing h2,
 .landing h3,
@@ -29,13 +31,20 @@
   line-height: 1.1;
 }
 
-/* Keep body/nav text on your normal UI font */
+.landing .hero .hero-title{
+  font-size: clamp(2.5rem, 2rem + 4vw, 5rem);
+  line-height: 1.02;
+  max-width: 20ch;   
+}
+
+
+/* Keep body/nav text on normal UI font */
 .landing p,
 .landing .btn,
 .landing small { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
 
-/* HERO */
+/* Hero Section */
 .hero{
   position:relative; min-height:50vh; display:flex; align-items:center}
 .hero-media{
@@ -46,7 +55,7 @@
 }
 .hero-img{display: block; width:100%; height:100%; object-fit:cover; object-position: 45% 95%; transform:scale(1.02)}
 
-/* lighter overlay so text is readable but colours show */
+/* lighter overlay */
 .hero-overlay{
   position:absolute; inset:0;
   background:
@@ -69,7 +78,7 @@
 .hero-title{line-height:1.0; text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .hero-sub{
   max-width:56ch;
-  color:#fff;                       /* was #e5e7eb */
+  color:#fff;                 
   text-shadow: 0 2px 8px rgba(0,0,0,.45);
 }
 .text-accent{color:var(--accent)}
@@ -78,7 +87,7 @@
   box-shadow:0 8px 24px rgba(239,151,151,.35)}
 .btn-accent:hover{filter:brightness(.95); color:#fff}
 
-/* VALUE STRIP */
+/* Value Strip*/
 .value-card{
   background:#fff; border:1px solid #eceff5; border-radius:14px;
   padding:16px 18px; box-shadow:0 8px 24px rgba(31,41,55,.06)
@@ -88,26 +97,25 @@
 .value-dot.mint{background:#38b2ac}
 .value-dot.lav{background:#8b5cf6}
 
-/* Section label (formerly "eyebrow") */
+/* Grey Section label */
 .section-kicker{
   font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
-  color: #8b93a1;             /* soft grey to fit your pastel theme */
-  font-size: .95rem;          /* bigger than typical microcopy */
+  color: #8b93a1;
+  font-size: .95rem;
   margin-bottom: .15rem;
 }
 
-/* Section title */
+/* Section Title */
 .section-title{
   margin: 0;
   font-weight: 800;
   line-height: 1.15;
-  /* fluid size: 22px → 28px as width grows */
-  font-size: clamp(1.375rem, 1.05rem + 1.2vw, 1.75rem);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
 }
 
-/* Optional: subtle lift on hover like your events page */
+/* Subtle lift on hover over event card */
 .card.event-card{
   transition: transform .18s ease, box-shadow .18s ease;
 }
@@ -128,10 +136,24 @@
   margin-top: 2rem;
 }
 
-/* ABOUT SECTION */
+.section-bottom-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40px; /* Try 32px or 40px */
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    to bottom,
+    rgba(228,224,232, 0) 0%,
+    #fff 100%
+  );
+}
+/* About Section */
 .about-band{
   padding: 4rem 0 5rem;
-  background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+  background: linear-gradient(180deg, #fff 0%, #f5f2fa 100%);
 }
 
 .about-card{
@@ -160,5 +182,14 @@
 /* Stack on small screens */
 @media (max-width: 992px){
   .about-card{ grid-template-columns: 1fr; }
-  .about-card .art{ order: -1; } /* art above text on mobile */
+  .about-card .art{ order: -1; }
+}
+
+/* About CTA hover inversion for readability */
+.about-band .btn-accent:hover,
+.about-band .btn-accent:focus-visible{
+  background:#fff;
+  color:var(--accent);
+  border-color:var(--accent);
+  box-shadow:0 10px 24px rgba(239,151,151,.20);
 }

@@ -12,30 +12,87 @@
         <div class="login-container">
             <div class="container-content">
                 <h1>Create your account</h1>
-                <form>
+                <form th:action="@{/signup}" method="post">
                     <div class="input-group">
                     <label for="name">Full Name</label>
-                    <input type="text" id="name" name="name" required />
+                    <input type="text" id="name" name="name" required th:value="${name}" />
                     </div>
                     <div class="input-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required />
+                    <input type="email" id="email" name="email" required th:value="${email}" />
                     </div>
                     <div class="input-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" required />
+                    <input type="password" id="password" name="password"
+                           required
+                           pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$"
+                           title="At least 8 characters, with upper/lower case, a digit, and a special character." />
                     </div>
                     <div class="input-group">
-                    <label for="confirm-password">Confirm Password</label>
-                    <input type="password" id="confirm-password" name="confirm-password" required />
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required />
+                    </div>
+                    <div class="input-group">
+                        <label>Choose an avatar</label>
+                        <div style="position:relative;">
+                          <div class="avatar-scroll-left"></div>
+                          <div class="avatar-scroll-right"></div>
+                          <div class="avatar-arrow avatar-arrow-left" onclick="scrollAvatars(-1)" style="left: -24px;">&#8592;</div>
+                          <div class="avatar-arrow avatar-arrow-right" onclick="scrollAvatars(1)" style="right: -24px;">&#8594;</div>
+                          <div id="avatar-carousel" style="display: flex; overflow-x: auto; gap: 1rem; padding: 0.5rem 0; scroll-behavior: smooth;">
+                              <div th:each="avatar,iterStat : ${avatars}"
+                                   th:style="${iterStat.first} ? 'margin-left: 2rem;' : '' + (${iterStat.last} ? 'margin-right: 2rem;' : '')"
+                                   style="flex: 0 0 auto;">
+                                  <label style="cursor:pointer; display: flex; flex-direction: column; align-items: center;">
+                                      <input type="radio" name="avatar" th:value="${avatar}" th:checked="${avatar == imageUrl}" />
+                                      <img th:src="${avatar}" class="avatar-img" />
+                                  </label>
+                              </div>
+                          </div>
+                        </div>
                     </div>
                     <button type="submit" class="login-button">Sign Up</button>
                 </form>
+                <div th:if="${error}" style="color:red;">[[${error}]]</div>
                 <div class="create-account-link">
-                    <span>|</span> <a href="/user/login">Already have an account? Login</a> <span>|</span>
+                    <span>|</span> <a href="/login">Already have an account? Login</a> <span>|</span>
                 </div>
             </div>
         </div>
     </div>
+    <style>
+    .selected-avatar {
+        border: 2px solid #44678E !important;
+        box-shadow: 0 0 0 2px #44678E33;
+    }
+    #avatar-carousel img:hover {
+        border: 2px solid #44678E;
+    }
+    </style>
+    <script>
+      // Optional: highlight selected avatar
+      document.addEventListener('DOMContentLoaded', function() {
+        const radios = document.querySelectorAll('input[name="avatar"]');
+        radios.forEach(radio => {
+          radio.addEventListener('change', function() {
+            document.querySelectorAll('#avatar-carousel img').forEach(img => {
+              img.style.border = '2px solid #ccc';
+            });
+            if (this.checked) {
+              this.nextElementSibling.style.border = '2px solid #44678E';
+            }
+          });
+          // Initial highlight
+          if (radio.checked) {
+            radio.nextElementSibling.style.border = '2px solid #44678E';
+          }
+        });
+      });
+
+      function scrollAvatars(dir) {
+        const carousel = document.getElementById('avatar-carousel');
+        carousel.scrollBy({ left: dir * 120, behavior: 'smooth' });
+      }
+    </script>
   </body>
 </html>
