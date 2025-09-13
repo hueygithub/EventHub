@@ -15,14 +15,16 @@
 </head>
 <body class="bg-light landing">
   <div th:replace="~{common/navbar :: navbar}"></div>
-  <div class="blend-bg"><!-- Gradient stage START -->
-  <!-- Hero Section -->
+
+  <!-- Gradient -->
+  <div class="blend-bg"> 
+
+  <!-- Hero Section-->
   <section class="hero">
     <div class="hero-media">
       <img th:src="@{/images/landing-hero.png}" alt="" class="hero-img">
       <div class="hero-overlay"></div>
     </div>
-
     <div class="container hero-content">
       <h1 class="display-3 fw-bold hero-title">
         The <span class="text-accent">Ultimate</span> Hub
@@ -30,7 +32,6 @@
       <p class="lead hero-sub">
         Event discovery for students, made simple.
       </p>
-
       <div class="d-flex gap-3 flex-wrap">
         <a class="btn btn-lg btn-accent" th:href="@{/events}">View events</a>
         <a class="btn btn-lg btn-outline-light" th:href="@{/clubs}">Find clubs</a>
@@ -38,7 +39,7 @@
     </div>
   </section>
 
-  <!-- VALUE STRIP -->
+  <!-- Value Strip -->
   <section class="container my-5">
     <div class="row g-4">
       <div class="col-md-4">
@@ -59,13 +60,13 @@
         <div class="value-card">
           <div class="value-dot lav"></div>
           <h5 class="mb-1">Safe & verified</h5>
-          <p class="text-muted mb-3">Real clubs, real events, real fun.</p>
+          <p class="text-muted mb-0">Real clubs, real events, real fun.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TRENDING EVENTS -->
+  <!-- Trending Events -->
     <section class="container py-4">
     <div class="section-head d-flex align-items-end justify-content-between mb-3">
         <div>
@@ -74,12 +75,14 @@
         </div>
     </div>
 
-    <!-- Grid (3 x 3 on lg) -->
+
+    <!-- Grid (3 x 3) -->
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4"
         th:if="${trending != null and !#lists.isEmpty(trending)}">
         <div class="col" th:each="event,iter : ${trending}" th:if="${iter.index} < 9">
         <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
             <div class="card event-card h-100 shadow-sm">
+
             <!-- Image -->
             <img class="card-img-top event-img"
                 th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${event.imageUrl}"
@@ -109,23 +112,29 @@
         </div>
     </div>
 
-    <!-- Empty state -->
+    <!-- Empty State -->
     <div class="text-center py-5 my-4 border rounded-3 bg-white"
         th:if="${trending == null or #lists.isEmpty(trending)}">
         <h5 class="mb-1">No trending events yet</h5>
         <p class="text-muted mb-3">Check back soon or explore everything happening.</p>
-        <a class="btn btn-outline-secondary" th:href="@{/events}">Explore all events</a>
+        <a class="btn btn-outline-secondary btn-lg mb-4" th:href="@{/events}">Explore all events</a>
     </div>
 
     <!-- Explore-all CTA -->
     <div class="text-center mt-4"
         th:if="${trending != null and !#lists.isEmpty(trending)}">
-        <a class="btn btn-outline-secondary btn-lg" th:href="@{/events}">
+        <a class="btn btn-outline-secondary btn-lg mb-4" th:href="@{/events}">
         Explore all events
         </a>
     </div>
     </section>
-    </div><!-- /blend-bg -->
+
+    <!-- Gradient Finishes -->
+     <div class="section-bottom-mask"></div>
+    </div>
+
+
+    <!-- About Section -->
     <section class="about-band">
     <div class="container about-card">
       <div class="copy">
@@ -140,12 +149,12 @@
           <li>Personalised picks by your interests</li>
           <li>Quick tickets & campus-first safety</li>
         </ul>
-        <a class="btn btn-accent mt-3" th:href="@{/about}">Learn more</a>
+        <a class="btn btn-lg btn-accent mt-3" th:href="@{/about}">Learn more</a>
       </div>
 
+      <!-- About Image-->
       <div class="art">
         <img th:src="@{/images/illustration.png}" alt="Students enjoying an RMIT event">
-        <!-- use any placeholder if you don’t have this yet -->
       </div>
     </div>
   </section>
