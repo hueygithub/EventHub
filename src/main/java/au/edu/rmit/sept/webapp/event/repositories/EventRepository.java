@@ -50,8 +50,7 @@ public class EventRepository {
                     "AND e.`Date` < CURDATE() + INTERVAL '7' DAY "
                 );
                 case "month" -> sql.append(
-                    " AND e.`Date` >= CURDATE() " +
-                    "AND e.`Date` < CURDATE() + INTERVAL '1' MONTH "
+                    " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
                 );
                 default -> sql.append(" AND e.`Date` >= NOW() ");
             }
