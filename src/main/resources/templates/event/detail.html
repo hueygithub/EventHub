@@ -135,11 +135,11 @@
 
         <!-- right: organiser hard-coded for now -->
         <div class="col-lg-4">
-          <div class="card shadow-sm mb-3">
+          <div class="card shadow-sm mb-3" th:if="${vm.club != null}">
             <div class="card-body">
               <div class="d-flex align-items-center mb-3">
                 <img
-                  th:src="@{/images/club-placeholder.jpg}"
+                  th:src="${vm.club != null and vm.club.imageURL != null and !#strings.isEmpty(vm.club.imageURL)} ? ${vm.club.imageURL} : @{/images/club-placeholder.jpg}"
                   class="rounded-circle me-3"
                   width="56"
                   height="56"
@@ -147,8 +147,8 @@
                   alt="club"
                 />
                 <div>
-                  <div class="fw-semibold">RMIT Club</div>
-                  <div class="small text-muted">Student Organisation</div>
+                  <div class="fw-semibold" th:text="${vm.club != null ? vm.club.name : 'Unknown Club'}">Club Name</div>
+                  <div class="small text-muted" th:text="${vm.club != null ? vm.club.description : 'Student Organisation'}">Club Description</div>
                 </div>
               </div>
 
@@ -165,7 +165,11 @@
               th:href="@{'/events/tickets?payment=success'}">
               Get Free Ticket
             </a>
-                <a class="btn btn-outline-secondary">Contact Host</a>
+                <a th:if="${vm.club != null}"
+                   class="btn btn-outline-secondary"
+                   th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
+                   Contact Host
+                </a>
                 <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#reportModal">
                   Report Event
                 </button>

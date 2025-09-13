@@ -1,5 +1,6 @@
 package au.edu.rmit.sept.webapp.event.repositories;
 
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.event.models.ClubSummary;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -119,22 +120,23 @@ public class EventRepository {
         return jdbc.query(sql, (rs, i) -> rs.getString(1), eventId);
     }
 
-    public Optional<ClubSummary> findPrimaryClubByEventId(int eventId) {
+    public ClubModel findPrimaryClubByEventId(int eventId) {
         String sql = """
-            SELECT c.`ClubID`, c.`Name`, COALESCE(c.`Description`, '') AS `Description`
-            FROM `Club` c
-            JOIN `ClubEvent` ce ON ce.`ClubID` = c.`ClubID`
-            WHERE ce.`EventID` = ?
-            ORDER BY c.`ClubID` ASC
+            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            FROM Club c
+            JOIN ClubEvent ce ON ce.ClubID = c.ClubID
+            WHERE ce.EventID = ?
             LIMIT 1
-            """;
-        return jdbc.query(sql, (rs, i) -> {
-            ClubSummary c = new ClubSummary();
+        """;
+        List<ClubModel> clubs = jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
             c.setName(rs.getString("Name"));
             c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
             return c;
-        }, eventId).stream().findFirst();
+        }, eventId);
+        return clubs.isEmpty() ? null : clubs.get(0);
     }
 
     public int countMembersForClub(int clubId) {
