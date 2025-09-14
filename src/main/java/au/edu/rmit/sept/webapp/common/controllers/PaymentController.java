@@ -6,6 +6,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.view.RedirectView;
 
+import jakarta.servlet.http.HttpSession;
+
 @Controller
 public class PaymentController {
 
@@ -22,8 +24,13 @@ public class PaymentController {
     public RedirectView payForEvent(
             @PathVariable int eventId,
             @RequestParam String eventName,
-            @RequestParam long priceCents // price in cents
+            @RequestParam long priceCents,
+            HttpSession session // <-- Add this parameter
     ) throws Exception {
+        // Check if user is logged in
+        if (session.getAttribute("userId") == null) {
+            return new RedirectView("/login");
+        }
         // Redirect to upcoming events page after successful payment
         String successUrl = baseUrl + "/events/tickets?payment=success";
         String cancelUrl = baseUrl + "/events/" + eventId + "?payment=cancel";
