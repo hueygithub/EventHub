@@ -135,11 +135,11 @@
 
         <!-- right: organiser hard-coded for now -->
         <div class="col-lg-4">
-          <div class="card shadow-sm mb-3">
+          <div class="card shadow-sm mb-3" th:if="${vm.club != null}">
             <div class="card-body">
               <div class="d-flex align-items-center mb-3">
                 <img
-                  th:src="@{/images/club-placeholder.jpg}"
+                  th:src="${vm.club != null and vm.club.imageURL != null and !#strings.isEmpty(vm.club.imageURL)} ? ${vm.club.imageURL} : @{/images/club-placeholder.jpg}"
                   class="rounded-circle me-3"
                   width="56"
                   height="56"
@@ -147,18 +147,32 @@
                   alt="club"
                 />
                 <div>
-                  <div class="fw-semibold">RMIT Club</div>
-                  <div class="small text-muted">Student Organisation</div>
+                  <div class="fw-semibold" th:text="${vm.club != null ? vm.club.name : 'Unknown Club'}">Club Name</div>
+                  <div class="small text-muted" th:text="${vm.club != null ? vm.club.description : 'Student Organisation'}">Club Description</div>
                 </div>
               </div>
 
               <div class="d-grid gap-2 mb-3">
-                <a
-                  class="btn btn-danger"
-                  th:href="@{'/events/' + ${vm.event.eventId} + '/tickets'}"
-                  >Buy Tickets ›</a
-                >
-                <a class="btn btn-outline-secondary">Contact Host</a>
+                <form th:if="${vm.event.price != null and vm.event.price > 0}"
+                      th:action="@{'/events/' + ${vm.event.eventId} + '/pay'}"
+                      method="post">
+                  <input type="hidden" name="eventName" th:value="${vm.event.name}" />
+                  <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
+                  <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
+                </form>
+              <a th:if="${vm.event.price == null or vm.event.price == 0}"
+              class="btn btn-danger w-100"
+              th:href="@{'/events/tickets?payment=success'}">
+              Get Free Ticket
+            </a>
+                <a th:if="${vm.club != null}"
+                   class="btn btn-outline-secondary"
+                   th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
+                   Contact Host
+                </a>
+                <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#reportModal">
+                  Report Event
+                </button>
               </div>
 
               <div>
@@ -249,8 +263,44 @@
       </div>
     </main>
 
+    <!-- Report Modal -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{'/events/' + ${vm.event.eventId} + '/report'}">
+          <div class="modal-header">
+            <h5 class="modal-title" id="reportModalLabel">Report Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <label for="reportReason" class="form-label">Reason for reporting:</label>
+            <textarea class="form-control" id="reportReason" name="reason" rows="4" required placeholder="Describe the issue..."></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-warning">Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script
       th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"
     ></script>
+    <script>
+(function () {
+  // Auto-submit events search form when filters change
+  const eventForm = document.getElementById('eventSearchForm');
+  if (eventForm) {
+    ['navCategory', 'navPrice', 'navDates'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        sel.addEventListener('change', () => {
+          eventForm.requestSubmit ? eventForm.requestSubmit() : eventForm.submit();
+        });
+      }
+    });
+  }
+})();
+</script>
   </body>
 </html>

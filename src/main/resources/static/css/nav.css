@@ -36,3 +36,17 @@
 .suggest-item .title { font-weight: 600; line-height: 1.2; }
 .suggest-item .sub { font-size: .85rem; color: #6b7280; }
 .suggest-empty { padding: 10px 12px; color: #6b7280; font-size: .9rem; }
+
+/* --- Fix loading cursor on search controls --- */
+.searchbar, .searchbar * {
+  cursor: auto;              /* reset anything inherited */
+}
+
+.searchbar-input {
+  cursor: text !important;   /* text caret for the input */
+}
+
+.searchbar-segment,
+.searchbar-button {
+  cursor: pointer !important; /* normal pointer, not progress */
+}

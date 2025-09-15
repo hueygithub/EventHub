@@ -30,22 +30,22 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 2) Seed base tables
 
 -- Users
-INSERT INTO `User` (`Name`, `DOB`, `Email`, `Password`, `ImageURL`) VALUES
-('Alya Neem',     '2001-04-11','alya@example.com',   '$2a$10$demoHashA','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Samir Patel',   '2000-09-22','samir@example.com',  '$2a$10$demoHashB','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Jade Lee',      '1999-12-02','jade@example.com',   '$2a$10$demoHashC','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Marcus Chen',   '2002-01-17','marcus@example.com', '$2a$10$demoHashD','https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Ivy Gomez',     '2001-06-03','ivy@example.com',    '$2a$10$demoHashE','https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Tom Okafor',    '1998-10-29','tom@example.com',    '$2a$10$demoHashF','https://images.pexels.com/photos/771742/pexels-photo-771742.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Liam Parker',   '2000-03-14','liam@example.com',   '$2a$10$demoHashG','https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Sophia Tran',   '2001-07-19','sophia@example.com', '$2a$10$demoHashH','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Ethan Wu',      '1999-11-05','ethan@example.com',  '$2a$10$demoHashI','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Mia Rodriguez','2002-02-28','mia@example.com',     '$2a$10$demoHashJ','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400');
+INSERT INTO `User` (`Name`, `Email`, `Password`, `ImageURL`) VALUES
+('Alya Neem',     'alya@example.com',   '$2a$10$demoHashA','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Samir Patel',   'samir@example.com',  '$2a$10$demoHashB','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Jade Lee',      'jade@example.com',   '$2a$10$demoHashC','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Marcus Chen',   'marcus@example.com', '$2a$10$demoHashD','https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Ivy Gomez',     'ivy@example.com',    '$2a$10$demoHashE','https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Tom Okafor',    'tom@example.com',    '$2a$10$demoHashF','https://images.pexels.com/photos/771742/pexels-photo-771742.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Liam Parker',   'liam@example.com',   '$2a$10$demoHashG','https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Sophia Tran',   'sophia@example.com', '$2a$10$demoHashH','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Ethan Wu',      'ethan@example.com',  '$2a$10$demoHashI','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Mia Rodriguez','mia@example.com',     '$2a$10$demoHashJ','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400');
 
 -- Admins
-INSERT INTO `Admin` (`Name`,`DOB`,`Email`,`Password`) VALUES
-('Admin One','1990-05-10','admin1@eventhub.test','$2a$10$adminHash1'),
-('Admin Two','1988-07-20','admin2@eventhub.test','$2a$10$adminHash2');
+INSERT INTO `Admin` (`Name`,`Email`,`Password`) VALUES
+('Admin One','admin1@eventhub.test','$2a$10$adminHash1'),
+('Admin Two','admin2@eventhub.test','$2a$10$adminHash2');
 
 -- Badges
 INSERT INTO `Badge` (`Name`,`Description`) VALUES
@@ -168,16 +168,15 @@ INSERT INTO `Notification` (`Type`,`Message`,`UserID`) VALUES
 ('update','New comment on your event',1),
 ('promo','New events added this week!',3);
 
--- Load clubs from CSV 
+-- -- Load clubs from CSV 
 LOAD DATA LOCAL INFILE 'clubs.csv'
 REPLACE
 INTO TABLE Club
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
-IGNORE 1 LINES
-(@ClubID,@Name,@ImageUrl,@Description)
+(@Name,@ImageURL,@Description)
 SET
   Name        = LEFT(TRIM(BOTH '\r' FROM @Name), 200),
-  ImageUrl    = NULLIF(TRIM(BOTH '\r' FROM @ImageUrl),''),
+  ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
   Description = NULLIF(TRIM(BOTH '\r' FROM @Description),'');

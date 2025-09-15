@@ -1,5 +1,5 @@
 package au.edu.rmit.sept.webapp.user.repositories;
 
-public class model {
+public class TagRepository {
     
 }

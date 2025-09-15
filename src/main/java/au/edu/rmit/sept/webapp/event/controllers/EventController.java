@@ -5,14 +5,12 @@ import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.RequestParam;
-
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -25,18 +23,35 @@ public class EventController {
     private final EventService service;
     public EventController(EventService service) { this.service = service; }
 
+    // landing page at "/"
+    @GetMapping("/")
+    public String landing(Model model) {
+        model.addAttribute("trending", service.getTrendingEvents(9));
+        return "landing/landing";
+    }
+
     // list + search 
-    @GetMapping({"/", "/events"})
+    @GetMapping({"/events"})
     public String listEvents(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String price,
             @RequestParam(required = false) String dates,
             @RequestParam(required = false) Integer userId, // <— for demo
-            Model model) {
+            Model model,
+            HttpSession session) {
+
+        // Use session userId if not provided
+        if (userId == null) {
+            Object sessionUserId = session.getAttribute("userId");
+            if (sessionUserId instanceof Long) {
+                userId = ((Long) sessionUserId).intValue();
+            }
+        }
 
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
+        model.addAttribute("searchContext", "events");
 
         // the standard search grid below
         var events = service.searchEvents(q, category, price, dates);
@@ -68,6 +83,7 @@ public class EventController {
         model.addAttribute("shareText", shareText);
         model.addAttribute("shareUrlEnc", URLEncoder.encode(url, StandardCharsets.UTF_8));
         model.addAttribute("shareTextEnc", URLEncoder.encode(shareText, StandardCharsets.UTF_8));
+        model.addAttribute("searchContext", "events");
         return "event/detail";
     }
 

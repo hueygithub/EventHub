@@ -1,5 +1,6 @@
 package au.edu.rmit.sept.webapp.event.services;
 
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.event.models.EventDetailVM;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
@@ -44,7 +45,7 @@ public List<EventModel> searchEvents(String q, int limit) {
     public EventDetailVM getEventDetail(int eventId) {
         var event = repository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
         var tags = repository.findTagsByEventId(eventId);
-        var club = repository.findPrimaryClubByEventId(eventId).orElse(null);
+        var club = repository.findPrimaryClubByEventId(eventId); // now returns ClubModel
         int members = (club == null) ? 0 : repository.countMembersForClub(club.getClubId());
         var more = repository.findMoreEvents(eventId, 3);
 
@@ -57,11 +58,23 @@ public List<EventModel> searchEvents(String q, int limit) {
         var vm = new EventDetailVM();
         vm.setEvent(event);
         vm.setTags(tags);
-        vm.setClub(club);
+        vm.setClub(club); // now a ClubModel
         vm.setClubMembers(members);
         vm.setMoreEvents(more);
         vm.setMapEmbedUrl(mapEmbed);
         return vm;
+    }
+
+    // Trending = popularity (RSVPs) first, with small nudges (free, recency).
+    public List<EventModel> getTrendingEvents(int limit) {
+        var list = repository.findTrending(limit);   // <- your new repo method
+        if (list.isEmpty()) list = repository.findUpcoming(limit); // safe fallback
+        return list;
+    }
+
+    // Convenience overload (≈ 3 rows on lg screens)
+    public List<EventModel> getTrendingEvents() {
+        return getTrendingEvents(9);
     }
 
     private static String trimOrNull(String s) { return s == null ? null : s.trim(); }
