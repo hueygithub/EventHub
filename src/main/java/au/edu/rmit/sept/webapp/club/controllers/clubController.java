@@ -1,44 +1,35 @@
 package au.edu.rmit.sept.webapp.club.controllers;
 
-import java.util.List;
-
+import au.edu.rmit.sept.webapp.club.services.ClubService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-
-import au.edu.rmit.sept.webapp.event.models.ClubSummary;
+import org.springframework.web.bind.annotation.*;
 
 @Controller
-public class clubController {
+@RequestMapping("/clubs")
+public class ClubController {
+    private final ClubService clubService;
 
-    @GetMapping("/clubs")
-    public String testClubs(Model model) {
-        // Dummy "your clubs"
-        List<ClubSummary> yourClubs = List.of(
-                makeClub(1, "Chess Club", "Sharpen your strategy with chess matches"),
-                makeClub(2, "Music Club", "Jam sessions and live performances")
-        );
-
-        // Dummy "all clubs"
-        List<ClubSummary> allClubs = List.of(
-                makeClub(3, "Photography Club", "Capture moments together"),
-                makeClub(4, "Drama Club", "Performances and theatre practice"),
-                makeClub(5, "Hiking Club", "Weekend nature hikes"),
-                makeClub(6, "Dance Club", "Dancey and theatre practice"),
-                makeClub(7, "Bike Club", "Weekend nature rides")
-        );
-
-        model.addAttribute("yourClubs", yourClubs);
-        model.addAttribute("allClubs", allClubs);
-
-        return "club/all-clubs"; 
+    public ClubController(ClubService clubService) {
+        this.clubService = clubService;
     }
 
-    private ClubSummary makeClub(int id, String name, String description) {
-        ClubSummary c = new ClubSummary();
-        c.setClubId(id);
-        c.setName(name);
-        c.setDescription(description);
-        return c;
+    @GetMapping
+    public String listClubs(
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String category,
+            Model model) {
+        model.addAttribute("clubs", clubService.searchClubs(q, category));
+        model.addAttribute("searchContext", "clubs");
+        model.addAttribute("q", q);
+        model.addAttribute("category", category);
+        return "club/club";
+    }
+
+    @GetMapping("/{id}")
+    public String clubDetail(@PathVariable int id, Model model) {
+        model.addAttribute("club", clubService.getClubById(id));
+        model.addAttribute("searchContext", "clubs");
+        return "club/detail";
     }
 }
