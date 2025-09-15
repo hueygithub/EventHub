@@ -16,10 +16,10 @@
 <main class="container mt-4"> 
 
   <!-- Your clubs (only show if >=1) -->
-  <div th:if="${yourClubs != null and !yourClubs.isEmpty()}">
+  <div th:if="${clubs != null and !clubs.isEmpty()}">
     <h2>Your Clubs</h2>
     <div class="row">
-      <div class="col-md-3 mb-4" th:each="club : ${yourClubs}">
+      <div class="col-md-3 mb-4" th:each="club : ${clubs}">
         <div class="club-card card">
 
           <!-- Image top -->
@@ -39,7 +39,7 @@
   <!-- All clubs -->
   <h2 class="mt-5">All Clubs</h2>
   <div class="row">
-    <div class="col-md-3 mb-4" th:each="club : ${allClubs}">
+    <div class="col-md-3 mb-4" th:each="club : ${clubs}">
       <div class="club-card card">
         <div class="club-card-image">
             <img th:src="@{/images/club-placeholder-colour.png}" alt="Club image">
