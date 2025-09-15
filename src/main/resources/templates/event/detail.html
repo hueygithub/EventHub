@@ -160,11 +160,19 @@
                   <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
                   <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
                 </form>
-              <a th:if="${vm.event.price == null or vm.event.price == 0}"
-              class="btn btn-danger w-100"
-              th:href="@{'/events/tickets?payment=success'}">
-              Get Free Ticket
-            </a>
+              <th:block th:if="${vm != null and vm.event != null and (vm.event.price == null or vm.event.price == 0)}">
+                <a class="btn btn-danger w-100"
+                  th:if="${session.userId != null}"
+                  th:href="@{'/events/tickets?payment=success'}">
+                  Get Free Ticket
+                </a>
+
+                <a class="btn btn-danger w-100"
+                  th:if="${session.userId == null}"
+                  th:href="@{/login}">
+                  Get Free Ticket
+                </a>
+              </th:block>
                 <a th:if="${vm.club != null}"
                    class="btn btn-outline-secondary"
                    th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
