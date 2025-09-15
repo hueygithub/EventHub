@@ -175,8 +175,11 @@ INTO TABLE Club
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
-(@Name,@ImageURL,@Description)
+IGNORE 1 LINES
+(@Name,@Description)
+-- (@Name,@ImageURL,@Description)
 SET
   Name        = LEFT(TRIM(BOTH '\r' FROM @Name), 200),
-  ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
+  -- ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
+  ImageUrl    = NULL,
   Description = NULLIF(TRIM(BOTH '\r' FROM @Description),'');
