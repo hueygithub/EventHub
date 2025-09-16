@@ -24,7 +24,7 @@
 
           <!-- Image top -->
           <div class="club-card-image">
-            <img th:src="@{/images/club-placeholder-colour.png}" alt="Club image">
+            <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
           </div>
 
           <div class="club-card-body card-body">
@@ -42,7 +42,7 @@
     <div class="col-md-3 mb-4" th:each="club : ${clubs}">
       <div class="club-card card">
         <div class="club-card-image">
-            <img th:src="@{/images/club-placeholder-colour.png}" alt="Club image">
+            <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
         </div>
 
         <div class="club-card-body card-body">
