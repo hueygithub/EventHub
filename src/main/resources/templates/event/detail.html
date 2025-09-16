@@ -160,19 +160,40 @@
                   <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
                   <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
                 </form>
-              <a th:if="${vm.event.price == null or vm.event.price == 0}"
-              class="btn btn-danger w-100"
-              th:href="@{'/events/tickets?payment=success'}">
-              Get Free Ticket
-            </a>
+              <th:block th:if="${vm != null and vm.event != null and (vm.event.price == null or vm.event.price == 0)}">
+                <a class="btn btn-danger w-100"
+                  th:if="${session.userId != null}"
+                  th:href="@{'/events/tickets?payment=success'}">
+                  Get Free Ticket
+                </a>
+
+                <a class="btn btn-danger w-100"
+                  th:if="${session.userId == null}"
+                  th:href="@{/login}">
+                  Get Free Ticket
+                </a>
+              </th:block>
                 <a th:if="${vm.club != null}"
                    class="btn btn-outline-secondary"
                    th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
                    Contact Host
                 </a>
-                <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#reportModal">
-                  Report Event
-                </button>
+              <!-- Logged-in: open the report modal -->
+              <button th:if="${session.userId != null}"
+                      type="button"
+                      class="btn btn-outline-warning"
+                      data-bs-toggle="modal"
+                      data-bs-target="#reportModal">
+                Report Event
+              </button>
+
+              <!-- Guest: go to login, then back to this event page -->
+              <a th:if="${session.userId == null}"
+                class="btn btn-outline-warning"
+                th:href="@{/login(redirectTo=${shareUrl})}">
+                Report Event
+              </a>
+
               </div>
 
               <div>
