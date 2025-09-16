@@ -20,18 +20,20 @@
     <h2>Your Clubs</h2>
     <div class="row">
       <div class="col-md-3 mb-4" th:each="club : ${clubs}">
-        <div class="club-card card">
+        <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
+          <div class="club-card card">
 
-          <!-- Image top -->
-          <div class="club-card-image">
-            <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
-          </div>
+            <!-- Image top -->
+            <div class="club-card-image">
+              <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
+            </div>
 
-          <div class="club-card-body card-body">
-            <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
-            <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
+            <div class="club-card-body card-body">
+              <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
+              <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
+            </div>
           </div>
-        </div>
+        </a>
       </div>
     </div>
   </div>
@@ -40,16 +42,18 @@
   <h2 class="mt-5">All Clubs</h2>
   <div class="row">
     <div class="col-md-3 mb-4" th:each="club : ${clubs}">
-      <div class="club-card card">
-        <div class="club-card-image">
-            <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
-        </div>
+      <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
+        <div class="club-card card">
+          <div class="club-card-image">
+              <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
+          </div>
 
-        <div class="club-card-body card-body">
-          <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
-          <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
+          <div class="club-card-body card-body">
+            <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
+            <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
+          </div>
         </div>
-      </div>
+      </a>
     </div>
   </div>
 
