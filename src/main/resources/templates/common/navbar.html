@@ -94,11 +94,12 @@
           </a>
           <ul class="dropdown-menu dropdown-menu-end profile-menu" aria-labelledby="profileDropdown">
             <li class="profile-menu-header px-3 py-2">
-              <div class="fw-semibold" th:text="${currentUserName}">Alya Neem</div>
+              <div class="fw-semibold" th:text="|${currentUserName}'s account|">Alya Neem's account</div>
             </li>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" th:href="@{/profile/settings}">Profile</a></li>
-            <li><a class="dropdown-item" th:href="@{/profile/help}">Help</a></li>
+            <li><a class="dropdown-item" th:href="@{/profile}">Profile</a></li>
+            <li><a class="dropdown-item" th:href="@{/settings}">Settings</a></li>
+            <li><a class="dropdown-item" th:href="@{/help}">Help</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item text-danger" th:href="@{/logout}">Log out</a></li>
           </ul>
