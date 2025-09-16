@@ -265,9 +265,9 @@ input[type="radio"][name="avatar"]:checked + .avatar-img {
   padding: 0;
 }
 .avatar-arrow-left {
-  left: -24px;
+  left: -14px;
 }
 .avatar-arrow-right {
-  right: -24px;
+  right: -14px;
 }
 

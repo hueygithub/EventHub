@@ -18,8 +18,8 @@
                         <div style="position:relative;">
                           <div class="avatar-scroll-left"></div>
                           <div class="avatar-scroll-right"></div>
-                          <div class="avatar-arrow avatar-arrow-left" onclick="scrollAvatars(-1)" style="left: -24px;">&#8592;</div>
-                          <div class="avatar-arrow avatar-arrow-right" onclick="scrollAvatars(1)" style="right: -24px;">&#8594;</div>
+                          <div class="avatar-arrow avatar-arrow-left" onclick="scrollAvatars(-1)" style="left: -10px;">&#8592;</div>
+                          <div class="avatar-arrow avatar-arrow-right" onclick="scrollAvatars(1)" style="right: -10px;">&#8594;</div>
                           <div id="avatar-carousel" style="display: flex; overflow-x: auto; gap: 1rem; padding: 0.5rem 0; scroll-behavior: smooth;">
                               <div th:each="avatar,iterStat : ${avatars}"
                                    th:style="${iterStat.first} ? 'margin-left: 2rem;' : '' + (${iterStat.last} ? 'margin-right: 2rem;' : '')"
@@ -71,7 +71,6 @@
     }
     </style>
     <script>
-      // Optional: highlight selected avatar
       document.addEventListener('DOMContentLoaded', function() {
         const radios = document.querySelectorAll('input[name="avatar"]');
         radios.forEach(radio => {
@@ -90,10 +89,15 @@
         });
       });
 
+      // Scroll one avatar per click
       function scrollAvatars(dir) {
         const carousel = document.getElementById('avatar-carousel');
-        carousel.scrollBy({ left: dir * 120, behavior: 'smooth' });
+        const avatar = document.querySelector('.avatar-img');
+        const avatarWidth = avatar.offsetWidth + 16; // width + gap
+
+        carousel.scrollBy({ left: dir * avatarWidth, behavior: 'smooth' });
       }
     </script>
+
   </body>
 </html>
