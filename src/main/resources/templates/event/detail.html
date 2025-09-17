@@ -20,6 +20,7 @@
       <div class="ratio ratio-21x9 rounded-3 overflow-hidden shadow-sm mb-3">
         <img
           th:src="${#strings.isEmpty(vm.event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${vm.event.imageUrl}"
+          th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
           alt="cover"
           class="w-100 h-100 object-cover"
           referrerpolicy="no-referrer"
@@ -106,6 +107,7 @@
                   <div class="ratio ratio-16x9">
                     <img
                       th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+                      th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                       class="w-100 h-100 object-cover"
                       alt="event"
                       referrerpolicy="no-referrer"
