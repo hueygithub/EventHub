@@ -44,7 +44,7 @@ When developing features for this application, you will have to create a feature
 11. Merge your working branch into main by typing `git merge your-branch`.
 12. Finally, push your changes to remote main by typing `git push origin main`.
     Credit: [GeeksforGeeks How to Merge a Git Branch into Master](https://www.geeksforgeeks.org/git/how-to-merge-a-git-branch-into-master/)
-    **_Note: Use `git branch` to list your local branches. If you don’t see the branch from GitHub, run `git fetch origin` to pull all remote branches."_**
+    **_Note: Use `git branch` to list your local branches. If you don’t see the branch from GitHub, run `git fetch all` to pull all remote branches. Then run `git branch -r` to view them_**
 
 ### Resetting the Database
 
