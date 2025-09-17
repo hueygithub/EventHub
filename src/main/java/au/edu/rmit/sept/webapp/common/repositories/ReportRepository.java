@@ -11,10 +11,18 @@ public class ReportRepository {
         this.jdbc = jdbc;
     }
 
-    public void reportEvent(int eventId, Integer userId, String reason) {
+    public void reportEvent(int eventId, Long userId, String reason) {
         jdbc.update(
             "INSERT INTO Report (EventID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
-            eventId, userId, reason
+            eventId, userId != null ? userId.intValue() : null, reason
+        );
+    }
+
+    // Add this method for club reports
+    public void reportClub(int clubId, Long userId, String reason) {
+        jdbc.update(
+            "INSERT INTO Report (ClubID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
+            clubId, userId != null ? userId.intValue() : null, reason
         );
     }
 }

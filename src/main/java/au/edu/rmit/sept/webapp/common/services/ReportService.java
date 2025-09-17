@@ -11,7 +11,12 @@ public class ReportService {
         this.reportRepository = reportRepository;
     }
 
-    public void reportEvent(int eventId, Integer userId, String reason) {
+    public void reportEvent(int eventId, Long userId, String reason) {
         reportRepository.reportEvent(eventId, userId, reason);
+    }
+
+    // Add this method for club reports
+    public void reportClub(int clubId, Long userId, String reason) {
+        reportRepository.reportClub(clubId, userId, reason);
     }
 }

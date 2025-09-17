@@ -23,8 +23,14 @@ public class ReportController {
             HttpSession session,
             RedirectAttributes redirectAttributes
     ) {
-        // Replace with your actual user ID retrieval logic
-        Integer userId = (Integer) session.getAttribute("userId");
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Number) {
+            userId = ((Number) userIdObj).longValue();
+        }
+        if (userId == null) {
+            return "redirect:/login";
+        }
         reportService.reportEvent(eventId, userId, reason);
         redirectAttributes.addFlashAttribute("message", "Thank you for your report.");
         return "redirect:/events/" + eventId;

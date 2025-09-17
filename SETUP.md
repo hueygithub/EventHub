@@ -22,7 +22,7 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 3. In your terminal, run `cd docker `.
 4. Once in the docker folder, run `docker compose up -d` to start the docker sevice, create the container, MySql database, and tables with dummy data.
 5. Check if all went well by running `docker compose ps` and confirm the "STATUS" is healthy.
-6. Now that the database is running with tables and data inside them, you can start the Spring Boot application by running: `mvn spring-boot:run`.
+6. Now that the database is running with tables and data inside them, you can start the Spring Boot application. To do so, you will have to go back to the root of the project by running `cd ..`, then run: `mvn spring-boot:run`.
 7. To view the application, open http://localhost:8080 on your preferred browser.
 
 ---
