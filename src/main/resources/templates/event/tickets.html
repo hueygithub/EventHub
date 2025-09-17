@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Events</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/nav.css}">
+  <link rel="stylesheet" th:href="@{/css/tickets.css}">
+</head>
+<body class="bg-light">
+
+<!-- include navbar -->
+<div th:replace="~{common/navbar :: navbar}"></div>
+
+  <main class="container py-4 ">
+
+    <div class="tickets-page">
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-link active" onclick="openTab(event, 'upcoming')">Upcoming Events</button>
+        <button class="tab-link" onclick="openTab(event, 'past')">Past Events</button>
+      </div>
+
+      <!-- Upcoming Events -->
+      <div id="upcoming" class="tab-content active">
+        <div th:each="event : ${upcomingEvents}" class="ticket-card">
+          <img th:src="${event.image}" alt="Event image" class="ticket-image"/>
+
+          <div class="ticket-info">
+            <h3 th:text="${event.name}" class="ticket-title"></h3>
+            <p class="ticket-datetime" th:text="${event.dateTime}"></p>
+            <p class="ticket-type" th:text="${event.ticketType}"></p>
+            <p class="ticket-location">
+              <a th:href="@{https://www.google.com/maps/search/} + ${event.location}" target="_blank" th:text="${event.location}"></a>
+            </p>
+          </div>
+
+          <div class="ticket-qr">
+            <img th:src="${event.qrCode}" alt="QR Code"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Past Events -->
+      <div id="past" class="tab-content">
+        <div th:each="event : ${pastEvents}" class="ticket-card">
+          <img th:src="${event.image}" alt="Event image" class="ticket-image"/>
+
+          <div class="ticket-info">
+            <h3 th:text="${event.name}" class="ticket-title"></h3>
+            <p class="ticket-datetime" th:text="${event.dateTime}"></p>
+            <p class="ticket-location" th:text="${event.location}"></p>
+          </div>
+
+          <div class="ticket-gallery">
+            <a th:href="@{/gallery}" class="gallery-link">View Gallery →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    function openTab(evt, tabName) {
+      const tabs = document.querySelectorAll(".tab-content");
+      const links = document.querySelectorAll(".tab-link");
+
+      tabs.forEach(tab => tab.classList.remove("active"));
+      links.forEach(link => link.classList.remove("active"));
+
+      document.getElementById(tabName).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+    </script>
+  </main>
