@@ -129,11 +129,14 @@
     <section class="panel">
       <h2 class="section-title">Clubs</h2>
       <div class="box">
-        <div class="club-row" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
-          <div class="club-pill" th:each="c : ${clubs}">
-            <img class="club-icon" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"/>
-            <span th:text="${c.name}">Club Name</span>
-          </div>
+        <div class="card-grid" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
+          <article class="event-card" th:each="c : ${clubs}">
+            <img class="thumb" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"
+                 th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|">
+            <div class="meta">
+              <h3 th:text="${c.name}">Club Name</h3>
+            </div>
+          </article>
         </div>
         <div class="empty" th:unless="${clubs != null and !#lists.isEmpty(clubs)}">No clubs joined yet.</div>
       </div>
@@ -154,68 +157,6 @@
         </div>
       </section>
     </main>
-
-    <style>
-      .badges-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        align-items: stretch;
-      }
-      .badge-pill {
-        display: flex;
-        align-items: center;
-        background: #f8fafc;
-        border-radius: 2rem;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-        padding: 0.5rem 1.2rem 0.5rem 0.7rem;
-        min-width: 180px;
-        max-width: 320px;
-        transition: box-shadow 0.2s;
-        border: 1px solid #e3e8ee;
-      }
-      .badge-pill:hover {
-        box-shadow: 0 2px 8px rgba(0,0,0,0.10);
-        border-color: #b6c2d1;
-      }
-      .badge-img-wrap {
-        flex-shrink: 0;
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        background: #e3e8ee;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 1rem;
-        overflow: hidden;
-      }
-      .badge-img {
-        width: 40px;
-        height: 40px;
-        object-fit: contain;
-        border-radius: 50%;
-        background: #fff;
-        border: 1px solid #d1d5db;
-      }
-      .badge-info {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
-      .badge-name {
-        font-weight: 600;
-        font-size: 1.08rem;
-        color: #2d3748;
-        margin-bottom: 0.1rem;
-      }
-      .badge-desc {
-        font-size: 0.95rem;
-        color: #6b7280;
-        line-height: 1.2;
-      }
-    </style>
-
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>
