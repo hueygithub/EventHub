@@ -21,16 +21,16 @@ OPEN_CMD := $(shell \
 
 help:
 	@echo "Targets:"
-	@echo "  start     - Up DB -> wait for health -> run app (opens browser when ready)"
-	@echo "  up        - Start DB (docker compose up -d)"
-	@echo "  ps        - Show docker compose status"
-	@echo "  wait      - Wait until all services with healthchecks are healthy"
-	@echo "  run       - Run Spring Boot (foreground)"
-	@echo "  open      - Open $(APP_URL) now"
-	@echo "  logs      - Tail DB logs"
-	@echo "  stop      - Stop DB containers (no volume delete)"
-	@echo "  down      - Stop and remove DB + volumes"
-	@echo "  clean     - Remove build artifacts"
+	@echo "  make start     - Up DB -> wait for health -> run app (opens browser when ready)"
+	@echo "  make up        - Start DB (docker compose up -d)"
+	@echo "  make ps        - Show docker compose status"
+	@echo "  make wait      - Wait until all services with healthchecks are healthy"
+	@echo "  make run       - Run Spring Boot (foreground)"
+	@echo "  make open      - Open $(APP_URL) now"
+	@echo "  make logs      - Tail DB logs"
+	@echo "  make stop      - Stop DB containers (no volume delete)"
+	@echo "  make down      - Stop and remove DB + volumes"
+	@echo "  make clean     - Remove build artifacts"
 
 # Default: full flow; launches a background waiter to open the browser once the app is up
 start: up wait open-when-ready run
