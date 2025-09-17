@@ -1,0 +1,134 @@
+<!-- profile.html --> 
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title th:text="${currentUserName} + ' • Profile — Eventhub'">Profile — Eventhub</title>
+
+  <!-- Jersey font (same as landing) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap + your CSS -->
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/nav.css}">
+  <link rel="stylesheet" th:href="@{/css/landing.css}">
+  <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+<body class="bg-white">
+
+  <div th:replace="~{common/navbar :: navbar}"></div>
+
+  <!-- Cover -->
+  <section class="profile-cover">
+    <div class="container">
+      <div class="cover-card">
+        <img class="avatar-xl"
+             th:src="${currentUserImage} ?: @{/images/user-placeholder.png}"
+             alt="Profile picture"/>
+
+        <div class="identity">
+          <h1 class="name" th:text="${currentUserName}">User Name</h1>
+
+          <!-- Preference tags (pastel pills) -->
+          <div class="pills" th:if="${userTags != null and !#lists.isEmpty(userTags)}">
+            <span class="pill"
+                  th:each="t,iter : ${userTags}"
+                  th:text="${t}"
+                  th:classappend="${iter.index % 4 == 0 ? ' tag-accent' : (iter.index % 4 == 1 ? ' tag-mint' : (iter.index % 4 == 2 ? ' tag-lav' : ' tag-sage'))}">
+            </span>
+          </div>
+        </div>
+
+        <div class="cover-actions">
+          <a class="btn btn-accent btn-sm d-inline-flex align-items-center" th:href="@{/settings}">
+            <!-- Pencil icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                 class="bi bi-pencil" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708L5.207 14.5H2v-3.207L12.146.146zM11.207 2 3 10.207V13h2.793L14 4.793 11.207 2z"/>
+            </svg>
+            <span class="ms-1">Edit profile</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <nav class="profile-tabs">
+    <div class="container tabs">
+      <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
+      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">Notifications</a>
+    </div>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <main class="container" th:if="${tab}=='overview'">
+    <!-- Badges -->
+    <section class="panel">
+      <h2 class="section-title">Badges</h2>
+      <div class="box">
+        <div class="badges">
+          <div class="empty" th:if="${#lists.isEmpty(badges)}">No badges yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Current Events -->
+    <section class="panel">
+      <h2 class="section-title">Current Events</h2>
+      <div class="box">
+        <div class="card-grid" th:if="${!#lists.isEmpty(currentEvents)}">
+          <article class="event-card" th:each="e : ${currentEvents}">
+            <img class="thumb" th:src="${e.imageUrl}" alt="">
+            <div class="meta">
+              <h3 th:text="${e.name}">Event Name</h3>
+              <div class="sub" th:text="${e.date}">Date</div>
+              <div class="sub" th:text="${e.location}">Location</div>
+            </div>
+          </article>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(currentEvents)}">No upcoming events.</div>
+      </div>
+    </section>
+
+    <!-- Past Events -->
+    <section class="panel">
+      <h2 class="section-title">Past Events</h2>
+      <div class="box">
+        <div class="card-grid" th:if="${!#lists.isEmpty(pastEvents)}">
+          <!-- cards when available -->
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(pastEvents)}">No past events yet.</div>
+      </div>
+    </section>
+
+    <!-- Clubs -->
+    <section class="panel">
+      <h2 class="section-title">Clubs</h2>
+      <div class="box">
+        <div class="club-row" th:if="${!#lists.isEmpty(clubs)}">
+          <!-- club bubbles when wired -->
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(clubs)}">No clubs joined yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- NOTIFICATIONS -->
+  <main class="container" th:if="${tab}=='notifications'">
+    <section class="panel">
+      <h2 class="section-title">Notifications</h2>
+      <div class="box">
+        <ul class="notif-list">
+          <li class="empty" th:if="${#lists.isEmpty(notifications)}">No notifications.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
