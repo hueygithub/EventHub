@@ -69,11 +69,19 @@
 }
 
 .ticket-datetime,
-.ticket-type,
-.ticket-location {
+.ticket-type {
   margin: 0.3rem 0;
   font-size: 0.9rem;
   color: #555;
+}
+
+.ticket-location {
+  /* margin: 0.3rem 0; */
+  font-size: 0.9rem;
+  color: #555;
+  gap: 20px; /* space between the icon and text */
+  display: flex;
+  
 }
 
 .ticket-location a {
@@ -83,6 +91,23 @@
 
 .ticket-location a:hover {
   text-decoration: underline;
+}
+
+.ticket-type-line {
+  display: flex;
+  align-items: center; /* keeps them vertically aligned */
+  gap: 20px; /* space between the icon and text */
+}
+
+.ticket-type-line .icon {
+  width: 15px;
+  height: 10px;
+  margin-left: 2.5px;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
 }
 
 /* QR and gallery */
