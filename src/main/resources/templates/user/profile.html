@@ -1,10 +1,12 @@
-<!-- profile.html --> 
+<!-- profile.html -->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title th:text="${currentUserName} + ' • Profile — Eventhub'">Profile — Eventhub</title>
+  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
+
+  <title th:text="(${currentUserName} ?: 'User') + ' • Profile — Eventhub'">Profile — Eventhub</title>
 
   <!-- Jersey font (same as landing) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,12 +27,13 @@
   <section class="profile-cover">
     <div class="container">
       <div class="cover-card">
+
         <img class="avatar-xl"
-             th:src="${currentUserImage} ?: @{/images/user-placeholder.png}"
+             th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
              alt="Profile picture"/>
 
         <div class="identity">
-          <h1 class="name" th:text="${currentUserName}">User Name</h1>
+          <h1 class="name" th:text="${currentUserName} ?: 'User'">User Name</h1>
 
           <!-- Preference tags (pastel pills) -->
           <div class="pills" th:if="${userTags != null and !#lists.isEmpty(userTags)}">
@@ -44,7 +47,6 @@
 
         <div class="cover-actions">
           <a class="btn btn-accent btn-sm d-inline-flex align-items-center" th:href="@{/settings}">
-            <!-- Pencil icon -->
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                  class="bi bi-pencil" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708L5.207 14.5H2v-3.207L12.146.146zM11.207 2 3 10.207V13h2.793L14 4.793 11.207 2z"/>
@@ -66,31 +68,42 @@
 
   <!-- OVERVIEW -->
   <main class="container" th:if="${tab}=='overview'">
+
     <!-- Badges -->
     <section class="panel">
       <h2 class="section-title">Badges</h2>
       <div class="box">
-        <div class="badges">
-          <div class="empty" th:if="${#lists.isEmpty(badges)}">No badges yet.</div>
+        <div class="badges-row" th:if="${badges != null and !#lists.isEmpty(badges)}">
+          <div class="badge-pill" th:each="b : ${badges}">
+            <div class="badge-img-wrap">
+              <img src="/images/badge-logo.png" alt="Badge logo" class="badge-img" />
+            </div>
+            <div class="badge-info">
+              <div class="badge-name" th:text="${b.name}">Badge</div>
+              <div class="badge-desc" th:text="${b.description}">desc</div>
+            </div>
+          </div>
         </div>
+        <div class="empty" th:unless="${badges != null and !#lists.isEmpty(badges)}">No badges yet.</div>
       </div>
     </section>
 
-    <!-- Current Events -->
+    <!-- Upcoming Events -->
     <section class="panel">
-      <h2 class="section-title">Current Events</h2>
+      <h2 class="section-title">Upcoming Events</h2>
       <div class="box">
-        <div class="card-grid" th:if="${!#lists.isEmpty(currentEvents)}">
+        <div class="card-grid" th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
           <article class="event-card" th:each="e : ${currentEvents}">
-            <img class="thumb" th:src="${e.imageUrl}" alt="">
+            <img class="thumb" th:src="${e.imageUrl}" alt=""
+                 th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
             <div class="meta">
               <h3 th:text="${e.name}">Event Name</h3>
-              <div class="sub" th:text="${e.date}">Date</div>
+              <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
               <div class="sub" th:text="${e.location}">Location</div>
             </div>
           </article>
         </div>
-        <div class="empty" th:if="${#lists.isEmpty(currentEvents)}">No upcoming events.</div>
+        <div class="empty" th:unless="${currentEvents != null and !#lists.isEmpty(currentEvents)}">No upcoming events.</div>
       </div>
     </section>
 
@@ -98,10 +111,17 @@
     <section class="panel">
       <h2 class="section-title">Past Events</h2>
       <div class="box">
-        <div class="card-grid" th:if="${!#lists.isEmpty(pastEvents)}">
-          <!-- cards when available -->
+        <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
+          <article class="event-card" th:each="e : ${pastEvents}">
+            <img class="thumb" th:src="${e.imageUrl}" alt="">
+            <div class="meta">
+              <h3 th:text="${e.name}">Event Name</h3>
+              <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
+              <div class="sub" th:text="${e.location}">Location</div>
+            </div>
+          </article>
         </div>
-        <div class="empty" th:if="${#lists.isEmpty(pastEvents)}">No past events yet.</div>
+        <div class="empty" th:unless="${pastEvents != null and !#lists.isEmpty(pastEvents)}">No past events yet.</div>
       </div>
     </section>
 
@@ -109,25 +129,92 @@
     <section class="panel">
       <h2 class="section-title">Clubs</h2>
       <div class="box">
-        <div class="club-row" th:if="${!#lists.isEmpty(clubs)}">
-          <!-- club bubbles when wired -->
+        <div class="club-row" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
+          <div class="club-pill" th:each="c : ${clubs}">
+            <img class="club-icon" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"/>
+            <span th:text="${c.name}">Club Name</span>
+          </div>
         </div>
-        <div class="empty" th:if="${#lists.isEmpty(clubs)}">No clubs joined yet.</div>
+        <div class="empty" th:unless="${clubs != null and !#lists.isEmpty(clubs)}">No clubs joined yet.</div>
       </div>
     </section>
+
   </main>
 
-  <!-- NOTIFICATIONS -->
-  <main class="container" th:if="${tab}=='notifications'">
-    <section class="panel">
-      <h2 class="section-title">Notifications</h2>
-      <div class="box">
-        <ul class="notif-list">
-          <li class="empty" th:if="${#lists.isEmpty(notifications)}">No notifications.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
+
+    <!-- NOTIFICATIONS -->
+    <main class="container" th:if="${tab}=='notifications'">
+      <section class="panel">
+        <h2 class="section-title">Notifications</h2>
+        <div class="box">
+          <ul class="notif-list" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+            <li th:each="n : ${notifications}" th:text="${n.message}">Message</li>
+          </ul>
+          <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
+        </div>
+      </section>
+    </main>
+
+    <style>
+      .badges-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        align-items: stretch;
+      }
+      .badge-pill {
+        display: flex;
+        align-items: center;
+        background: #f8fafc;
+        border-radius: 2rem;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        padding: 0.5rem 1.2rem 0.5rem 0.7rem;
+        min-width: 180px;
+        max-width: 320px;
+        transition: box-shadow 0.2s;
+        border: 1px solid #e3e8ee;
+      }
+      .badge-pill:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+        border-color: #b6c2d1;
+      }
+      .badge-img-wrap {
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: #e3e8ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1rem;
+        overflow: hidden;
+      }
+      .badge-img {
+        width: 40px;
+        height: 40px;
+        object-fit: contain;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid #d1d5db;
+      }
+      .badge-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .badge-name {
+        font-weight: 600;
+        font-size: 1.08rem;
+        color: #2d3748;
+        margin-bottom: 0.1rem;
+      }
+      .badge-desc {
+        font-size: 0.95rem;
+        color: #6b7280;
+        line-height: 1.2;
+      }
+    </style>
 
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 </body>

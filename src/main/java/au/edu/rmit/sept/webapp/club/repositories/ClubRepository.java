@@ -52,11 +52,6 @@ public class ClubRepository {
             params.add(like);
         }
 
-        // Optionally filter by category if you have club categories/tags
-        // if (category != null && !category.isBlank() && !"all".equalsIgnoreCase(category)) {
-        //     sql.append(" AND ...");
-        // }
-
         sql.append(" ORDER BY Name ASC");
         return jdbc.query(sql.toString(), params.toArray(), (rs, i) -> {
             ClubModel c = new ClubModel();
@@ -86,4 +81,23 @@ public class ClubRepository {
             return map;
         });
     }
+
+    public List<ClubModel> findClubsForUser(long userId) {
+    String sql = """
+        SELECT c.`ClubID`, c.`Name`, c.`Description`, c.`ImageURL`
+        FROM `UserClub` uc
+        JOIN `Club` c ON c.`ClubID` = uc.`ClubID`
+        WHERE uc.`UserID` = ?
+        ORDER BY c.`Name`
+        """;
+    return jdbc.query(sql, (rs, i) -> {
+        ClubModel c = new ClubModel();
+        c.setClubId(rs.getInt("ClubID"));
+        c.setName(rs.getString("Name"));
+        c.setDescription(rs.getString("Description"));
+        c.setImageURL(rs.getString("ImageURL"));
+        return c;
+    }, userId);
+}
+
 }

@@ -29,4 +29,15 @@ public class TagRepository {
         String sql = "SELECT DISTINCT `Name` FROM `Tag` ORDER BY `Name`";
         return jdbcTemplate.query(sql, (rs, i) -> rs.getString(1));
     }
+
+    public List<String> findNamesByUserId(long userId) {
+        String sql = """
+            SELECT t.`Name`
+            FROM `UserTag` ut
+            JOIN `Tag` t ON t.`TagID` = ut.`TagID`
+            WHERE ut.`UserID` = ?
+            ORDER BY t.`Name`
+        """;
+        return jdbcTemplate.query(sql, (rs, i) -> rs.getString(1), userId);
+    }
 }
