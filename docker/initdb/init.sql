@@ -88,7 +88,8 @@ CREATE TABLE RSVP (
     UserID INT,
     EventID INT,
     FOREIGN KEY (UserID) REFERENCES User(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
+    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
+    CONSTRAINT unique_user_event UNIQUE (UserID, EventID)
 ) ENGINE=InnoDB;
 
 -- ----------------------
