@@ -83,21 +83,32 @@ public class ClubRepository {
     }
 
     public List<ClubModel> findClubsForUser(long userId) {
-    String sql = """
-        SELECT c.`ClubID`, c.`Name`, c.`Description`, c.`ImageURL`
-        FROM `UserClub` uc
-        JOIN `Club` c ON c.`ClubID` = uc.`ClubID`
-        WHERE uc.`UserID` = ?
-        ORDER BY c.`Name`
+        String sql = """
+            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            FROM UserClub uc
+            JOIN Club c ON c.ClubID = uc.ClubID
+            WHERE uc.UserID = ?
+            ORDER BY c.Name
         """;
-    return jdbc.query(sql, (rs, i) -> {
-        ClubModel c = new ClubModel();
-        c.setClubId(rs.getInt("ClubID"));
-        c.setName(rs.getString("Name"));
-        c.setDescription(rs.getString("Description"));
-        c.setImageURL(rs.getString("ImageURL"));
-        return c;
-    }, userId);
-}
+        return jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        }, userId);
+    }
+
+    public boolean isUserMemberOfClub(Long userId, int clubId) {
+        String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
+        return count != null && count > 0;
+    }
+
+    public void addUserToClub(Long userId, int clubId) {
+        String sql = "INSERT INTO UserClub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
+        jdbc.update(sql, userId, clubId);
+    }
 
 }
