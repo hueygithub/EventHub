@@ -34,4 +34,16 @@ public class ClubService {
         if (userId == null) return List.of();
         return clubRepository.findClubsForUser(userId);
     }
+
+    public boolean isUserMemberOfClub(Long userId, int clubId) {
+        return clubRepository.isUserMemberOfClub(userId, clubId);
+    }
+
+    public boolean joinClub(Long userId, int clubId) {
+        if (clubRepository.isUserMemberOfClub(userId, clubId)) {
+            return false;
+        }
+        clubRepository.addUserToClub(userId, clubId);
+        return true;
+    }
 }

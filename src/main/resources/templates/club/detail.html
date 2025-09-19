@@ -45,6 +45,15 @@
     </a>
   </div>
 
+  <!-- Join Club -->
+  <div class="mt-3">
+    <form th:if="${userId != null and !isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
+      <button type="submit" class="btn btn-success">Join Club</button>
+    </form>
+    <button th:if="${userId != null and isMember}" class="btn btn-outline-success" disabled>You are a member</button>
+    <a class="btn btn-success" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+  </div>
+
   <!-- Report Modal -->
   <div class="modal fade" id="reportClubModal" tabindex="-1" aria-labelledby="reportClubModalLabel" aria-hidden="true">
     <div class="modal-dialog">
