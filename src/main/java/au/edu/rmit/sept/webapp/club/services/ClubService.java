@@ -29,4 +29,9 @@ public class ClubService {
     public List<Map<String, Object>> suggestClubs(String q) {
         return clubRepository.suggestClubs(q);
     }
+
+    public List<ClubModel> getClubsForUser(Long userId) {
+        if (userId == null) return List.of();
+        return clubRepository.findClubsForUser(userId);
+    }
 }
