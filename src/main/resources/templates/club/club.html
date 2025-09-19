@@ -17,18 +17,15 @@
 <main class="container mt-4"> 
 
   <!-- Your clubs (only show if >=1) -->
-  <div th:if="${clubs != null and !clubs.isEmpty()}">
+  <div th:if="${yourClubs != null and !yourClubs.isEmpty()}">
     <h2>Your Clubs</h2>
     <div class="row">
-      <div class="col-md-3 mb-4" th:each="club : ${clubs}">
+      <div class="col-md-3 mb-4" th:each="club : ${yourClubs}">
         <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
           <div class="club-card card">
-
-            <!-- Image top -->
             <div class="club-card-image">
               <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
             </div>
-
             <div class="club-card-body card-body">
               <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
               <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
