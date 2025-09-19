@@ -42,12 +42,24 @@ public class EventController {
             HttpSession session) {
 
         // Use session userId if not provided
-        if (userId == null) {
+        // Use session userId if not provided
+        Integer resolvedUserId = userId;
+        if (resolvedUserId == null) {
             Object sessionUserId = session.getAttribute("userId");
-            if (sessionUserId instanceof Long) {
-                userId = ((Long) sessionUserId).intValue();
+            if (sessionUserId instanceof Integer i) {
+                resolvedUserId = i;
+            } else if (sessionUserId instanceof Long l) {
+                resolvedUserId = Math.toIntExact(l);
+            } else if (sessionUserId instanceof String s) {
+                try { resolvedUserId = Integer.valueOf(s); } catch (NumberFormatException ignore) {}
             }
         }
+
+        // allow null for guests; service must tolerate it
+        var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
+        model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
+
+        
 
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
