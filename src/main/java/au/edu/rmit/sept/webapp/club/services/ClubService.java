@@ -29,4 +29,16 @@ public class ClubService {
     public List<Map<String, Object>> suggestClubs(String q) {
         return clubRepository.suggestClubs(q);
     }
+
+    public boolean isUserMemberOfClub(Long userId, int clubId) {
+        return clubRepository.isUserMemberOfClub(userId, clubId);
+    }
+
+    public boolean joinClub(Long userId, int clubId) {
+        if (clubRepository.isUserMemberOfClub(userId, clubId)) {
+            return false;
+        }
+        clubRepository.addUserToClub(userId, clubId);
+        return true;
+    }
 }

@@ -100,4 +100,15 @@ public class ClubRepository {
     }, userId);
 }
 
+    public boolean isUserMemberOfClub(Long userId, int clubId) {
+        String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
+        return count != null && count > 0;
+    }
+
+    public void addUserToClub(Long userId, int clubId) {
+        String sql = "INSERT INTO UserClub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
+        jdbc.update(sql, userId, clubId);
+    }
+
 }
