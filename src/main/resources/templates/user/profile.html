@@ -92,17 +92,24 @@
     <section class="panel">
       <h2 class="section-title">Upcoming Events</h2>
       <div class="box">
-        <div class="card-grid" th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
-          <article class="event-card" th:each="e : ${currentEvents}">
-            <img class="thumb" th:src="${e.imageUrl}" alt=""
-                 th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
-            <div class="meta">
-              <h3 th:text="${e.name}">Event Name</h3>
-              <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
-              <div class="sub" th:text="${e.location}">Location</div>
-            </div>
-          </article>
-        </div>
+          <div class="card-grid" th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
+            <a th:each="e : ${currentEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
+              <article class="event-card">
+                <img class="thumb" th:src="${e.imageUrl}" alt=""
+                     th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
+                <div class="meta">
+                  <h3 th:text="${e.name}">Event Name</h3>
+                  <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                  <div class="sub" th:text="${e.location}">Location</div>
+                </div>
+                <div th:if="${e.userRsvped}" class="d-flex justify-content-end mt-2">
+                  <form th:action="@{/events/{id}/unrsvp(id=${e.eventId})}" method="post" class="w-100">
+                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Un-RSVP</button>
+                  </form>
+                </div>
+              </article>
+            </a>
+          </div>
         <div class="empty" th:unless="${currentEvents != null and !#lists.isEmpty(currentEvents)}">No upcoming events.</div>
       </div>
     </section>
@@ -111,16 +118,18 @@
     <section class="panel">
       <h2 class="section-title">Past Events</h2>
       <div class="box">
-        <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
-          <article class="event-card" th:each="e : ${pastEvents}">
-            <img class="thumb" th:src="${e.imageUrl}" alt="">
-            <div class="meta">
-              <h3 th:text="${e.name}">Event Name</h3>
-              <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
-              <div class="sub" th:text="${e.location}">Location</div>
-            </div>
-          </article>
-        </div>
+          <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
+            <a th:each="e : ${pastEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
+              <article class="event-card">
+                <img class="thumb" th:src="${e.imageUrl}" alt="">
+                <div class="meta">
+                  <h3 th:text="${e.name}">Event Name</h3>
+                  <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                  <div class="sub" th:text="${e.location}">Location</div>
+                </div>
+              </article>
+            </a>
+          </div>
         <div class="empty" th:unless="${pastEvents != null and !#lists.isEmpty(pastEvents)}">No past events yet.</div>
       </div>
     </section>
@@ -129,15 +138,17 @@
     <section class="panel">
       <h2 class="section-title">Clubs</h2>
       <div class="box">
-        <div class="card-grid" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
-          <article class="event-card" th:each="c : ${clubs}">
-            <img class="thumb" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"
-                 th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|">
-            <div class="meta">
-              <h3 th:text="${c.name}">Club Name</h3>
-            </div>
-          </article>
-        </div>
+          <div class="card-grid" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
+            <a th:each="c : ${clubs}" th:href="@{/clubs/{id}(id=${c.clubId})}" style="text-decoration:none;color:inherit;">
+              <article class="event-card">
+                <img class="thumb" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"
+                     th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|">
+                <div class="meta">
+                  <h3 th:text="${c.name}">Club Name</h3>
+                </div>
+              </article>
+            </a>
+          </div>
         <div class="empty" th:unless="${clubs != null and !#lists.isEmpty(clubs)}">No clubs joined yet.</div>
       </div>
     </section>

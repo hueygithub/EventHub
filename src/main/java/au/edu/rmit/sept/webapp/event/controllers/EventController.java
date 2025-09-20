@@ -4,6 +4,7 @@ package au.edu.rmit.sept.webapp.event.controllers;
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
+import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -21,7 +22,26 @@ import java.util.List;
 public class EventController {
 
     private final EventService service;
-    public EventController(EventService service) { this.service = service; }
+    private final RsvpService rsvpService;
+
+    public EventController(EventService service, RsvpService rsvpService) {
+        this.service = service;
+        this.rsvpService = rsvpService;
+    }
+    @PostMapping("/events/{id}/unrsvp")
+    public String unrsvpEvent(@PathVariable int id, HttpSession session) {
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Long l) userId = l;
+        else if (userIdObj instanceof Integer i) userId = i.longValue();
+        else if (userIdObj instanceof String s) {
+            try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
+        if (userId != null) {
+            rsvpService.cancelRsvp(userId, id);
+        }
+        return "redirect:/profile?tab=overview";
+    }
 
     // landing page at "/"
     @GetMapping("/")
