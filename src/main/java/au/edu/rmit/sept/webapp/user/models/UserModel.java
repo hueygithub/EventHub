@@ -3,7 +3,7 @@ package au.edu.rmit.sept.webapp.user.models;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "User")
+@Table(name = "`User`")
 public class UserModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

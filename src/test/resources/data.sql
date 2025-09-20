@@ -22,7 +22,7 @@ SET REFERENTIAL_INTEGRITY TRUE;
 
 -- Users
 INSERT INTO `User` (`Name`, `DOB`, `Email`, `Password`, `ImageURL`) VALUES
-('Alya Neem','2001-04-11','alya@example.com','$2a$10$demoHashA','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Alya Neem','2001-04-11','alya@example.com','$2b$12$AgNRcclGf1PPKjc79N7g1eu8.2Ewn5gHQn6OJKPdodlpumSiDz3q.','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Samir Patel','2000-09-22','samir@example.com','$2a$10$demoHashB','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Jade Lee','1999-12-02','jade@example.com','$2a$10$demoHashC','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Marcus Chen','2002-01-17','marcus@example.com','$2a$10$demoHashD','https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=400'),
