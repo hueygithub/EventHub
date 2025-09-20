@@ -19,11 +19,21 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 
 1. Clone the GitHub repository to your local computer and open the project on your preferred Integrated Development Environment (IDE). [GitHub Repository](https://github.com/cosc2299-2025/team-project-group-p03-06)
 2. Open your terminal and ensure you are in the root directory.
-3. In your terminal, run `cd docker `.
-4. Once in the docker folder, run `docker compose up -d` to start the docker sevice, create the container, MySql database, and tables with dummy data.
-5. Check if all went well by running `docker compose ps` and confirm the "STATUS" is healthy.
-6. Now that the database is running with tables and data inside them, you can start the Spring Boot application by running: `mvn spring-boot:run`.
-7. To view the application, open http://localhost:8080 on your preferred browser.
+3. In your terminal, run the following:
+
+- If on mac/linux `make`
+- If on windows, first run `choco install make` then run `make`
+  
+  This will start Docker services (database and dependencies), wait until the database is healthy, and finally launch the Spring Boot application.
+
+### Useful Makefile Commands
+
+- make help — View all commands.
+- make — Start everything (DB + app).
+- make stop — Stop the Docker containers (data remains).
+- make down — Stop and remove containers and volumes (erases data).
+- make logs — View live logs from Docker services.
+- make clean — Remove Maven build artifacts.
 
 ---
 
@@ -44,14 +54,4 @@ When developing features for this application, you will have to create a feature
 11. Merge your working branch into main by typing `git merge your-branch`.
 12. Finally, push your changes to remote main by typing `git push origin main`.
     Credit: [GeeksforGeeks How to Merge a Git Branch into Master](https://www.geeksforgeeks.org/git/how-to-merge-a-git-branch-into-master/)
-    **_Note: Use `git branch` to list your local branches. If you don’t see the branch from GitHub, run `git fetch origin` to pull all remote branches."_**
-
-### Resetting the Database
-
-In the case you have to erase the database data and reset it back to it's starting state run the commands below. Please be aware that this will wipe out all the data in the database.
-
-1. Open your terminal and ensure you are in the root directory of the project.
-2. In your terminal, run `cd docker `
-3. Once in the docker folder, run `docker compose down --volumes`. This stops containers, removes networks, and deletes volumes (data is gone).
-4. Run `docker compose up -d` to run all initializing scripts to setup the docker instance, database, tables, and dummy data.
-5. Check if all went well by running `docker compose ps` and confirm the "STATUS" is healthy.
+    **_Note: Use `git branch` to list your local branches. If you don’t see the branch from GitHub, run `git fetch all` to pull all remote branches. Then run `git branch -r` to view them_**

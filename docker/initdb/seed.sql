@@ -76,6 +76,56 @@ INSERT INTO `Club` (`Name`,`Description`) VALUES
 ('Car Club','Follow our Instagram and join Discord for event updates!'),
 ('RMIT Official Club','Official student club representing all campuses with events, networking & resources.');
 
+-- Update club descriptions with new
+
+UPDATE Club SET Description = 'Take flight with AESA! Explore cutting-edge aerospace projects, industry insights, and student-led initiatives. Perfect for anyone passionate about planes, rockets, and the future of flight.'
+WHERE Name = 'Aerospace Engineering Student Association';
+
+UPDATE Club SET Description = 'Celebrate Afghanistan’s rich culture with food, music, and community events. A welcoming space to share traditions, make friends, and stay connected to your heritage.'
+WHERE Name = 'Afghan Students Association';
+
+UPDATE Club SET Description = 'A vibrant community bringing together students from across Africa. Join us for cultural nights, networking events, and socials that help you feel at home.'
+WHERE Name = 'Africans @ RMIT';
+
+UPDATE Club SET Description = 'Part of the world’s largest youth-led organization. Develop leadership skills, connect globally, and contribute to meaningful projects that make an impact.'
+WHERE Name = 'AIESEC in RMIT';
+
+UPDATE Club SET Description = 'Get involved with progressive politics at RMIT. Join discussions, campaigns, and events that fight for equality, fairness, and student voices.'
+WHERE Name = 'ALP Labor Club';
+
+UPDATE Club SET Description = 'Dive deep into the world of chemistry and engineering. From lab work to industry talks, ACEC is your hub for science-driven exploration and career growth.'
+WHERE Name = 'Applied Chemistry & Environmental Science Society';
+
+UPDATE Club SET Description = 'Bringing together students of Asian backgrounds and beyond. Celebrate festivals, cultural exchanges, and create a diverse, supportive community.'
+WHERE Name = 'Asian Association';
+
+UPDATE Club SET Description = 'For students passionate about chemical engineering. Gain professional exposure, attend industry networking sessions, and sharpen your technical skills.'
+WHERE Name = 'Association of Chemical Engineering Students';
+
+UPDATE Club SET Description = 'Look up and explore the cosmos with us! From stargazing nights to talks on astrophysics, this is the perfect club for dreamers and space lovers.'
+WHERE Name = 'Astronomy Society';
+
+UPDATE Club SET Description = 'Your place for Jewish student life on campus. Enjoy social events, free bagels Tuesdays, and a warm, welcoming community that celebrates culture and tradition.'
+WHERE Name = 'AUJS RMIT';
+
+UPDATE Club SET Description = 'A cultural home for Bangladeshi students. Share traditions, food, and celebrations while building strong friendships at RMIT.'
+WHERE Name = 'Bangladeshi Association';
+
+UPDATE Club SET Description = 'Where medicine meets technology. Explore the latest innovations in healthcare, medical devices, and research that shapes the future of medicine.'
+WHERE Name = 'Biomedical Engineering RMIT Student Society';
+
+UPDATE Club SET Description = 'From biology to biotechnology, dive into the life sciences with talks, workshops, and fun science-based events. Perfect for curious minds and future scientists.'
+WHERE Name = 'Biosciences Society';
+
+UPDATE Club SET Description = 'Empowering the next generation of business leaders. Networking events, workshops, and socials that connect you with industry and peers.'
+WHERE Name = 'Business Students Association';
+
+UPDATE Club SET Description = 'For car enthusiasts of all kinds—whether you love JDM, muscle, or EVs. Share your passion, join drives, and connect with a growing automotive community.'
+WHERE Name = 'Car Club';
+
+UPDATE Club SET Description = 'The central hub for all RMIT students. Attend campus-wide events, network across faculties, and take advantage of exclusive opportunities and resources.'
+WHERE Name = 'RMIT Official Club';
+
 -- Users ↔ Clubs (ensure organisers of events have organiser status)
 INSERT INTO `UserClub` (`UserID`,`ClubID`,`Status`) VALUES
 (1,1,'organiser'),(2,1,'member'),(3,2,'organiser'),(4,2,'member'),(5,3,'organiser'),(6,3,'member'),
@@ -175,8 +225,11 @@ INTO TABLE Club
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
-(@Name,@ImageURL,@Description)
+IGNORE 1 LINES
+(@Name,@Description)
+-- (@Name,@ImageURL,@Description)
 SET
   Name        = LEFT(TRIM(BOTH '\r' FROM @Name), 200),
-  ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
+  -- ImageURL    = NULLIF(TRIM(BOTH '\r' FROM @ImageURL),''),
+  ImageUrl    = NULL,
   Description = NULLIF(TRIM(BOTH '\r' FROM @Description),'');

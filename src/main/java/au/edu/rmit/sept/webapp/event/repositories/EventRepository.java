@@ -18,6 +18,25 @@ public class EventRepository {
 
     public EventRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    /**
+     * Inserts a new event into the Event table. Used for testing.
+     */
+    public void save(EventModel event) {
+        String sql = "INSERT INTO Event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        jdbc.update(sql,
+            event.getOrganiser(),
+            event.getName(),
+            event.getDescription(),
+            event.getDate(),
+            event.getLocation(),
+            event.getCapacity(),
+            event.getPrice(),
+            event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active",
+            event.getImageUrl()
+        );
+    }
+
     public List<EventModel> findAllVisible() {
         String sql = """
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
@@ -232,6 +251,33 @@ public List<EventModel> findTrending(int limit) {
         """;
     return jdbc.query(sql, rowMapper, limit);
 }
+
+public List<EventModel> findUpcomingForUser(long userId) {
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL
+        FROM `RSVP` r
+        JOIN `Event` e ON e.`EventID` = r.`EventID`
+        WHERE r.`UserID` = ?
+          AND e.`Date` >= NOW()
+        ORDER BY e.`Date` ASC
+        """;
+    return jdbc.query(sql, rowMapper, userId);
+}
+
+public List<EventModel> findPastForUser(long userId) {
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL
+        FROM `RSVP` r
+        JOIN `Event` e ON e.`EventID` = r.`EventID`
+        WHERE r.`UserID` = ?
+          AND e.`Date` < NOW()
+        ORDER BY e.`Date` DESC
+        """;
+    return jdbc.query(sql, rowMapper, userId);
+}
+
 
 }
 

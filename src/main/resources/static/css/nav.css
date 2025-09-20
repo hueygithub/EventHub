@@ -8,7 +8,27 @@
   width: auto;
 }
 .searchbar-input { flex: 1 1 auto; border: none; outline: 0; padding: 0 14px 0 16px; height: 100%; font-size: .95rem; }
-.searchbar-segment { appearance: none; background: #fff; border: none; border-left: 1px solid #d0d5dd; padding: 0 12px; height: 100%; font-size: .95rem; color: #344054; }
+.searchbar-segment { 
+  appearance: none; 
+  background: #fff; 
+  border: none; 
+  border-left: 1px solid #d0d5dd; 
+  padding: 0 12px; height: 100%; 
+  font-size: .95rem; 
+  color: #344054; 
+}
+
+.searchbar-segment .dropdown-item { 
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: background 0.12s;
+}
+
+.searchbar-segment .dropdown-item:hover,
+.searchbar-segment .dropdown-item:focus {
+  background: #f5f2fa;
+}
+
 .searchbar-button { display: grid; place-items: center; height: 100%; width: 48px; border: none; border-left: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
 
 .navbar { padding-left: 0; padding-right: 0;}
@@ -49,4 +69,65 @@
 .searchbar-segment,
 .searchbar-button {
   cursor: pointer !important; /* normal pointer, not progress */
+}
+
+.profile-dropdown {
+  position: relative;
+}
+
+.profile-trigger {
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 4px 10px;
+  transition: background 0.15s;
+}
+
+.profile-trigger:hover, .profile-trigger:focus {
+  background: #f5f2fa;
+  text-decoration: none;
+}
+
+.profile-menu {
+  min-width: 220px;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(16,24,40,.14);
+  border: none;
+  margin-top: 8px;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.profile-menu-header {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.profile-menu .dropdown-item {
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: background 0.12s;
+}
+
+.profile-menu .dropdown-item:hover,
+.profile-menu .dropdown-item:focus {
+  background: #f5f2fa;
+}
+
+.profile-menu .text-danger {
+  color: #ef9797 !important;
+}
+
+.profile-menu .dropdown-item.text-danger,
+.profile-menu .dropdown-item.text-danger:active {
+  color: #ef4e4e !important;
+  background: #fff !important; /* Ensure default is white */
+}
+
+.profile-menu .dropdown-item.text-danger:hover,
+.profile-menu .dropdown-item.text-danger:focus {
+  background: #f5f2fa !important;
+}
+
+.dropdown-caret {
+  font-size: 0.8em;
+  color: #888;
 }

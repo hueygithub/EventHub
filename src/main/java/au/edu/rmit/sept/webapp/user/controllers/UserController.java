@@ -1,21 +1,24 @@
 package au.edu.rmit.sept.webapp.user.controllers;
 
-import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
-import au.edu.rmit.sept.webapp.user.models.UserModel;
-import au.edu.rmit.sept.webapp.user.services.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
-import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.user.models.UserModel;
+import au.edu.rmit.sept.webapp.user.services.UserService;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class UserController {
@@ -44,11 +47,27 @@ public class UserController {
         if (userOpt.isPresent()) {
             session.setAttribute("userId", userOpt.get().getUserId());
             session.setAttribute("email", userOpt.get().getEmail());
+            session.setAttribute("userName", userOpt.get().getName());
+            session.setAttribute("userImage", userOpt.get().getImageURL());
             return "redirect:/";
         } else {
             model.addAttribute("error", "Invalid credentials");
             return "user/login";
         }
+    }
+
+    @GetMapping("/forgot-password")
+    public String forgotPasswordPage() {
+        return "user/forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String forgotPassword(@RequestParam String email,
+                        HttpSession session,
+                        Model model) {
+        model.addAttribute("email", email);
+        model.addAttribute("error", "Invalid credentials");
+        return "user/forgot-password";
     }
 
     @GetMapping("/signup")
@@ -91,6 +110,8 @@ public class UserController {
             if (userOpt.isPresent()) {
                 session.setAttribute("userId", userOpt.get().getUserId());
                 session.setAttribute("email", userOpt.get().getEmail());
+                session.setAttribute("userName", userOpt.get().getName());
+                session.setAttribute("userImage", userOpt.get().getImageURL());
                 return "redirect:/preferences"; // <-- redirect to preferences
             }
             return "redirect:/login";

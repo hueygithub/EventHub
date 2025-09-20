@@ -13,6 +13,12 @@
 
 <div th:replace="~{common/navbar :: navbar}"></div>
 
+<main class="container py-4">
+  <div class="card mb-4">
+    <img class="card-img-top"
+         th:src="${#strings.isEmpty(club.imageURL)} ? @{/images/club-placeholder.jpg} : ${club.imageURL}"
+         alt="club image"
+         referrerpolicy="no-referrer">
 <main class="club_page">
   <div class="club_header">
     <img class="club_background"
@@ -91,6 +97,56 @@
           </div>
 
   <a class="btn btn-secondary" th:href="@{/clubs}">Back to Clubs</a>
+
+  <!-- Report Club -->
+  <div class="mt-3">
+    <!-- Logged-in: open modal -->
+    <button type="button"
+            class="btn btn-outline-warning"
+            th:if="${userId != null}"
+            data-bs-toggle="modal"
+            data-bs-target="#reportClubModal">
+      Report Club
+    </button>
+
+    <!-- Guest: go to login then back to this club page -->
+    <a class="btn btn-outline-warning"
+       th:if="${userId == null}"
+       th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">
+      Report Club
+    </a>
+  </div>
+
+  <!-- Join Club -->
+  <div class="mt-3">
+    <form th:if="${userId != null and !isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
+      <button type="submit" class="btn btn-success">Join Club</button>
+    </form>
+    <form th:if="${userId != null and isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
+      <button type="submit" class="btn btn-outline-danger">Leave Club</button>
+    </form>
+    <a class="btn btn-success" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal fade" id="reportClubModal" tabindex="-1" aria-labelledby="reportClubModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/report'}">
+        <div class="modal-header">
+          <h5 class="modal-title" id="reportClubModalLabel">Report Club</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label for="reportReason" class="form-label">Reason for reporting:</label>
+          <textarea class="form-control" id="reportReason" name="reason" rows="4" required placeholder="Describe the issue..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-warning">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </main>
 
 <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
