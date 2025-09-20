@@ -1,4 +1,4 @@
-// src/main/java/au/edu/rmit/sept/webapp/common/controllers/PaymentController.java
+
 package au.edu.rmit.sept.webapp.common.controllers;
 
 import au.edu.rmit.sept.webapp.common.services.PaymentService;
@@ -12,6 +12,16 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class PaymentController {
+
+    // Show ticket confirmation page for free/paid tickets
+    @GetMapping("/events/tickets")
+    public String showTicketConfirmation(@RequestParam(required = false) String payment) {
+        if ("success".equalsIgnoreCase(payment)) {
+            return "event/ticket-success";
+        } else {
+            return "event/ticket-fail";
+        }
+    }
 
     private final PaymentService paymentService;
     private final RsvpService rsvpService;

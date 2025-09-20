@@ -1,4 +1,4 @@
-// EventController.java
+
 package au.edu.rmit.sept.webapp.event.controllers;
 
 import au.edu.rmit.sept.webapp.event.services.EventService;
@@ -62,7 +62,7 @@ public class EventController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String price,
             @RequestParam(required = false) String dates,
-            @RequestParam(required = false) Integer userId, // <— for demo
+            @RequestParam(required = false) Integer userId,
             Model model,
             HttpSession session) {
 
