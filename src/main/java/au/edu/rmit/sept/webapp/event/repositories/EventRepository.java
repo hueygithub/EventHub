@@ -1,3 +1,4 @@
+
 package au.edu.rmit.sept.webapp.event.repositories;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
@@ -12,6 +13,19 @@ import java.util.Optional;
 
 @Repository
 public class EventRepository {
+
+    /** Returns the current available capacity for an event (capacity - RSVPs). */
+    public int getAvailableCapacity(int eventId) {
+        Integer capacity = jdbc.queryForObject("SELECT Capacity FROM Event WHERE EventID = ?", Integer.class, eventId);
+        Integer rsvpCount = jdbc.queryForObject("SELECT COUNT(*) FROM RSVP WHERE EventID = ?", Integer.class, eventId);
+        if (capacity == null) return 0;
+        return Math.max(0, capacity - (rsvpCount == null ? 0 : rsvpCount));
+    }
+
+    /** Decrements the event's capacity by the given quantity. */
+    public void decrementCapacity(int eventId, int quantity) {
+        jdbc.update("UPDATE Event SET Capacity = GREATEST(0, Capacity - ?) WHERE EventID = ?", quantity, eventId);
+    }
 
     private final JdbcTemplate jdbc;
     private final EventRowMapper rowMapper = new EventRowMapper();
