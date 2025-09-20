@@ -13,12 +13,6 @@
 
 <div th:replace="~{common/navbar :: navbar}"></div>
 
-<main class="container py-4">
-  <div class="card mb-4">
-    <img class="card-img-top"
-         th:src="${#strings.isEmpty(club.imageURL)} ? @{/images/club-placeholder.jpg} : ${club.imageURL}"
-         alt="club image"
-         referrerpolicy="no-referrer">
 <main class="club_page">
   <div class="club_header">
     <img class="club_background"
