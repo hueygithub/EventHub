@@ -146,6 +146,11 @@
                 <div class="meta">
                   <h3 th:text="${c.name}">Club Name</h3>
                 </div>
+                <div class="d-flex justify-content-end mt-2">
+                  <form th:action="@{/clubs/{id}/unenroll(id=${c.clubId})}" method="post" class="w-100">
+                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Leave</button>
+                  </form>
+                </div>
               </article>
             </a>
           </div>
