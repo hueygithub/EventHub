@@ -156,6 +156,10 @@
               </div>
 
               <div class="d-grid gap-2 mb-3">
+                <!-- Un-RSVP button for logged-in users who RSVPed -->
+                <form th:if="${session.userId != null and vm.event.userRsvped == true}" th:action="@{'/events/' + ${vm.event.eventId} + '/unrsvp'}" method="post">
+                  <button type="submit" class="btn btn-outline-danger w-100">Un-RSVP</button>
+                </form>
                 <form th:if="${vm.event.price != null and vm.event.price > 0}"
                       th:action="@{'/events/' + ${vm.event.eventId} + '/pay'}"
                       method="post">
@@ -163,22 +167,21 @@
                   <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
                   <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
                 </form>
-              <th:block th:if="${vm != null and vm.event != null and (vm.event.price == null or vm.event.price == 0)}">
-            <!-- Free ticket (logged-in) -->
-            <a class="btn btn-danger w-100"
-              th:if="${session.userId != null}"
-              th:href="@{'/events/' + ${vm.event.eventId} + '/tickets?payment=success'}">
-              Get Free Ticket
-            </a>
+                <th:block th:if="${vm != null and vm.event != null and (vm.event.price == null or vm.event.price == 0)}">
+                  <!-- Free ticket (logged-in) -->
+                  <a class="btn btn-danger w-100"
+                    th:if="${session.userId != null}"
+                    th:href="@{'/events/' + ${vm.event.eventId} + '/tickets?payment=success'}">
+                    Get Free Ticket
+                  </a>
 
-            <!-- Free ticket (guest) -> login then back to event -->
-            <a class="btn btn-danger w-100"
-              th:if="${session.userId == null}"
-              th:href="@{/login(redirectTo=${'/events/' + vm.event.eventId})}">
-              Get Free Ticket
-            </a>
-
-              </th:block>
+                  <!-- Free ticket (guest) -> login then back to event -->
+                  <a class="btn btn-danger w-100"
+                    th:if="${session.userId == null}"
+                    th:href="@{/login(redirectTo=${'/events/' + vm.event.eventId})}">
+                    Get Free Ticket
+                  </a>
+                </th:block>
                 <a th:if="${vm.club != null}"
                    class="btn btn-outline-secondary"
                    th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
