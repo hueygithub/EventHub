@@ -1,4 +1,9 @@
-// src/main/java/au/edu/rmit/sept/webapp/event/models/Rsvp.java
+
+/**
+ * Entity representing an RSVP (event attendance) record.
+ * Maps a user to an event they have RSVPed for.
+ * Enforces uniqueness on (UserID, EventID).
+ */
 package au.edu.rmit.sept.webapp.event.models;
 
 import jakarta.persistence.*;
@@ -18,11 +23,35 @@ public class Rsvp {
   @Column(name = "EventID", nullable = false)
   private Integer eventId;
 
+  /**
+   * Default constructor for JPA.
+   */
   public Rsvp() {}
+
+  /**
+   * Constructs an RSVP for a user and event.
+   * @param userId User ID
+   * @param eventId Event ID
+   */
   public Rsvp(Integer userId, Integer eventId) {
     this.userId = userId; this.eventId = eventId;
   }
+
+  /**
+   * Gets the RSVP ID (primary key).
+   * @return RSVP ID
+   */
   public Integer getId() { return id; }
+
+  /**
+   * Gets the user ID for this RSVP.
+   * @return User ID
+   */
   public Integer getUserId() { return userId; }
+
+  /**
+   * Gets the event ID for this RSVP.
+   * @return Event ID
+   */
   public Integer getEventId() { return eventId; }
 }

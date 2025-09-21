@@ -1,6 +1,12 @@
+<!--
+  Club Detail Page
+  Displays club information, join/leave/report actions, and upcoming events.
+  Template: club/detail.html
+-->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+  <!-- Head: Meta, title, stylesheets, favicon -->
   <meta charset="UTF-8"/>
   <title th:text="${club.name}">Club Details</title>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -11,9 +17,12 @@
 </head>
 <body class="bg-light">
 
+<!-- Navbar section -->
+
 <div th:replace="~{common/navbar :: navbar}"></div>
 
 <main class="container py-4">
+  <!-- Club profile and actions -->
   <div class="row mb-4 align-items-center">
     <div class="col-md-4 text-center">
       <img class="club_profile rounded-circle shadow" style="width: 180px; height: 180px; object-fit: cover; border: 4px solid #fff; margin-top: -60px; background: #f8f9fa;"
@@ -46,6 +55,7 @@
     </div>
   </div>
 
+  <!-- About us and Past Event Galleries -->
   <div class="row mb-4">
     <div class="col-md-6 mb-3">
       <div class="card h-100">
@@ -65,6 +75,7 @@
     </div>
   </div>
 
+  <!-- Upcoming Events section -->
   <div class="mb-4">
     <div class="card">
       <div class="card-body">
@@ -117,6 +128,7 @@
   </div>
 </main>
 
+<!-- Scripts -->
 <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

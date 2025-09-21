@@ -1,4 +1,9 @@
 
+
+/**
+ * Controller for handling event ticket payments and RSVP logic.
+ * Supports both free and paid ticket flows, including capacity checks and redirects.
+ */
 package au.edu.rmit.sept.webapp.common.controllers;
 
 import au.edu.rmit.sept.webapp.common.services.PaymentService;
@@ -14,7 +19,12 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 public class PaymentController {
 
-    // Show ticket confirmation page for free/paid tickets
+
+    /**
+     * Shows the ticket confirmation page for free or paid tickets.
+     * @param payment Payment status ("success" or other)
+     * @return View name for ticket confirmation
+     */
     @GetMapping("/events/tickets")
     public String showTicketConfirmation(@RequestParam(required = false) String payment) {
         if ("success".equalsIgnoreCase(payment)) {
@@ -31,12 +41,31 @@ public class PaymentController {
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
+
+    /**
+     * Constructs a PaymentController with required services.
+     * @param paymentService Service for payment processing
+     * @param rsvpService Service for RSVP management
+     * @param eventService Service for event management
+     */
     public PaymentController(PaymentService paymentService, RsvpService rsvpService, EventService eventService) {
         this.paymentService = paymentService;
         this.rsvpService = rsvpService;
         this.eventService = eventService;
     }
 
+
+    /**
+     * Handles payment for an event (paid ticket flow).
+     * Checks user authentication and event capacity, then redirects to payment provider.
+     * @param eventId Event ID
+     * @param eventName Name of the event
+     * @param priceCents Price per ticket in cents
+     * @param quantity Number of tickets requested
+     * @param session HTTP session for user authentication
+     * @return RedirectView to payment or error page
+     * @throws Exception if payment fails
+     */
     @PostMapping("/events/{eventId}/pay")
     public RedirectView payForEvent(
             @PathVariable int eventId,
@@ -52,7 +81,7 @@ public class PaymentController {
         }
 
         // Check available capacity
-    int available = eventService.getAvailableCapacity(eventId);
+        int available = eventService.getAvailableCapacity(eventId);
         if (quantity > available) {
             // Optionally, pass a message or show a custom error page
             return new RedirectView("/events/tickets?payment=fail&reason=capacity");
@@ -66,7 +95,16 @@ public class PaymentController {
         return new RedirectView(checkoutUrl);
     }
 
-    /** Handles both paid success redirect and free ticket flow; writes RSVP then redirects to tickets page. */
+
+    /**
+     * Handles both paid success redirect and free ticket flow.
+     * Writes RSVP(s) and decrements event capacity, then redirects to tickets page.
+     * @param eventId Event ID
+     * @param payment Payment status ("success" or null)
+     * @param quantity Number of tickets
+     * @param session HTTP session for user authentication
+     * @return RedirectView to ticket confirmation or error page
+     */
     @GetMapping("/events/{eventId}/tickets")
     public RedirectView handleTicketResult(
             @PathVariable int eventId,

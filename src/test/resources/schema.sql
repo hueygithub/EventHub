@@ -3,7 +3,7 @@
 -- ----------------------
 -- User-related tables
 -- ----------------------
-CREATE TABLE IF NOT EXISTS `User` (
+CREATE TABLE IF NOT EXISTS `Users` (
     `UserID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(512) NOT NULL,
     `DOB` DATE,
@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS `User` (
     `ImageURL` VARCHAR(512)
 );
 
-CREATE TABLE IF NOT EXISTS `Admin` (
+CREATE TABLE IF NOT EXISTS `Admins` (
     `AdminID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(100) NOT NULL,
     `DOB` DATE,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS `UserBadge` (
     `UserID` INT,
     `BadgeID` INT,
     PRIMARY KEY (`UserID`, `BadgeID`),
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE,
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE,
     FOREIGN KEY (`BadgeID`) REFERENCES `Badge`(`BadgeID`) ON DELETE CASCADE
 );
 
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS `UserClub` (
     `Status` VARCHAR(20) DEFAULT 'member',
     CHECK (`Status` IN ('member','organiser')),
     PRIMARY KEY (`UserID`, `ClubID`),
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE,
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE,
     FOREIGN KEY (`ClubID`) REFERENCES `Club`(`ClubID`) ON DELETE CASCADE
 );
 
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS `Event` (
     `Status` VARCHAR(20) DEFAULT 'active',
     CHECK (`Status` IN ('active','cancelled','deleted')),
     `ImageURL` VARCHAR(512),
-    FOREIGN KEY (`Organiser`) REFERENCES `User`(`UserID`) ON DELETE CASCADE
+    FOREIGN KEY (`Organiser`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS `ClubEvent` (
@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS `RSVP` (
     `RSVPID` INT AUTO_INCREMENT PRIMARY KEY,
     `UserID` INT,
     `EventID` INT,
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE,
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE,
     FOREIGN KEY (`EventID`) REFERENCES `Event`(`EventID`) ON DELETE CASCADE
 );
 
@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS `UserTag` (
     `UserID` INT,
     `TagID` INT,
     PRIMARY KEY (`UserID`, `TagID`),
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE,
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE,
     FOREIGN KEY (`TagID`) REFERENCES `Tag`(`TagID`) ON DELETE CASCADE
 );
 
@@ -124,7 +124,7 @@ CREATE TABLE IF NOT EXISTS `Feedback` (
     CHECK (`Rating` BETWEEN 1 AND 5),
     `Comment` TEXT,
     FOREIGN KEY (`EventID`) REFERENCES `Event`(`EventID`) ON DELETE CASCADE,
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS `Image` (
@@ -146,8 +146,8 @@ CREATE TABLE IF NOT EXISTS `Report` (
     `Reason` TEXT,
     `Status` VARCHAR(10) DEFAULT 'pending',
     CHECK (`Status` IN ('pending','approved','rejected')),
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE,
-    FOREIGN KEY (`AdminID`) REFERENCES `Admin`(`AdminID`) ON DELETE SET NULL,
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE,
+    FOREIGN KEY (`AdminID`) REFERENCES `Admins`(`AdminID`) ON DELETE SET NULL,
     FOREIGN KEY (`EventID`) REFERENCES `Event`(`EventID`) ON DELETE CASCADE,
     FOREIGN KEY (`CommentID`) REFERENCES `Feedback`(`FeedbackID`) ON DELETE CASCADE,
     FOREIGN KEY (`ImageID`) REFERENCES `Image`(`ImageID`) ON DELETE CASCADE
@@ -161,5 +161,5 @@ CREATE TABLE IF NOT EXISTS `Notification` (
     `Type` VARCHAR(50),
     `Message` TEXT,
     `UserID` INT,
-    FOREIGN KEY (`UserID`) REFERENCES `User`(`UserID`) ON DELETE CASCADE
+    FOREIGN KEY (`UserID`) REFERENCES `Users`(`UserID`) ON DELETE CASCADE
 );

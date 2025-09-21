@@ -15,14 +15,14 @@ TRUNCATE TABLE `UserClub`;
 TRUNCATE TABLE `Club`;
 TRUNCATE TABLE `UserBadge`;
 TRUNCATE TABLE `Badge`;
-TRUNCATE TABLE `Admin`;
-TRUNCATE TABLE `User`;
+TRUNCATE TABLE `Admins`;
+TRUNCATE TABLE `Users`;
 
 SET REFERENTIAL_INTEGRITY TRUE;
 
 -- Users
-INSERT INTO `User` (`Name`, `DOB`, `Email`, `Password`, `ImageURL`) VALUES
-('Alya Neem','2001-04-11','alya@example.com','$2a$10$demoHashA','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
+INSERT INTO `Users` (`Name`, `DOB`, `Email`, `Password`, `ImageURL`) VALUES
+('Alya Neem','2001-04-11','alya@example.com','$2b$12$AgNRcclGf1PPKjc79N7g1eu8.2Ewn5gHQn6OJKPdodlpumSiDz3q.','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Samir Patel','2000-09-22','samir@example.com','$2a$10$demoHashB','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Jade Lee','1999-12-02','jade@example.com','$2a$10$demoHashC','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Marcus Chen','2002-01-17','marcus@example.com','$2a$10$demoHashD','https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=400'),
@@ -34,7 +34,7 @@ INSERT INTO `User` (`Name`, `DOB`, `Email`, `Password`, `ImageURL`) VALUES
 ('Mia Rodriguez','2002-02-28','mia@example.com','$2a$10$demoHashJ','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400');
 
 -- Admins
-INSERT INTO `Admin` (`Name`,`DOB`,`Email`,`Password`) VALUES
+INSERT INTO `Admins` (`Name`,`DOB`,`Email`,`Password`) VALUES
 ('Admin One','1990-05-10','admin1@eventhub.test','$2a$10$adminHash1'),
 ('Admin Two','1988-07-20','admin2@eventhub.test','$2a$10$adminHash2');
 
@@ -45,7 +45,7 @@ INSERT INTO `Badge` (`Name`,`Description`) VALUES
 ('Early Bird','Attends events early and often');
 
 -- Users ↔ Badges
-INSERT INTO `UserBadge` (`UserID`,`BadgeID`) VALUES (1,1),(2,3),(3,2);
+INSERT INTO `UserBadge` (`UserID`,`BadgeID`) VALUES (1,1),(1,2),(1,3),(2,3),(3,2);
 
 -- Clubs
 INSERT INTO `Club` (`Name`,`Description`) VALUES
