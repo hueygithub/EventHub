@@ -25,7 +25,6 @@
     .dropdown-menu.org-panel{width:320px;border:0;border-radius:1rem;box-shadow:0 18px 40px rgba(0,0,0,.12);padding:12px 14px}
     .section-title{font-family:"Jersey 10",system-ui;font-size:1.6rem}
     .panel .box{border-radius:1rem;background:#fff;box-shadow:0 12px 28px rgba(0,0,0,.06);padding:1rem}
-    .org-inline-list a{ text-decoration:none }
     .org-inline-list .sep{ color:#999 }
   </style>
 </head>
@@ -45,14 +44,13 @@
           <h1 class="name">
             <span th:text="${currentUserName} ?: 'User'">User Name</span>
 
-            <!-- Multiple organizer clubs shown inline -->
+            <!-- Multiple organizer clubs shown inline, plain text -->
             <span class="text-muted fs-5 ms-2"
                   th:if="${organizerClubs != null and !#lists.isEmpty(organizerClubs)}">
               — Organizer of
               <span class="org-inline-list">
                 <span th:each="oc,iter : ${organizerClubs}">
-                  <a th:href="@{/clubs/{id}(id=${oc['clubId']})}"
-                     th:text="${oc['name']}">Club</a>
+                  <span th:text="${oc['name']}">Club</span>
                   <span class="sep" th:if="${!iter.last}">, </span>
                 </span>
               </span>
@@ -254,7 +252,7 @@
         });
       }
 
-      // Submit on selection (still inside open dropdown)
+      // Submit on selection
       if (yourClubSelect && form && clubIdInput) {
         yourClubSelect.addEventListener('change', function (e) {
           e.stopPropagation();
