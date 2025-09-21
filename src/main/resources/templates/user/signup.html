@@ -15,7 +15,7 @@
                 <h1>Create your account</h1>
                 <form th:action="@{/signup}" method="post">
                     <div class="input-group">
-                        <label>Choose an avatar</label>
+                        <label class="choose-avatar-instruction">Choose an avatar</label>
                         <div style="position:relative;">
                           <div class="avatar-scroll-left"></div>
                           <div class="avatar-scroll-right"></div>
@@ -57,7 +57,7 @@
                 </form>
                 <div th:if="${error}" style="color:red;">[[${error}]]</div>
                 <div class="create-account-link">
-                    <span>|</span> <a href="/login">Already have an account? Login</a> <span>|</span>
+                    <label> <span>|</span> <a href="/login">Already have an account? Login</a> <span>|</span> </label>
                 </div>
             </div>
         </div>

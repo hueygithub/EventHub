@@ -22,12 +22,12 @@
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required />
           </div>
-          <a href="/forgot-password" class="forgot-password">forgot password?</a>
+          <label><a href="/forgot-password" class="forgot-password">forgot password?</a> </label>
           <button type="submit" class="login-button">Login</button>
         </form>
         <div th:if="${error}" style="color:red;">[[${error}]]</div>
         <div class="create-account-link">
-          <span>|</span> <a href="/signup">or create an account</a> <span>|</span>
+          <label> <span>|</span> <a href="/signup">or create an account</a> <span>|</span> </label>
         </div>
         </div>
       </div>
