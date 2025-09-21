@@ -7,7 +7,7 @@ import java.util.List;
 public class EventDetailVM {
     private EventModel event;
     private List<String> tags;
-    private ClubModel club; // <-- use ClubModel
+    private ClubModel club;
     private int clubMembers;
     private List<EventModel> moreEvents;
     private String mapEmbedUrl;
