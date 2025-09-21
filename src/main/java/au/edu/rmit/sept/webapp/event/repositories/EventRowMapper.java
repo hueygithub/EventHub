@@ -38,8 +38,11 @@ public class EventRowMapper implements RowMapper<EventModel> {
         e.setStatus(status);
 
         e.setImageUrl(rs.getString("ImageUrl"));
-
-
+        // Map ticket quantity if present
+        try {
+            int qty = rs.getInt("Quantity");
+            if (!rs.wasNull()) e.setQuantity(qty);
+        } catch (Exception ignore) {}
         return e;
     }
 }

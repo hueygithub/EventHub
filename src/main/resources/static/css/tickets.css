@@ -145,3 +145,186 @@
 .gallery-link:hover {
   text-decoration: underline;
 }
+
+/* Upcoming Events */
+#upcoming {
+  display: block;
+}
+
+#upcoming .ticket-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;    
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  height: 20%;
+}
+
+#upcoming .ticket-image {
+  width: 300px;
+  height: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+#upcoming .ticket-info {
+  flex: 1;
+  text-align: left;
+  margin-left: 2rem;
+}
+
+#upcoming .ticket-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #3f4a59;
+  font-weight: bold;
+}
+
+#upcoming .ticket-datetime {
+  margin: 0.3rem 0;
+  margin-bottom: 2rem;
+  font-size: 0.8rem;
+  color: #8c9198;
+  font-weight: bold;
+}
+
+#upcoming .ticket-location {
+  /* margin: 0.3rem 0; */
+  font-size: 0.9rem;
+  color: #555;
+  gap: 20px; /* space between the icon and text */
+  display: flex;
+  
+}
+
+#upcoming .ticket-location a {
+  color: #44678E;
+  text-decoration: none;
+}
+
+#upcoming .ticket-location a:hover {
+  text-decoration: underline;
+}
+
+#upcoming .ticket-type-line {
+  display: flex;
+  align-items: center; 
+  gap: 21.5px; 
+  font-size: 0.9rem;
+  color: #444a51;
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+#upcoming .ticket-type-line .icon {
+  width: 20px;
+  height: 15px;
+  margin-left: 3px;
+}
+
+#upcoming .icon {
+  width: 25px;
+  height: 25px;
+}
+
+#upcoming .ticket-type-line p,
+#upcoming .ticket-location p {
+  margin: 0;             /* remove default <p> spacing */
+  display: inline;       /* make text inline */
+}
+
+
+/* Past Events */
+#past {
+  display: block;
+}
+
+#past .ticket-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;    
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  height: 20%;
+}
+
+#past .ticket-image {
+  width: 300px;
+  height: 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+#past .ticket-info {
+  flex: 1;
+  text-align: left;
+  margin-left: 2rem;
+}
+
+#past .ticket-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #3f4a59;
+  font-weight: bold;
+}
+
+#past .ticket-datetime {
+  margin: 0.3rem 0;
+  margin-bottom: 2rem;
+  font-size: 0.8rem;
+  color: #8c9198;
+  font-weight: bold;
+}
+
+#past .ticket-location {
+  /* margin: 0.3rem 0; */
+  font-size: 0.9rem;
+  color: #555;
+  gap: 20px; /* space between the icon and text */
+  display: flex;
+  
+}
+
+#past .ticket-location a {
+  color: #44678E;
+  text-decoration: none;
+}
+
+#past .ticket-location a:hover {
+  text-decoration: underline;
+}
+
+#past .ticket-type-line {
+  display: flex;
+  align-items: center; 
+  gap: 21.5px; 
+  font-size: 0.9rem;
+  color: #444a51;
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+#past .ticket-type-line .icon {
+  width: 20px;
+  height: 15px;
+  margin-left: 3px;
+}
+
+#past .icon {
+  width: 25px;
+  height: 25px;
+}
+
+#past .ticket-type-line p,
+#past .ticket-location p {
+  margin: 0;             /* remove default <p> spacing */
+  display: inline;       /* make text inline */
+}
