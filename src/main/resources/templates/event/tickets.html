@@ -27,7 +27,11 @@
       <div id="upcoming" class="tab-content active">
         <div th:each="event : ${upcomingEvents}" class="ticket-card d-flex align-items-center p-4 mb-4 shadow rounded bg-white" style="min-height:180px;">
           <div class="ticket-image-wrapper me-4" style="flex:0 0 220px; display:flex; align-items:center; justify-content:center; height:140px;">
-            <img th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/ticket-static.png} : ${event.imageUrl}" alt="Ticket image" class="ticket-image" style="width:200px; height:120px; object-fit:cover; border-radius:12px; box-shadow:0 2px 8px rgba(60,72,88,0.10);"/>
+      <img th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/ticket-placeholder.jpg} : ${event.imageUrl}"
+        alt="Ticket image"
+        class="ticket-image"
+        style="width:200px; height:120px; object-fit:cover; border-radius:12px; box-shadow:0 2px 8px rgba(60,72,88,0.10);"
+        onerror="this.onerror=null;this.src='/images/event-placeholder.jpg';"/>
           </div>
           <div class="ticket-info flex-grow-1 pe-4">
             <h3 th:text="${event.name}" class="ticket-title mb-2" style="font-size:1.5rem;"></h3>
@@ -47,7 +51,12 @@
       <div id="past" class="tab-content">
         <div th:each="event : ${pastEvents}" class="ticket-card d-flex align-items-center p-4 mb-4 shadow rounded bg-white" style="min-height:180px;">
           <div class="ticket-image-wrapper me-4" style="flex:0 0 220px; display:flex; align-items:center; justify-content:center; height:140px;">
-            <img th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/ticket-static.png} : ${event.imageUrl}" alt="Ticket image" class="ticket-image" style="width:200px; height:120px; object-fit:cover; border-radius:12px; box-shadow:0 2px 8px rgba(60,72,88,0.10);"/>
+      <img th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/ticket-static.png} : ${event.imageUrl}"
+        alt="Ticket image"
+        class="ticket-image"
+        style="width:200px; height:120px; object-fit:cover; border-radius:12px; box-shadow:0 2px 8px rgba(60,72,88,0.10);"
+        onerror="this.onerror=null;this.src='/images/event-placeholder.jpg';"/>
+            
           </div>
           <div class="ticket-info flex-grow-1 pe-4">
             <h3 th:text="${event.name}" class="ticket-title mb-2" style="font-size:1.5rem;"></h3>
