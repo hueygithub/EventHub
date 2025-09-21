@@ -112,7 +112,7 @@ public class UserController {
                 session.setAttribute("email", userOpt.get().getEmail());
                 session.setAttribute("userName", userOpt.get().getName());
                 session.setAttribute("userImage", userOpt.get().getImageURL());
-                return "redirect:/preferences"; // <-- redirect to preferences
+                return "redirect:/interests"; // <-- redirect to preferences
             }
             return "redirect:/login";
         } else {

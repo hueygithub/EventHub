@@ -55,7 +55,7 @@ INSERT INTO `Badge` (`Name`,`Description`) VALUES
 
 -- Users ↔ Badges
 INSERT INTO `UserBadge` (`UserID`,`BadgeID`) VALUES
-(1,1),(1.2),(1,3),(2,3),(3,2);
+(1,1),(1,2),(1,3),(2,3),(3,2);
 
 -- Clubs (15 random from CSV + RMIT Official Club)
 INSERT INTO `Club` (`Name`,`Description`) VALUES
