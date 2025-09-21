@@ -1,4 +1,8 @@
-// src/main/java/au/edu/rmit/sept/webapp/common/services/DetoxifyService.java
+
+/**
+ * Service for interacting with the Hugging Face Detoxify API for toxicity detection.
+ * Provides methods to get raw toxicity JSON and to extract a toxicity category label.
+ */
 package au.edu.rmit.sept.webapp.common.services;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -24,11 +28,21 @@ public class DetoxifyService {
     private final RestTemplate restTemplate;
     private final ObjectMapper mapper = new ObjectMapper();
 
+
+    /**
+     * Constructs a DetoxifyService with the required RestTemplate.
+     * @param restTemplate RestTemplate for HTTP requests
+     */
     public DetoxifyService(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
 
-    /** Return the full Hugging Face JSON as-is. */
+
+    /**
+     * Returns the full Hugging Face JSON toxicity result for the given text.
+     * @param text The input text to analyze
+     * @return JSON node with toxicity scores, or null on error
+     */
     public JsonNode getToxicJson(String text) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -47,7 +61,12 @@ public class DetoxifyService {
         }
     }
 
-    /** Keep old contract: return the first label >= threshold, or null if none. */
+
+    /**
+     * Returns the first toxicity label with a score above the threshold, or null if none.
+     * @param text The input text to analyze
+     * @return Toxicity label string, or null if not toxic
+     */
     public String getToxicCategory(String text) {
         JsonNode root = getToxicJson(text);
         if (root == null || !root.isArray() || root.isEmpty()) return null;

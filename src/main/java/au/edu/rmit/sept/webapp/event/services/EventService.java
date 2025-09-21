@@ -1,4 +1,9 @@
 
+
+/**
+ * Service layer for event-related business logic.
+ * Handles event search, trending, details, RSVP, and club/event associations.
+ */
 package au.edu.rmit.sept.webapp.event.services;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
@@ -15,28 +20,69 @@ import java.util.List;
 @Service
 public class EventService {
 
+
+    /**
+     * Gets upcoming events for a specific user.
+     * @param userId User ID
+     * @return List of upcoming EventModel
+     */
     public List<EventModel> getUpcomingEventsForUser(long userId) {
         return repository.findUpcomingForUser(userId);
     }
 
+
+    /**
+     * Gets past events for a specific user.
+     * @param userId User ID
+     * @return List of past EventModel
+     */
     public List<EventModel> getPastEventsForUser(long userId) {
         return repository.findPastForUser(userId);
     }
 
-    /** Returns the current available capacity for an event (capacity - RSVPs). */
+
+    /**
+     * Returns the current available capacity for an event (capacity - RSVPs).
+     * @param eventId Event ID
+     * @return Number of available tickets
+     */
     public int getAvailableCapacity(int eventId) {
         return repository.getAvailableCapacity(eventId);
     }
 
-    /** Decrements the event's capacity by the given quantity. */
+
+    /**
+     * Decrements the event's capacity by the given quantity.
+     * @param eventId Event ID
+     * @param quantity Number of tickets to decrement
+     */
     public void decrementCapacity(int eventId, int quantity) {
         repository.decrementCapacity(eventId, quantity);
     }
     private final EventRepository repository;
+
+    /**
+     * Constructs an EventService with the required EventRepository.
+     * @param repository EventRepository for data access
+     */
     public EventService(EventRepository repository) { this.repository = repository; }
 
+
+    /**
+     * Gets all visible (non-deleted, future) events.
+     * @return List of EventModel
+     */
     public List<EventModel> getAllEvents() { return repository.findAllVisible(); }
 
+
+    /**
+     * Searches for events with optional filters.
+     * @param q Search query
+     * @param category Category filter
+     * @param price Price filter
+     * @param dates Date filter
+     * @return List of EventModel
+     */
     public List<EventModel> searchEvents(String q, String category, String price, String dates) {
         String _q = trimOrNull(q);
         String _c = trimOrNull(category);
@@ -48,19 +94,39 @@ public class EventService {
                          : repository.search(_q, _c, _p, _d);
     }
 
+
+    /**
+     * Gets highlighted events for a user based on their tags, or upcoming events as fallback.
+     * @param userId User ID (nullable)
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
     public List<EventModel> getHighlightedEvents(Integer userId, int limit) {
-    if (userId != null) {
-        var matches = repository.findHighlightedByUser(userId, limit);
-        if (!matches.isEmpty()) return matches;
+        if (userId != null) {
+            var matches = repository.findHighlightedByUser(userId, limit);
+            if (!matches.isEmpty()) return matches;
+        }
+        return repository.findUpcoming(limit);
     }
-    return repository.findUpcoming(limit);
-}
 
-public List<EventModel> searchEvents(String q, int limit) {
-    if (q == null || q.isBlank()) return List.of();
-    return repository.searchTopN(q, limit);
-}
 
+    /**
+     * Searches for top N events matching a query string.
+     * @param q Search query
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
+    public List<EventModel> searchEvents(String q, int limit) {
+        if (q == null || q.isBlank()) return List.of();
+        return repository.searchTopN(q, limit);
+    }
+
+
+    /**
+     * Gets the detailed view model for a specific event, including tags, club, members, and map.
+     * @param eventId Event ID
+     * @return EventDetailVM for the event
+     */
     public EventDetailVM getEventDetail(int eventId) {
         var event = repository.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
         var tags = repository.findTagsByEventId(eventId);
@@ -84,18 +150,39 @@ public List<EventModel> searchEvents(String q, int limit) {
         return vm;
     }
 
-    // Trending = popularity (RSVPs) first, with small nudges (free, recency).
+
+    /**
+     * Gets trending events (by popularity, free, recency), with fallback to upcoming.
+     * @param limit Maximum number of events
+     * @return List of trending EventModel
+     */
     public List<EventModel> getTrendingEvents(int limit) {
         var list = repository.findTrending(limit);   // <- your new repo method
         if (list.isEmpty()) list = repository.findUpcoming(limit); // safe fallback
         return list;
     }
 
-    // Convenience overload (≈ 3 rows on lg screens)
+
+    /**
+     * Convenience overload for trending events (default 9).
+     * @return List of trending EventModel
+     */
     public List<EventModel> getTrendingEvents() {
         return getTrendingEvents(9);
     }
 
+
+    /**
+     * Trims a string or returns null if input is null.
+     * @param s Input string
+     * @return Trimmed string or null
+     */
     private static String trimOrNull(String s) { return s == null ? null : s.trim(); }
+
+    /**
+     * Checks if a string is null or blank.
+     * @param s Input string
+     * @return true if null or blank, false otherwise
+     */
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
 }

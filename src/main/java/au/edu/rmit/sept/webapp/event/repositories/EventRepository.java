@@ -1,4 +1,9 @@
 
+
+/**
+ * Repository for event data access using JdbcTemplate.
+ * Handles queries for events, clubs, tags, RSVPs, and event search/filtering.
+ */
 package au.edu.rmit.sept.webapp.event.repositories;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
@@ -14,7 +19,12 @@ import java.util.Optional;
 @Repository
 public class EventRepository {
 
-    /** Returns the current available capacity for an event (capacity - RSVPs). */
+
+    /**
+     * Returns the current available capacity for an event (capacity - RSVPs).
+     * @param eventId Event ID
+     * @return Number of available tickets
+     */
     public int getAvailableCapacity(int eventId) {
         Integer capacity = jdbc.queryForObject("SELECT Capacity FROM Event WHERE EventID = ?", Integer.class, eventId);
         Integer rsvpCount = jdbc.queryForObject("SELECT COUNT(*) FROM RSVP WHERE EventID = ?", Integer.class, eventId);
@@ -22,7 +32,12 @@ public class EventRepository {
         return Math.max(0, capacity - (rsvpCount == null ? 0 : rsvpCount));
     }
 
-    /** Decrements the event's capacity by the given quantity. */
+
+    /**
+     * Decrements the event's capacity by the given quantity.
+     * @param eventId Event ID
+     * @param quantity Number of tickets to decrement
+     */
     public void decrementCapacity(int eventId, int quantity) {
         jdbc.update("UPDATE Event SET Capacity = GREATEST(0, Capacity - ?) WHERE EventID = ?", quantity, eventId);
     }
@@ -30,10 +45,16 @@ public class EventRepository {
     private final JdbcTemplate jdbc;
     private final EventRowMapper rowMapper = new EventRowMapper();
 
+
+    /**
+     * Constructs an EventRepository with the required JdbcTemplate.
+     * @param jdbc JdbcTemplate for database access
+     */
     public EventRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     /**
      * Inserts a new event into the Event table. Used for testing.
+     * @param event EventModel to save
      */
     public void save(EventModel event) {
         String sql = "INSERT INTO Event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL) " +
@@ -51,6 +72,10 @@ public class EventRepository {
         );
     }
 
+    /**
+     * Finds all visible (non-deleted, future) events.
+     * @return List of EventModel
+     */
     public List<EventModel> findAllVisible() {
         String sql = """
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
@@ -62,6 +87,14 @@ public class EventRepository {
         return jdbc.query(sql, rowMapper);
     }
 
+    /**
+     * Searches for events by query, category, price, and date filters.
+     * @param q Search query
+     * @param category Category filter
+     * @param price Price filter
+     * @param dates Date filter
+     * @return List of EventModel
+     */
     public List<EventModel> search(String q, String category, String price, String dates) {
         StringBuilder sql = new StringBuilder("""
             SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
@@ -132,6 +165,11 @@ public class EventRepository {
         return jdbc.query(sql.toString(), params.toArray(), rowMapper);
     }
 
+    /**
+     * Finds an event by its ID.
+     * @param id Event ID
+     * @return Optional of EventModel
+     */
     public Optional<EventModel> findById(int id) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
@@ -141,6 +179,11 @@ public class EventRepository {
         return jdbc.query(sql, rowMapper, id).stream().findFirst();
     }
 
+    /**
+     * Finds all tag names for a given event.
+     * @param eventId Event ID
+     * @return List of tag names
+     */
     public List<String> findTagsByEventId(int eventId) {
         String sql = """
             SELECT t.`Name`
@@ -152,6 +195,11 @@ public class EventRepository {
         return jdbc.query(sql, (rs, i) -> rs.getString(1), eventId);
     }
 
+    /**
+     * Finds the primary club associated with an event.
+     * @param eventId Event ID
+     * @return ClubModel or null if none
+     */
     public ClubModel findPrimaryClubByEventId(int eventId) {
         String sql = """
             SELECT c.ClubID, c.Name, c.Description, c.ImageURL
@@ -171,11 +219,22 @@ public class EventRepository {
         return clubs.isEmpty() ? null : clubs.get(0);
     }
 
+    /**
+     * Counts the number of members in a club.
+     * @param clubId Club ID
+     * @return Number of members
+     */
     public int countMembersForClub(int clubId) {
         Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM `UserClub` WHERE `ClubID` = ?", Integer.class, clubId);
         return n == null ? 0 : n;
     }
 
+    /**
+     * Finds more events, excluding a specific event, limited by count.
+     * @param excludeEventId Event ID to exclude
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
     public List<EventModel> findMoreEvents(int excludeEventId, int limit) {
         String sql = """
             SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
@@ -188,6 +247,12 @@ public class EventRepository {
         return jdbc.query(sql, rowMapper, excludeEventId, limit);
     }
 
+    /**
+     * Finds highlighted events for a user based on their tags.
+     * @param userId User ID
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
     public List<EventModel> findHighlightedByUser(int userId, int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
@@ -204,7 +269,12 @@ public class EventRepository {
     return jdbc.query(sql, rowMapper, userId, limit);
 }
 
-public List<EventModel> findUpcoming(int limit) {
+    /**
+     * Finds upcoming events (future, non-deleted).
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
+    public List<EventModel> findUpcoming(int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
@@ -216,7 +286,13 @@ public List<EventModel> findUpcoming(int limit) {
     return jdbc.query(sql, rowMapper, limit);
 }
 
-public List<EventModel> searchTopN(String q, int limit) {
+    /**
+     * Searches for top N events matching a query.
+     * @param q Search query
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
+    public List<EventModel> searchTopN(String q, int limit) {
     if (q == null || q.isBlank()) return List.of();
 
     String like = "%" + q.toLowerCase() + "%";
@@ -244,7 +320,12 @@ public List<EventModel> searchTopN(String q, int limit) {
     return jdbc.query(sql, rowMapper, like, like, like, like, limit);
 }
 
-public List<EventModel> findTrending(int limit) {
+    /**
+     * Finds trending events based on RSVP count, price, and recency.
+     * @param limit Maximum number of events
+     * @return List of EventModel
+     */
+    public List<EventModel> findTrending(int limit) {
     String sql = """
         SELECT
             e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
@@ -266,7 +347,12 @@ public List<EventModel> findTrending(int limit) {
     return jdbc.query(sql, rowMapper, limit);
 }
 
-public List<EventModel> findUpcomingForUser(long userId) {
+    /**
+     * Finds upcoming events for a specific user.
+     * @param userId User ID
+     * @return List of EventModel
+     */
+    public List<EventModel> findUpcomingForUser(long userId) {
         String sql = """
                 SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL,
@@ -280,7 +366,12 @@ public List<EventModel> findUpcomingForUser(long userId) {
         return jdbc.query(sql, rowMapper, userId);
 }
 
-public List<EventModel> findPastForUser(long userId) {
+    /**
+     * Finds past events for a specific user.
+     * @param userId User ID
+     * @return List of EventModel
+     */
+    public List<EventModel> findPastForUser(long userId) {
         String sql = """
                 SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL,
@@ -294,7 +385,12 @@ public List<EventModel> findPastForUser(long userId) {
         return jdbc.query(sql, rowMapper, userId);
 }
 
-public List<EventModel> findUpcomingEventsForClub(int clubId) {
+    /**
+     * Finds upcoming events for a specific club.
+     * @param clubId Club ID
+     * @return List of EventModel
+     */
+    public List<EventModel> findUpcomingEventsForClub(int clubId) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
