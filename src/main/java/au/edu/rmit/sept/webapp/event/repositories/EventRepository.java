@@ -267,29 +267,31 @@ public List<EventModel> findTrending(int limit) {
 }
 
 public List<EventModel> findUpcomingForUser(long userId) {
-    String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL
-        FROM `RSVP` r
-        JOIN `Event` e ON e.`EventID` = r.`EventID`
-        WHERE r.`UserID` = ?
-          AND e.`Date` >= NOW()
-        ORDER BY e.`Date` ASC
-        """;
-    return jdbc.query(sql, rowMapper, userId);
+        String sql = """
+                SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL,
+                             r.`Quantity` AS Quantity
+                FROM `RSVP` r
+                JOIN `Event` e ON e.`EventID` = r.`EventID`
+                WHERE r.`UserID` = ?
+                    AND e.`Date` >= NOW()
+                ORDER BY e.`Date` ASC
+                """;
+        return jdbc.query(sql, rowMapper, userId);
 }
 
 public List<EventModel> findPastForUser(long userId) {
-    String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL
-        FROM `RSVP` r
-        JOIN `Event` e ON e.`EventID` = r.`EventID`
-        WHERE r.`UserID` = ?
-          AND e.`Date` < NOW()
-        ORDER BY e.`Date` DESC
-        """;
-    return jdbc.query(sql, rowMapper, userId);
+        String sql = """
+                SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL,
+                             r.`Quantity` AS Quantity
+                FROM `RSVP` r
+                JOIN `Event` e ON e.`EventID` = r.`EventID`
+                WHERE r.`UserID` = ?
+                    AND e.`Date` < NOW()
+                ORDER BY e.`Date` DESC
+                """;
+        return jdbc.query(sql, rowMapper, userId);
 }
 
 public List<EventModel> findUpcomingEventsForClub(int clubId) {
