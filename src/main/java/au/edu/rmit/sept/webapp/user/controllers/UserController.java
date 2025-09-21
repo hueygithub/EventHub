@@ -163,7 +163,7 @@ public class UserController {
                 session.setAttribute("email", userOpt.get().getEmail());
                 session.setAttribute("userName", userOpt.get().getName());
                 session.setAttribute("userImage", userOpt.get().getImageURL());
-                return "redirect:/preferences"; // <-- redirect to preferences
+                return "redirect:/interests"; // <-- redirect to preferences
             }
             return "redirect:/login";
         } else {
@@ -184,36 +184,13 @@ public class UserController {
         return "redirect:/";
     }
 
-
-    /**
-     * Displays the interests (preference tags) page.
-     * @return The interests template path
-     */
     @GetMapping("/interests")
-    public String interestsPage() {
-        return "user/interests";
-    }
-
-
-    /**
-     * Displays the preferences page with all available tags.
-     * @param model Spring Model for passing data to the view
-     * @return The interests template path
-     */
-    @GetMapping("/preferences")
     public String preferencesPage(Model model) {
         model.addAttribute("tags", tagRepository.findAll());
         return "user/interests";
     }
 
-
-    /**
-     * Handles saving user preferences (selected tags).
-     * @param selectedTags List of selected tag IDs (nullable)
-     * @param session HttpSession for user identification
-     * @return Redirect to home page
-     */
-    @PostMapping("/preferences")
+    @PostMapping("/interests")
     public String savePreferences(@RequestParam(value = "selectedTags", required = false) List<Long> selectedTags,
                              HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");

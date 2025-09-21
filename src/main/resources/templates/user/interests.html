@@ -17,11 +17,14 @@
     <!-- Background and container -->
     <div class="background-image"></div>
     <div class="login-container">
-      <h1>Choose Your Preferences</h1>
-      <!-- Preferences form -->
+      <p class="mb-3">
+        <a th:href="@{/signup}" class="breadcrumb-link">&larr; Sign up...</a>
+      </p>
+      <h1>Interests</h1>
+      
       <form th:action="@{/preferences}" method="post">
         <div class="input-group">
-          <label>Select the topics you like (optional):</label>
+          <label class="choose-avatar-instruction">What are events are you looking for?</label>
           <div class="tag-buttons">
             <!-- Tag selection checkboxes -->
             <label th:each="tag : ${tags}" class="tag" style="position:relative; cursor:pointer;">
@@ -32,11 +35,28 @@
             </label>
           </div>
         </div>
-        <button type="submit" class="login-button">Save Preferences</button>
+        <button type="submit" class="login-button">Create Account</button>
       </form>
     </div>
-  <!-- Tag selection script -->
-  <script>
+    <script>
+      // Define an assortment of colors
+      const colors = ["#B0DBAE", "#ffb4c0ff", "#A2B8A3", "#9FD4DC", "#E5D0A0", "#F5BEA5", "#90C6CD"];
+
+      document.querySelectorAll('.tag-buttons label.tag').forEach((label, index) => {
+        const checkbox = label.querySelector('input[type="checkbox"]');
+
+        // Assign a random background color
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        label.style.backgroundColor = randomColor;
+
+        // Initial state
+        if (checkbox.checked) label.classList.add('selected');
+
+        // On change
+        checkbox.addEventListener('change', function() {
+          label.classList.toggle('selected', this.checked);
+        });
+      });
       // Toggle .selected class on tag label when checkbox is checked
       document.querySelectorAll('.tag-buttons label.tag').forEach(label => {
         const checkbox = label.querySelector('input[type="checkbox"]');
