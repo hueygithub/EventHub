@@ -13,6 +13,7 @@ public class ClubRepository {
 
     public ClubRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+
     public List<ClubModel> findAll() {
         String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club ORDER BY Name ASC";
         return jdbc.query(sql, (rs, i) -> {
@@ -83,22 +84,22 @@ public class ClubRepository {
     }
 
     public List<ClubModel> findClubsForUser(long userId) {
-    String sql = """
-        SELECT c.`ClubID`, c.`Name`, c.`Description`, c.`ImageURL`
-        FROM `UserClub` uc
-        JOIN `Club` c ON c.`ClubID` = uc.`ClubID`
-        WHERE uc.`UserID` = ?
-        ORDER BY c.`Name`
+        String sql = """
+            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            FROM UserClub uc
+            JOIN Club c ON c.ClubID = uc.ClubID
+            WHERE uc.UserID = ?
+            ORDER BY c.Name
         """;
-    return jdbc.query(sql, (rs, i) -> {
-        ClubModel c = new ClubModel();
-        c.setClubId(rs.getInt("ClubID"));
-        c.setName(rs.getString("Name"));
-        c.setDescription(rs.getString("Description"));
-        c.setImageURL(rs.getString("ImageURL"));
-        return c;
-    }, userId);
-}
+        return jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        }, userId);
+    }
 
     public boolean isUserMemberOfClub(Long userId, int clubId) {
         String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
@@ -111,4 +112,8 @@ public class ClubRepository {
         jdbc.update(sql, userId, clubId);
     }
 
+    public boolean removeUserFromClub(Long userId, int clubId) {
+        String sql = "DELETE FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        return jdbc.update(sql, userId, clubId) > 0;
+    }
 }

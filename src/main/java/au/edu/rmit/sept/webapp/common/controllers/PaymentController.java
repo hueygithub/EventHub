@@ -1,8 +1,9 @@
-// src/main/java/au/edu/rmit/sept/webapp/common/controllers/PaymentController.java
+
 package au.edu.rmit.sept.webapp.common.controllers;
 
 import au.edu.rmit.sept.webapp.common.services.PaymentService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
+import au.edu.rmit.sept.webapp.event.services.EventService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -13,15 +14,27 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 public class PaymentController {
 
+    // Show ticket confirmation page for free/paid tickets
+    @GetMapping("/events/tickets")
+    public String showTicketConfirmation(@RequestParam(required = false) String payment) {
+        if ("success".equalsIgnoreCase(payment)) {
+            return "event/ticket-success";
+        } else {
+            return "event/ticket-fail";
+        }
+    }
+
     private final PaymentService paymentService;
     private final RsvpService rsvpService;
+    private final EventService eventService;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
-    public PaymentController(PaymentService paymentService, RsvpService rsvpService) {
+    public PaymentController(PaymentService paymentService, RsvpService rsvpService, EventService eventService) {
         this.paymentService = paymentService;
         this.rsvpService = rsvpService;
+        this.eventService = eventService;
     }
 
     @PostMapping("/events/{eventId}/pay")
@@ -29,6 +42,7 @@ public class PaymentController {
             @PathVariable int eventId,
             @RequestParam String eventName,
             @RequestParam long priceCents,
+            @RequestParam(name = "quantity", defaultValue = "1") int quantity,
             HttpSession session
     ) throws Exception {
         // must be signed in
@@ -37,11 +51,18 @@ public class PaymentController {
             return new RedirectView("/login?redirectTo=/events/" + eventId);
         }
 
-        // IMPORTANT: include eventId in success URL so we can RSVP
-        String successUrl = baseUrl + "/events/" + eventId + "/tickets?payment=success";
-        String cancelUrl  = baseUrl + "/events/" + eventId + "?payment=cancel";
+        // Check available capacity
+    int available = eventService.getAvailableCapacity(eventId);
+        if (quantity > available) {
+            // Optionally, pass a message or show a custom error page
+            return new RedirectView("/events/tickets?payment=fail&reason=capacity");
+        }
 
-        String checkoutUrl = paymentService.createCheckoutSession(eventName, priceCents, successUrl, cancelUrl);
+        // Pass quantity as a parameter in the success URL
+        String successUrl = baseUrl + "/events/" + eventId + "/tickets?payment=success&quantity=" + quantity;
+        String cancelUrl  = baseUrl + "/events/" + eventId + "?payment=cancel";
+        long totalPriceCents = priceCents * quantity;
+        String checkoutUrl = paymentService.createCheckoutSession(eventName, totalPriceCents, successUrl, cancelUrl);
         return new RedirectView(checkoutUrl);
     }
 
@@ -50,6 +71,7 @@ public class PaymentController {
     public RedirectView handleTicketResult(
             @PathVariable int eventId,
             @RequestParam(required = false) String payment,
+            @RequestParam(name = "quantity", defaultValue = "1") int quantity,
             HttpSession session
     ) {
         Object uid = session.getAttribute("userId");
@@ -57,13 +79,19 @@ public class PaymentController {
             return new RedirectView("/login?redirectTo=/events/" + eventId);
         }
 
-        // Only create RSVP on success (paid) or when free button hits this endpoint
+        // Only create RSVP(s) on success (paid) or when free button hits this endpoint
         if ("success".equalsIgnoreCase(payment) || payment == null) {
+            int available = eventService.getAvailableCapacity(eventId);
+            if (quantity > available) {
+                return new RedirectView("/events/tickets?payment=fail&reason=capacity");
+            }
             long userId = (long) (uid instanceof Integer ? (Integer) uid : (Long) uid);
-            rsvpService.ensureRsvp(userId, eventId);
+            for (int i = 0; i < quantity; i++) {
+                rsvpService.ensureRsvp(userId, eventId);
+            }
+            // Decrement event capacity
+            eventService.decrementCapacity(eventId, quantity);
         }
-
-        // send user to their tickets page (or wherever you show success)
-        return new RedirectView("/events/tickets?payment=success");
+        return new RedirectView("/events/tickets?payment=success&quantity=" + quantity);
     }
 }

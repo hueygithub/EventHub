@@ -4,13 +4,14 @@ import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.BadgeRepository;
 import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.event.services.RsvpService;  // <-- add
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpSession;
-import java.util.List;
 
+import java.util.List;
 
 @Controller
 public class ProfileController {
@@ -19,17 +20,19 @@ public class ProfileController {
     private final BadgeRepository badgeRepo;
     private final ClubRepository clubRepo;
     private final TagRepository tagRepo;
+    private final RsvpService rsvpService; // <-- add
 
     public ProfileController(EventRepository eventRepo,
-                            BadgeRepository badgeRepo,
-                            ClubRepository clubRepo,
-                            TagRepository tagRepo) {
+                             BadgeRepository badgeRepo,
+                             ClubRepository clubRepo,
+                             TagRepository tagRepo,
+                             RsvpService rsvpService) { // <-- add
         this.eventRepo = eventRepo;
         this.badgeRepo = badgeRepo;
         this.clubRepo = clubRepo;
-        this.tagRepo   = tagRepo;
+        this.tagRepo  = tagRepo;
+        this.rsvpService = rsvpService; // <-- add
     }
-
 
     @GetMapping("/profile")
     public String profilePage(@RequestParam(name = "tab", defaultValue = "overview") String tab,
@@ -50,13 +53,27 @@ public class ProfileController {
             var userTags = tagRepo.findNamesByUserId(userId);
             model.addAttribute("userTags", userTags != null ? userTags : List.of());
             model.addAttribute("badges",        badgeRepo.findByUserId(userId));
-            model.addAttribute("currentEvents", eventRepo.findUpcomingForUser(userId));
+
+            // Get RSVP state for Upcoming Events
+            var currentEvents = eventRepo.findUpcomingForUser(userId);
+            List<Integer> rsvpedIds = rsvpService.findEventIdsByUser(userId); // List<Integer>
+            if (currentEvents != null && rsvpedIds != null) {
+                for (var event : currentEvents) {
+                    Integer eid = event.getEventId();
+                    event.setUserRsvped(eid != null && rsvpedIds.contains(eid));
+                }
+            } else if (currentEvents != null) {
+                for (var event : currentEvents) {
+                    event.setUserRsvped(false);
+                }
+            }
+            model.addAttribute("currentEvents", currentEvents);
             model.addAttribute("pastEvents",    eventRepo.findPastForUser(userId));
             model.addAttribute("clubs",         clubRepo.findClubsForUser(userId));
         } else if ("notifications".equals(tab)) {
-            model.addAttribute("notifications", java.util.List.of());
+            model.addAttribute("notifications", List.of());
         }
 
-        return "user/profile";
+        return "user/profile"; // matches your template path
     }
 }
