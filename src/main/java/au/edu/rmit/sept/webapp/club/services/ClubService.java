@@ -3,6 +3,7 @@ package au.edu.rmit.sept.webapp.club.services;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
 import java.util.Map;
 
@@ -50,5 +51,10 @@ public class ClubService {
         }
         clubRepository.addUserToClub(userId, clubId);
         return true;
+    }
+
+    public boolean isUserOrganizerOfClub(Long userId, int clubId) {
+        if (userId == null) return false;
+        return clubRepository.isUserOrganizerOfClub(userId, clubId);
     }
 }

@@ -1,7 +1,9 @@
 package au.edu.rmit.sept.webapp.club.repositories;
+
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,7 +14,6 @@ public class ClubRepository {
     private final JdbcTemplate jdbc;
 
     public ClubRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
-
 
     public List<ClubModel> findAll() {
         String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club ORDER BY Name ASC";
@@ -115,5 +116,17 @@ public class ClubRepository {
     public boolean removeUserFromClub(Long userId, int clubId) {
         String sql = "DELETE FROM UserClub WHERE UserID = ? AND ClubID = ?";
         return jdbc.update(sql, userId, clubId) > 0;
+    }
+
+    /** Check if user is an organizer/organiser (accept both spellings) */
+    public boolean isUserOrganizerOfClub(Long userId, int clubId) {
+        String sql = """
+            SELECT COUNT(*)
+            FROM UserClub
+            WHERE UserID = ? AND ClubID = ?
+              AND LOWER(Status) IN ('organiser','organizer')
+        """;
+        Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
+        return count != null && count > 0;
     }
 }

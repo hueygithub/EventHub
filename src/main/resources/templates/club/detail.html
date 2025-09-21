@@ -13,7 +13,6 @@
 
 <div th:replace="~{common/navbar :: navbar}"></div>
 
-
 <main class="container py-4">
   <div class="row mb-4 align-items-center">
     <div class="col-md-4 text-center">
@@ -31,9 +30,17 @@
         <form th:if="${userId != null and isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
           <button type="submit" class="btn btn-outline-danger me-2">Leave Club</button>
         </form>
+
         <a class="btn btn-success me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+
         <button type="button" class="btn btn-outline-warning me-2" th:if="${userId != null}" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
         <a class="btn btn-outline-warning me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
+
+        <!-- Create Event: visible only to organizers of this club -->
+        <a class="btn btn-primary me-2" th:if="${userId != null and isOrganizer}" th:href="@{/events/create(clubId=${club.clubId})}">
+          Create Event
+        </a>
+
         <a class="btn btn-secondary" th:href="@{/clubs}">Back to Clubs</a>
       </div>
     </div>
@@ -88,7 +95,6 @@
       </div>
     </div>
   </div>
-
 
   <!-- Report Modal -->
   <div class="modal fade" id="reportClubModal" tabindex="-1" aria-labelledby="reportClubModalLabel" aria-hidden="true">
