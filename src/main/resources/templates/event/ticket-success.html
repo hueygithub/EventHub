@@ -12,13 +12,13 @@
     <main class="container my-5">
         <div class="alert alert-success text-center">
             <h2 class="mb-3">Ticket Purchase Successful!</h2>
-            <p>Your ticket has been purchased. You will be redirected to your profile shortly.</p>
-            <a href="/profile?tab=overview" class="btn btn-primary mt-3">Go to Profile Now</a>
+            <p>Your ticket has been purchased. You will be redirected to your tickets shortly.</p>
+            <a href="/tickets" class="btn btn-primary mt-3">Go to Tickets Now</a>
         </div>
     </main>
     <script>
         setTimeout(function() {
-            window.location.href = '/profile?tab=overview';
+            window.location.href = '/tickets';
         }, 1750);
     </script>
 </body>
