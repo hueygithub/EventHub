@@ -159,58 +159,6 @@ input[type="password"] {
   text-decoration: underline;
 }
 
-/* interests page */
-/* Tag buttons with pixelated corners */
-.tag-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tag {
-  position: relative;
-  padding: 0.5rem 1rem;
-  border: 2px solid #4a90e2;
-  background-color: #fff;
-  cursor: pointer;
-  transition: 0.2s;
-  font-weight: bold;
-  border-radius: 0; /* no smooth corners */
-}
-
-/* Add tiny pixel “corners” using ::before and ::after */
-.tag::before,
-.tag::after {
-  content: "";
-  position: absolute;
-  width: 4px;
-  height: 4px;
-  background-color: clear;
-}
-
-.tag::before {
-  top: 0;
-  left: 0;
-}
-
-.tag::after {
-  bottom: 0;
-  right: 0;
-}
-
-.tag:hover {
-  background-color: #e0f0ff;
-  transform: scale(1.05);
-}
-
-/* Selected state */
-.tag.selected {
-  background-color: #4a90e2;
-  color: #fff;
-  transform: scale(1.1);
-  border-color: #357ab8;
-}
-
 input[type="radio"][name="avatar"] {
   position: absolute;
   opacity: 0;
@@ -271,3 +219,52 @@ input[type="radio"][name="avatar"]:checked + .avatar-img {
   right: -14px;
 }
 
+/* INTERESTS PAGE */
+
+/* Tag buttons with pixelated corners */
+/* .tag-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+} */
+
+.tag-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* keeps both sides aligned visually */
+  gap: 0.5rem;
+}
+
+
+.tag {
+  position: relative;
+  padding: 0.5rem 1rem;
+  /* border: 2px solid #4a90e2; */
+  background-color: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: normal;
+  font-size: 1.5rem;
+  border-radius: 5px; /* no smooth corners */
+}
+
+.tag:hover {
+  background-color: #e0f0ff;
+  transform: scale(1.05);
+}
+
+/* Selected state */
+.tag.selected {
+  background-color: #4a90e2;
+  color: #fff;
+  transform: scale(1.1);
+  border-color: #357ab8;
+}
+
+.sub-heading {
+  color: #abaaaa;
+  font-size: 1.2rem;
+  margin-bottom: 2rem;
+  margin-top: -1rem;
+  font-weight: normal;
+}

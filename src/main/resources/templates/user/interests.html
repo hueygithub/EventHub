@@ -10,10 +10,10 @@
   <body>
     <div class="background-image"></div>
     <div class="login-container">
-      <h1>Choose Your Preferences</h1>
+      <h1>Interests</h1>
       <form th:action="@{/preferences}" method="post">
         <div class="input-group">
-          <label>Select the topics you like (optional):</label>
+          <label class="sub-heading">What are you looking for?</label>
           <div class="tag-buttons">
             <label th:each="tag : ${tags}" class="tag" style="position:relative; cursor:pointer;">
               <input type="checkbox" name="selectedTags"
@@ -27,6 +27,24 @@
       </form>
     </div>
     <script>
+      // Define an assortment of colors
+      const colors = ["#B0DBAE", "#ffb4c0ff", "#A2B8A3", "#9FD4DC", "#E5D0A0", "#F5BEA5", "#90C6CD"];
+
+      document.querySelectorAll('.tag-buttons label.tag').forEach((label, index) => {
+        const checkbox = label.querySelector('input[type="checkbox"]');
+
+        // Assign a random background color
+        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+        label.style.backgroundColor = randomColor;
+
+        // Initial state
+        if (checkbox.checked) label.classList.add('selected');
+
+        // On change
+        checkbox.addEventListener('change', function() {
+          label.classList.toggle('selected', this.checked);
+        });
+      });
       // Toggle .selected class on tag label when checkbox is checked
       document.querySelectorAll('.tag-buttons label.tag').forEach(label => {
         const checkbox = label.querySelector('input[type="checkbox"]');
