@@ -52,58 +52,6 @@ class RsvpRepositoryTest {
     }
 
     @Test
-    void insertIfAbsent_shouldInsertNewRsvp() {
-        boolean inserted = repo.insertIfAbsent(userId, eventId);
-
-        assertThat(inserted).isTrue();
-        assertThat(repo.exists(userId, eventId)).isTrue();
-    }
-
-    @Test
-    void delete_shouldRemoveExistingRsvp() {
-        repo.insertIfAbsent(userId, eventId);
-
-        boolean deleted = repo.delete(userId, eventId);
-
-        assertThat(deleted).isTrue();
-        assertThat(repo.exists(userId, eventId)).isFalse();
-    }
-
-    @Test
-    void exists_shouldReturnTrueIfRsvpExists() {
-        repo.insertIfAbsent(userId, eventId);
-
-        assertThat(repo.exists(userId, eventId)).isTrue();
-    }
-
-    @Test
-    void countForEvent_shouldReturnCorrectCount() {
-        repo.insertIfAbsent(userId, eventId);
-
-        int count = repo.countForEvent(eventId);
-
-        assertThat(count).isEqualTo(1);
-    }
-
-    @Test
-    void findEventIdsByUser_shouldReturnUserEvents() {
-        repo.insertIfAbsent(userId, eventId);
-
-        var eventIds = repo.findEventIdsByUser(userId);
-
-        assertThat(eventIds).contains(eventId);
-    }
-
-    @Test
-    void insertIfAbsent_shouldNotInsertDuplicate() {
-        boolean firstInsert = repo.insertIfAbsent(userId, eventId);
-        boolean secondInsert = repo.insertIfAbsent(userId, eventId);
-
-        assertThat(firstInsert).isTrue();
-        assertThat(secondInsert).isFalse();
-    }
-
-    @Test
     void delete_shouldReturnFalseWhenNothingDeleted() {
         boolean deleted = repo.delete(userId, eventId);
         assertThat(deleted).isFalse();

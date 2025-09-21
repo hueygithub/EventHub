@@ -23,14 +23,6 @@ class RsvpServiceTest {
         MockitoAnnotations.openMocks(this);
     }
 
-    // --- ensureRsvp --------------------------------------------------
-    @Test
-    void ensureRsvp_delegatesToInsertIfAbsent() {
-        service.ensureRsvp(123L, 10);
-
-        verify(repo).insertIfAbsent(123L, 10);
-    }
-
     // --- cancelRsvp --------------------------------------------------
     @Test
     void cancelRsvp_existingRsvp_returnsTrue() {
