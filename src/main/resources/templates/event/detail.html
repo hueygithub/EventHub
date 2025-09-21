@@ -165,15 +165,24 @@
                       method="post">
                   <input type="hidden" name="eventName" th:value="${vm.event.name}" />
                   <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
+                  <div class="mb-2">
+                    <label for="ticketQuantity" class="form-label">Number of Tickets</label>
+                    <input type="number" id="ticketQuantity" name="quantity" class="form-control" min="1" th:attr="max=${vm.event.capacity}" value="1" required />
+                  </div>
                   <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
                 </form>
                 <th:block th:if="${vm != null and vm.event != null and (vm.event.price == null or vm.event.price == 0)}">
                   <!-- Free ticket (logged-in) -->
-                  <a class="btn btn-danger w-100"
-                    th:if="${session.userId != null}"
-                    th:href="@{'/events/' + ${vm.event.eventId} + '/tickets?payment=success'}">
-                    Get Free Ticket
-                  </a>
+                  <form th:if="${session.userId != null}"
+                        th:action="@{'/events/' + ${vm.event.eventId} + '/tickets'}"
+                        method="get">
+                    <div class="mb-2">
+                      <label for="freeTicketQuantity" class="form-label">Number of Tickets</label>
+                      <input type="number" id="freeTicketQuantity" name="quantity" class="form-control" min="1" th:attr="max=${vm.event.capacity}" value="1" required />
+                    </div>
+                    <input type="hidden" name="payment" value="success" />
+                    <button type="submit" class="btn btn-danger w-100">Get Free Ticket</button>
+                  </form>
 
                   <!-- Free ticket (guest) -> login then back to event -->
                   <a class="btn btn-danger w-100"
