@@ -6,12 +6,15 @@ import jakarta.persistence.*;
  * Entity representing an admin user in the system.
  */
 @Entity
-@Table(name = "Admin")
+@Table(name = "Admins")
 public class AdminModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "AdminID")
     private Long adminId;
+
+    @Column(name = "Name")
+    private String name;
 
     @Column(name = "Email", unique = true)
     private String email;
@@ -30,6 +33,8 @@ public class AdminModel {
      * @param adminId the admin ID
      */
     public void setAdminId(Long adminId) { this.adminId = adminId; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
     /**
      * Gets the admin email.
      * @return email
