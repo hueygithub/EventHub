@@ -1,6 +1,12 @@
+<!--
+  User Interests/Preferences Page
+  Allows users to select and save their preferred topics/tags.
+  Template: user/interests.html
+-->
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <!-- Head: Meta, title, stylesheets, favicon -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Select Your Preferences</title>
@@ -8,16 +14,19 @@
     <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
   </head>
   <body>
+    <!-- Background and container -->
     <div class="background-image"></div>
     <div class="login-container">
       <p class="mb-3">
         <a th:href="@{/signup}" class="breadcrumb-link">&larr; Sign up...</a>
       </p>
       <h1>Interests</h1>
+      
       <form th:action="@{/preferences}" method="post">
         <div class="input-group">
           <label class="choose-avatar-instruction">What are events are you looking for?</label>
           <div class="tag-buttons">
+            <!-- Tag selection checkboxes -->
             <label th:each="tag : ${tags}" class="tag" style="position:relative; cursor:pointer;">
               <input type="checkbox" name="selectedTags"
                      th:value="${tag.id}"

@@ -1,3 +1,8 @@
+
+/**
+ * Controller for user authentication, registration, profile, and preferences.
+ * Handles login, signup, logout, password reset, and user interests.
+ */
 package au.edu.rmit.sept.webapp.user.controllers;
 
 import java.io.IOException;
@@ -32,11 +37,25 @@ public class UserController {
     @Autowired
     private TagRepository tagRepository;
 
+
+    /**
+     * Displays the login page.
+     * @return The login template path
+     */
     @GetMapping("/login")
     public String loginPage() {
         return "user/login";
     }
 
+
+    /**
+     * Handles user login POST request. Authenticates user and sets session attributes.
+     * @param email User email
+     * @param password User password
+     * @param session HttpSession for storing user info
+     * @param model Spring Model for passing data to the view
+     * @return Redirect to home on success, or login page with error
+     */
     @PostMapping("/login")
     public String login(@RequestParam String email,
                         @RequestParam String password,
@@ -56,11 +75,24 @@ public class UserController {
         }
     }
 
+
+    /**
+     * Displays the forgot password page.
+     * @return The forgot password template path
+     */
     @GetMapping("/forgot-password")
     public String forgotPasswordPage() {
         return "user/forgot-password";
     }
 
+
+    /**
+     * Handles forgot password POST request. (Currently always returns error.)
+     * @param email User email
+     * @param session HttpSession
+     * @param model Spring Model for passing data to the view
+     * @return Forgot password page with error
+     */
     @PostMapping("/forgot-password")
     public String forgotPassword(@RequestParam String email,
                         HttpSession session,
@@ -70,6 +102,13 @@ public class UserController {
         return "user/forgot-password";
     }
 
+
+    /**
+     * Displays the signup page and lists available profile avatars.
+     * @param model Spring Model for passing data to the view
+     * @return The signup template path
+     * @throws IOException if avatar directory cannot be read
+     */
     @GetMapping("/signup")
     public String signupPage(Model model) throws IOException {
         // List all images in static/images/profile-icons
@@ -85,6 +124,18 @@ public class UserController {
         return "user/signup";
     }
 
+
+    /**
+     * Handles user signup POST request. Registers user and sets session attributes.
+     * @param name User's name
+     * @param email User's email
+     * @param password User's password
+     * @param confirmPassword Confirmation of password
+     * @param avatar Selected avatar (optional)
+     * @param model Spring Model for passing data to the view
+     * @param session HttpSession for storing user info
+     * @return Redirect to preferences on success, or signup page with error
+     */
     @PostMapping("/signup")
     public String signup(@RequestParam String name,
                      @RequestParam String email,
@@ -121,13 +172,18 @@ public class UserController {
         }
     }
 
+
+    /**
+     * Handles user logout. Invalidates the session.
+     * @param session HttpSession to invalidate
+     * @return Redirect to home page
+     */
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();
         return "redirect:/";
     }
 
-   
     @GetMapping("/interests")
     public String preferencesPage(Model model) {
         model.addAttribute("tags", tagRepository.findAll());
