@@ -1,4 +1,4 @@
-// src/main/java/au/edu/rmit/sept/webapp/event/services/RsvpService.java
+
 
 package au.edu.rmit.sept.webapp.event.services;
 
@@ -9,6 +9,10 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class RsvpService {
+
+    public Integer getRsvpIdForUserAndEvent(long userId, int eventId) {
+        return repo.findRsvpIdByUserAndEvent(userId, eventId);
+    }
     private final RsvpRepository repo;
 
     public RsvpService(RsvpRepository repo) {

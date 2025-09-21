@@ -1,5 +1,5 @@
-// src/main/java/au/edu/rmit/sept/webapp/event/repositories/RsvpRepository.java
-package au.edu.rmit.sept.webapp.event.repositories;
+
+    package au.edu.rmit.sept.webapp.event.repositories;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -7,6 +7,16 @@ import java.util.List;
 
 @Repository
 public class RsvpRepository {
+
+    /** Get RSVP ID for a given user and event. */
+    public Integer findRsvpIdByUserAndEvent(long userId, int eventId) {
+        String sql = "SELECT RSVPId FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
+        try {
+            return jdbc.queryForObject(sql, Integer.class, userId, eventId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
     private final JdbcTemplate jdbc;
 
     public RsvpRepository(JdbcTemplate jdbc) {
