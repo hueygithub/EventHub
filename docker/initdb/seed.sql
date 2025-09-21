@@ -22,15 +22,15 @@ TRUNCATE TABLE `UserClub`;
 TRUNCATE TABLE `Club`;
 TRUNCATE TABLE `UserBadge`;
 TRUNCATE TABLE `Badge`;
-TRUNCATE TABLE `Admin`;
-TRUNCATE TABLE `User`;
+TRUNCATE TABLE `Admins`;
+TRUNCATE TABLE `Users`;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 2) Seed base tables
 
 -- Users
-INSERT INTO `User` (`Name`, `Email`, `Password`, `ImageURL`) VALUES
+INSERT INTO `Users` (`Name`, `Email`, `Password`, `ImageURL`) VALUES
 ('Alya Neem',     'alya@example.com',   '$2a$10$demoHashA','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Samir Patel',   'samir@example.com',  '$2a$10$demoHashB','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Jade Lee',      'jade@example.com',   '$2a$10$demoHashC','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400'),
@@ -43,7 +43,7 @@ INSERT INTO `User` (`Name`, `Email`, `Password`, `ImageURL`) VALUES
 ('Mia Rodriguez','mia@example.com',     '$2a$10$demoHashJ','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400');
 
 -- Admins
-INSERT INTO `Admin` (`Name`,`Email`,`Password`) VALUES
+INSERT INTO `Admins` (`Name`,`Email`,`Password`) VALUES
 ('Admin One','admin1@eventhub.test','$2a$10$adminHash1'),
 ('Admin Two','admin2@eventhub.test','$2a$10$adminHash2');
 
@@ -55,7 +55,7 @@ INSERT INTO `Badge` (`Name`,`Description`) VALUES
 
 -- Users ↔ Badges
 INSERT INTO `UserBadge` (`UserID`,`BadgeID`) VALUES
-(1,1),(2,3),(3,2);
+(1,1),(1.2),(1,3),(2,3),(3,2);
 
 -- Clubs (15 random from CSV + RMIT Official Club)
 INSERT INTO `Club` (`Name`,`Description`) VALUES

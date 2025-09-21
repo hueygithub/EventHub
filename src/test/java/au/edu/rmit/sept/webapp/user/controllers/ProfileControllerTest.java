@@ -4,24 +4,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-
-import jakarta.servlet.http.HttpSession;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 class ProfileControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    /**
-     * Helper to build a GET /profile request with session values
-     */
     private MockHttpServletRequestBuilder profileRequest(Long userId, String userName, String userImage, String tab) {
         MockHttpServletRequestBuilder builder = get("/profile")
                 .param("tab", tab != null ? tab : "overview")
