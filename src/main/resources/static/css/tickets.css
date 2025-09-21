@@ -44,35 +44,38 @@
   gap: 1.5rem;
   background: #fff;
   border-radius: 10px;
-  padding: 1rem;
+  overflow: hidden;    
   margin-bottom: 1rem;
   box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  height: 20%;
 }
 
 .ticket-image {
-  width: 150px;
-  height: 100px;
+  width: 300px;
+  height: 100%;
   object-fit: cover;
-  border-radius: 8px;
   flex-shrink: 0;
 }
 
 .ticket-info {
   flex: 1;
   text-align: left;
+  margin-left: 2rem;
 }
 
 .ticket-title {
   margin: 0;
   font-size: 1.2rem;
-  color: #333;
+  color: #3f4a59;
+  font-weight: bold;
 }
 
-.ticket-datetime,
-.ticket-type {
+.ticket-datetime {
   margin: 0.3rem 0;
-  font-size: 0.9rem;
-  color: #555;
+  margin-bottom: 2rem;
+  font-size: 0.8rem;
+  color: #8c9198;
+  font-weight: bold;
 }
 
 .ticket-location {
@@ -95,25 +98,37 @@
 
 .ticket-type-line {
   display: flex;
-  align-items: center; /* keeps them vertically aligned */
-  gap: 20px; /* space between the icon and text */
+  align-items: center; 
+  gap: 21.5px; 
+  font-size: 0.9rem;
+  color: #444a51;
+  font-style: italic;
+  margin-bottom: 1rem;
 }
 
 .ticket-type-line .icon {
-  width: 15px;
-  height: 10px;
-  margin-left: 2.5px;
+  width: 20px;
+  height: 15px;
+  margin-left: 3px;
 }
 
 .icon {
-  width: 20px;
-  height: 20px;
+  width: 25px;
+  height: 25px;
 }
+
+.ticket-type-line p,
+.ticket-location p {
+  margin: 0;             /* remove default <p> spacing */
+  display: inline;       /* make text inline */
+}
+
 
 /* QR and gallery */
 .ticket-qr img {
-  width: 80px;
-  height: 80px;
+  width: 150px;
+  /* height: ; */
+  margin-right: 2rem;
 }
 
 .ticket-gallery {

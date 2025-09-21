@@ -106,8 +106,8 @@ public class EventController {
 
         Map<String, Object> e1 = new HashMap<>();
         e1.put("name", "Spring Festival 2025");
-        e1.put("ticketType", "Member Concession");
-        e1.put("dateTime", "Sat, 21 Sep 2025, 6:00 PM");
+        e1.put("ticketType", "Member Concession x 2");
+        e1.put("dateTime", "Saturday, 21 September 2025, 6:00 PM - 9:00 PM");
         e1.put("location", "RMIT City Campus, Building 80");
         e1.put("image", "/images/city.jpg");
         e1.put("qrCode", "/images/qr_code.svg");
@@ -115,8 +115,8 @@ public class EventController {
 
         Map<String, Object> e2 = new HashMap<>();
         e2.put("name", "Tech Club Hackathon");
-        e2.put("ticketType", "General Admission");
-        e2.put("dateTime", "Mon, 30 Sep 2025, 9:00 AM");
+        e2.put("ticketType", "General Admission x 1");
+        e2.put("dateTime", "Monday, 30 September 2025, 9:00 AM - 6:00 PM");
         e2.put("location", "Innovation Hub, Building 12");
         e2.put("image", "/images/city.jpg");
         e2.put("qrCode", "/images/qr_code.svg");
@@ -127,14 +127,14 @@ public class EventController {
 
         Map<String, Object> p1 = new HashMap<>();
         p1.put("name", "Winter Networking Night");
-        p1.put("dateTime", "Fri, 5 Jul 2025, 7:00 PM");
+        p1.put("dateTime", "Friday, 5 July 2025, 7:00 PM - 10:00 PM");
         p1.put("location", "Building 16, Level 7 Rooftop");
         p1.put("image", "/images/city.jpg");
         pastEvents.add(p1);
 
         Map<String, Object> p2 = new HashMap<>();
         p2.put("name", "Cultural Food Fair");
-        p2.put("dateTime", "Wed, 12 Jun 2025, 12:00 PM");
+        p2.put("dateTime", "Wednesday, 12 June 2025, 12:00 PM - 3:00 PM");
         p2.put("location", "Student Lawn, RMIT");
         p2.put("image", "/images/city.jpg");
         pastEvents.add(p2);
