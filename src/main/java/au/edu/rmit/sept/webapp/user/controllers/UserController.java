@@ -127,19 +127,14 @@ public class UserController {
         return "redirect:/";
     }
 
-    // TEMP: show interests (preference tags) page
+   
     @GetMapping("/interests")
-    public String interestsPage() {
-        return "user/interests";
-    }
-
-    @GetMapping("/preferences")
     public String preferencesPage(Model model) {
         model.addAttribute("tags", tagRepository.findAll());
         return "user/interests";
     }
 
-    @PostMapping("/preferences")
+    @PostMapping("/interests")
     public String savePreferences(@RequestParam(value = "selectedTags", required = false) List<Long> selectedTags,
                              HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
