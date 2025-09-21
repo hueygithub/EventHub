@@ -13,6 +13,7 @@ public class ClubRepository {
 
     public ClubRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+
     public List<ClubModel> findAll() {
         String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club ORDER BY Name ASC";
         return jdbc.query(sql, (rs, i) -> {
@@ -111,4 +112,8 @@ public class ClubRepository {
         jdbc.update(sql, userId, clubId);
     }
 
+    public boolean removeUserFromClub(Long userId, int clubId) {
+        String sql = "DELETE FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        return jdbc.update(sql, userId, clubId) > 0;
+    }
 }

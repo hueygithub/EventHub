@@ -14,6 +14,11 @@ public class ClubService {
         this.clubRepository = clubRepository;
     }
 
+    public boolean unenrollClub(Long userId, int clubId) {
+        if (userId == null) return false;
+        return clubRepository.removeUserFromClub(userId, clubId);
+    }
+
     public List<ClubModel> getAllClubs() {
         return clubRepository.findAll();
     }

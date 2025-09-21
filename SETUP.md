@@ -19,7 +19,12 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 
 1. Clone the GitHub repository to your local computer and open the project on your preferred Integrated Development Environment (IDE). [GitHub Repository](https://github.com/cosc2299-2025/team-project-group-p03-06)
 2. Open your terminal and ensure you are in the root directory.
-3. In your terminal, run `make`. This will start Docker services (database and dependencies), wait until the database is healthy, and finally launch the Spring Boot application.
+3. In your terminal, run the following:
+
+- If on mac/linux `make`
+- If on windows, first run `choco install make` then run `make`
+  
+  This will start Docker services (database and dependencies), wait until the database is healthy, and finally launch the Spring Boot application.
 
 ### Useful Makefile Commands
 

@@ -23,6 +23,25 @@ public class ClubController {
         this.reportService = reportService;
     }
 
+    @PostMapping("/{id}/unenroll")
+    public String unenrollClub(@PathVariable int id, HttpSession session, RedirectAttributes redirectAttributes) {
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Number) {
+            userId = ((Number) userIdObj).longValue();
+        }
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        boolean removed = clubService.unenrollClub(userId, id);
+        if (removed) {
+            redirectAttributes.addFlashAttribute("message", "You have left the club.");
+        } else {
+            redirectAttributes.addFlashAttribute("message", "You are not a member of this club.");
+        }
+        return "redirect:/profile?tab=overview";
+    }
+
     @GetMapping
     public String listClubs(
             @RequestParam(required = false) String q,

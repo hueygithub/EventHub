@@ -1,3 +1,4 @@
+
 package au.edu.rmit.sept.webapp.event.services;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
@@ -13,6 +14,16 @@ import java.util.List;
 
 @Service
 public class EventService {
+
+    /** Returns the current available capacity for an event (capacity - RSVPs). */
+    public int getAvailableCapacity(int eventId) {
+        return repository.getAvailableCapacity(eventId);
+    }
+
+    /** Decrements the event's capacity by the given quantity. */
+    public void decrementCapacity(int eventId, int quantity) {
+        repository.decrementCapacity(eventId, quantity);
+    }
     private final EventRepository repository;
     public EventService(EventRepository repository) { this.repository = repository; }
 

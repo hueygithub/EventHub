@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Something went wrong</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/nav.css}" />
+    <style>
+        .error-hero {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc 60%, #e0e7ef 100%);
+        }
+        .error-icon {
+            font-size: 5rem;
+            color: #e57373;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div th:replace="~{common/navbar :: navbar}"></div>
+    <div class="error-hero">
+        <div class="text-center">
+            <div class="error-icon mb-3">🚧</div>
+            <h1 class="display-4 mb-2">Oops! Something went wrong.</h1>
+            <p class="lead mb-4">This page is under construction or temporarily unavailable.<br>
+                Please check back later or return to the homepage.</p>
+            <a href="/" class="btn btn-primary">Go to Homepage</a>
+        </div>
+    </div>
+</body>
+</html>

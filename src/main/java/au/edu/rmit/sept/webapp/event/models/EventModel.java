@@ -16,6 +16,9 @@ public class EventModel {
     private EventStatusModel status;
     private String imageUrl;
 
+    // Indicates if the current user has RSVPed to this event (for profile page context)
+    private Boolean userRsvped;
+
     public Integer getEventId() { return eventId; }
     public void setEventId(Integer eventId) { this.eventId = eventId; }
 
@@ -45,4 +48,7 @@ public class EventModel {
 
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    public Boolean getUserRsvped() { return userRsvped; }
+    public void setUserRsvped(Boolean userRsvped) { this.userRsvped = userRsvped; }
 }
