@@ -15,6 +15,14 @@ import java.util.List;
 @Service
 public class EventService {
 
+    public List<EventModel> getUpcomingEventsForUser(long userId) {
+        return repository.findUpcomingForUser(userId);
+    }
+
+    public List<EventModel> getPastEventsForUser(long userId) {
+        return repository.findPastForUser(userId);
+    }
+
     /** Returns the current available capacity for an event (capacity - RSVPs). */
     public int getAvailableCapacity(int eventId) {
         return repository.getAvailableCapacity(eventId);

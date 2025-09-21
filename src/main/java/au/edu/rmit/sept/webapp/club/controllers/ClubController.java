@@ -3,10 +3,12 @@ package au.edu.rmit.sept.webapp.club.controllers;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.club.services.ClubService;
 import au.edu.rmit.sept.webapp.common.services.ReportService;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import au.edu.rmit.sept.webapp.event.services.ClubEventService;
 
 import jakarta.servlet.http.HttpSession;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
@@ -17,10 +19,12 @@ import java.util.List;
 public class ClubController {
     private final ClubService clubService;
     private final ReportService reportService;
+    private final ClubEventService clubEventService;
 
-    public ClubController(ClubService clubService, ReportService reportService) {
+    public ClubController(ClubService clubService, ReportService reportService, ClubEventService clubEventService) {
         this.clubService = clubService;
         this.reportService = reportService;
+        this.clubEventService = clubEventService;
     }
 
     @PostMapping("/{id}/unenroll")
@@ -79,6 +83,8 @@ public class ClubController {
             isMember = clubService.isUserMemberOfClub(userId, id);
         }
         model.addAttribute("isMember", isMember);
+        // Add upcoming events for this club
+        model.addAttribute("clubEvents", clubEventService.getUpcomingEventsForClub(id));
         return "club/detail";
     }
 

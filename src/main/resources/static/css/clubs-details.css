@@ -1,0 +1,80 @@
+.object-cover { object-fit: cover; }
+.ratio-21x9 { --bs-aspect-ratio: calc(100% * 9 / 21); }
+.badge { font-weight: 500; }
+.share-btns .btn { display:inline-flex; align-items:center; }
+.share-icon {width: 18px; height: 18px; display: block; }
+.share-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.share-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  text-decoration: none;
+  line-height: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,.08);
+}
+
+/* brand backgrounds (circle colors) */
+.share-x        { background: #000000; }
+.share-reddit   { background: #FF4500; }   /* Reddit orange */
+.share-wa       { background: #25D366; }   /* WhatsApp green */
+.share-imessage { background: #34C759; }   /* Messages green */
+.share-discord  { background: #5865F2; }   /* Discord purple */
+
+/* the white glyph inside the circle */
+.share-glyph {
+  width: 28px;
+  height: 28px;
+  background: #fff;
+  mask: var(--icon) center / contain no-repeat;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+}
+
+/* point each circle to the right SVG */
+.share-x .share-glyph        { --icon: url("/icons/x.svg"); }
+.share-reddit .share-glyph   { --icon: url("/icons/reddit-new.svg"); }
+.share-wa .share-glyph       { --icon: url("/icons/whatsapp.svg"); }
+.share-imessage .share-glyph { --icon: url("/icons/imessage.svg"); }
+.share-discord .share-glyph  { --icon: url("/icons/discord.svg"); }
+
+.share-btn:hover { filter: brightness(0.95); }
+.share-btn:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+
+/* tags*/
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-chip {
+  --bg: #eef2ff; --fg: #4f46e5; --bd: rgba(79,70,229,.25);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 9999px;
+  border: 1px solid var(--bd); background: var(--bg); color: var(--fg);
+  font-weight: 600; font-size: .85rem;
+  cursor: default; user-select: none;
+  box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+
+.tag-chip::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor; opacity: .85;
+}
+
+.tag-chip:hover { box-shadow: 0 4px 10px rgba(0,0,0,.06); }
+
+/* color cycles */
+.tag-c0 { --bg:#EEF2FF; --fg:#4F46E5; --bd:rgba(79,70,229,.25); }
+.tag-c1 { --bg:#ECFDF5; --fg:#059669; --bd:rgba(5,150,105,.25); }
+.tag-c2 { --bg:#FFF7ED; --fg:#EA580C; --bd:rgba(234,88,12,.25); }
+.tag-c3 { --bg:#FDF2F8; --fg:#DB2777; --bd:rgba(219,39,119,.25); }
+.tag-c4 { --bg:#ECFEFF; --fg:#06B6D4; --bd:rgba(6,182,212,.25); }
+.tag-c5 { --bg:#F1F5F9; --fg:#334155; --bd:rgba(51,65,85,.25); }

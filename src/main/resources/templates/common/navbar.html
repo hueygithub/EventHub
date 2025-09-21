@@ -35,7 +35,7 @@
           <select class="searchbar-segment"
                   name="category" id="navCategory"
                   th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''">
-            <option value="" th:selected="${(category == null) or (category == '')}">All</option>
+            <option value="" th:selected="${(category == null) or (category == '')}">Category</option>
             <option th:each="c : ${categories}"
                     th:value="${c}" th:text="${c}"
                     th:selected="${category} == ${c}"></option>
@@ -45,7 +45,7 @@
           <select class="searchbar-segment"
                   name="price" id="navPrice"
                   th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''">
-            <option value="" th:selected="${(price == null) or (price == '')}">All</option>
+            <option value="" th:selected="${(price == null) or (price == '')}">Price</option>
             <option value="free" th:selected="${price} == 'free'">Free</option>
             <option value="paid" th:selected="${price} == 'paid'">Paid</option>
           </select>
@@ -54,7 +54,7 @@
           <select class="searchbar-segment"
                   name="dates" id="navDates"
                   th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''">
-            <option value="" th:selected="${(dates == null) or (dates == '')}">All</option>
+            <option value="" th:selected="${(dates == null) or (dates == '')}">Date</option>
             <option value="today" th:selected="${dates} == 'today'">Today</option>
             <option value="week"  th:selected="${dates} == 'week'">This week</option>
             <option value="month" th:selected="${dates} == 'month'">This month</option>
