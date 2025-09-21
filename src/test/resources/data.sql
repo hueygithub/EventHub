@@ -156,10 +156,3 @@ INSERT INTO `Notification` (`Type`,`Message`,`UserID`) VALUES
 ('reminder','Your event starts in 24 hours',2),
 ('update','New comment on your event',1),
 ('promo','New events added this week!',3);
-
--- Test specific data
-INSERT INTO `Users` (`Name`,`DOB`,`Email`,`Password`,`ImageURL`)
-VALUES ('Branch Test','2003-01-01','branchtest@example.com','hash','url');
-
-INSERT INTO `Event` (`Organiser`,`Name`,`Description`,`Date`,`Location`,`Capacity`,`Price`,`Status`)
-VALUES (LAST_INSERT_ID(),'Branch Event','No RSVP test','2025-12-01 18:00:00','Campus',50,0.00,'active');
