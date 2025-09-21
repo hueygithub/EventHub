@@ -14,6 +14,11 @@ public class ClubService {
         this.clubRepository = clubRepository;
     }
 
+    public boolean unenrollClub(Long userId, int clubId) {
+        if (userId == null) return false;
+        return clubRepository.removeUserFromClub(userId, clubId);
+    }
+
     public List<ClubModel> getAllClubs() {
         return clubRepository.findAll();
     }
@@ -28,5 +33,22 @@ public class ClubService {
 
     public List<Map<String, Object>> suggestClubs(String q) {
         return clubRepository.suggestClubs(q);
+    }
+
+    public List<ClubModel> getClubsForUser(Long userId) {
+        if (userId == null) return List.of();
+        return clubRepository.findClubsForUser(userId);
+    }
+
+    public boolean isUserMemberOfClub(Long userId, int clubId) {
+        return clubRepository.isUserMemberOfClub(userId, clubId);
+    }
+
+    public boolean joinClub(Long userId, int clubId) {
+        if (clubRepository.isUserMemberOfClub(userId, clubId)) {
+            return false;
+        }
+        clubRepository.addUserToClub(userId, clubId);
+        return true;
     }
 }

@@ -88,7 +88,8 @@ CREATE TABLE RSVP (
     UserID INT,
     EventID INT,
     FOREIGN KEY (UserID) REFERENCES User(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
+    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
+    CONSTRAINT unique_user_event UNIQUE (UserID, EventID)
 ) ENGINE=InnoDB;
 
 -- ----------------------
@@ -141,11 +142,13 @@ CREATE TABLE Report (
     UserID INT,
     AdminID INT,
     EventID INT,
+    ClubID INT,
     CommentID INT,
     ImageID INT,
     Reason TEXT,
     Status ENUM('pending','approved','rejected') DEFAULT 'pending',
     FOREIGN KEY (UserID) REFERENCES User(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (ClubID) REFERENCES Club(ClubID) ON DELETE CASCADE,
     FOREIGN KEY (AdminID) REFERENCES Admin(AdminID) ON DELETE SET NULL,
     FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
     FOREIGN KEY (CommentID) REFERENCES Feedback(FeedbackID) ON DELETE CASCADE,

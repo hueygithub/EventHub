@@ -1,3 +1,4 @@
+
 package au.edu.rmit.sept.webapp.event.repositories;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
@@ -13,10 +14,42 @@ import java.util.Optional;
 @Repository
 public class EventRepository {
 
+    /** Returns the current available capacity for an event (capacity - RSVPs). */
+    public int getAvailableCapacity(int eventId) {
+        Integer capacity = jdbc.queryForObject("SELECT Capacity FROM Event WHERE EventID = ?", Integer.class, eventId);
+        Integer rsvpCount = jdbc.queryForObject("SELECT COUNT(*) FROM RSVP WHERE EventID = ?", Integer.class, eventId);
+        if (capacity == null) return 0;
+        return Math.max(0, capacity - (rsvpCount == null ? 0 : rsvpCount));
+    }
+
+    /** Decrements the event's capacity by the given quantity. */
+    public void decrementCapacity(int eventId, int quantity) {
+        jdbc.update("UPDATE Event SET Capacity = GREATEST(0, Capacity - ?) WHERE EventID = ?", quantity, eventId);
+    }
+
     private final JdbcTemplate jdbc;
     private final EventRowMapper rowMapper = new EventRowMapper();
 
     public EventRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    /**
+     * Inserts a new event into the Event table. Used for testing.
+     */
+    public void save(EventModel event) {
+        String sql = "INSERT INTO Event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL) " +
+                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        jdbc.update(sql,
+            event.getOrganiser(),
+            event.getName(),
+            event.getDescription(),
+            event.getDate(),
+            event.getLocation(),
+            event.getCapacity(),
+            event.getPrice(),
+            event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active",
+            event.getImageUrl()
+        );
+    }
 
     public List<EventModel> findAllVisible() {
         String sql = """
@@ -232,6 +265,33 @@ public List<EventModel> findTrending(int limit) {
         """;
     return jdbc.query(sql, rowMapper, limit);
 }
+
+public List<EventModel> findUpcomingForUser(long userId) {
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL
+        FROM `RSVP` r
+        JOIN `Event` e ON e.`EventID` = r.`EventID`
+        WHERE r.`UserID` = ?
+          AND e.`Date` >= NOW()
+        ORDER BY e.`Date` ASC
+        """;
+    return jdbc.query(sql, rowMapper, userId);
+}
+
+public List<EventModel> findPastForUser(long userId) {
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL
+        FROM `RSVP` r
+        JOIN `Event` e ON e.`EventID` = r.`EventID`
+        WHERE r.`UserID` = ?
+          AND e.`Date` < NOW()
+        ORDER BY e.`Date` DESC
+        """;
+    return jdbc.query(sql, rowMapper, userId);
+}
+
 
 }
 

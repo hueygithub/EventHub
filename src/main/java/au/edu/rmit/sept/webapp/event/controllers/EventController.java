@@ -1,4 +1,4 @@
-// EventController.java
+
 package au.edu.rmit.sept.webapp.event.controllers;
 
 import java.net.URLEncoder;
@@ -14,12 +14,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import au.edu.rmit.sept.webapp.event.services.EventService;
+import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
@@ -27,7 +29,26 @@ import jakarta.servlet.http.HttpSession;
 public class EventController {
 
     private final EventService service;
-    public EventController(EventService service) { this.service = service; }
+    private final RsvpService rsvpService;
+
+    public EventController(EventService service, RsvpService rsvpService) {
+        this.service = service;
+        this.rsvpService = rsvpService;
+    }
+    @PostMapping("/events/{id}/unrsvp")
+    public String unrsvpEvent(@PathVariable int id, HttpSession session) {
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Long l) userId = l;
+        else if (userIdObj instanceof Integer i) userId = i.longValue();
+        else if (userIdObj instanceof String s) {
+            try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
+        if (userId != null) {
+            rsvpService.cancelRsvp(userId, id);
+        }
+        return "redirect:/profile?tab=overview";
+    }
 
     // landing page at "/"
     @GetMapping("/")
@@ -43,17 +64,29 @@ public class EventController {
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String price,
             @RequestParam(required = false) String dates,
-            @RequestParam(required = false) Integer userId, // <— for demo
+            @RequestParam(required = false) Integer userId,
             Model model,
             HttpSession session) {
 
         // Use session userId if not provided
-        if (userId == null) {
+        // Use session userId if not provided
+        Integer resolvedUserId = userId;
+        if (resolvedUserId == null) {
             Object sessionUserId = session.getAttribute("userId");
-            if (sessionUserId instanceof Long) {
-                userId = ((Long) sessionUserId).intValue();
+            if (sessionUserId instanceof Integer i) {
+                resolvedUserId = i;
+            } else if (sessionUserId instanceof Long l) {
+                resolvedUserId = Math.toIntExact(l);
+            } else if (sessionUserId instanceof String s) {
+                try { resolvedUserId = Integer.valueOf(s); } catch (NumberFormatException ignore) {}
             }
         }
+
+        // allow null for guests; service must tolerate it
+        var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
+        model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
+
+        
 
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
@@ -72,8 +105,24 @@ public class EventController {
     }
 
     @GetMapping("/events/{id}")
-    public String eventDetail(@PathVariable int id, Model model, HttpServletRequest request) {
+    public String eventDetail(@PathVariable int id, Model model, HttpServletRequest request, HttpSession session) {
         var vm = service.getEventDetail(id);
+
+        // Set userRsvped if user is logged in
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Long l) userId = l;
+        else if (userIdObj instanceof Integer i) userId = i.longValue();
+        else if (userIdObj instanceof String s) {
+            try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
+        if (userId != null) {
+            boolean rsvped = rsvpService.isRsvp(userId, id);
+            if (vm.getEvent() != null) {
+                vm.getEvent().setUserRsvped(rsvped);
+            }
+        }
+
         model.addAttribute("vm", vm);
 
         // share text + url

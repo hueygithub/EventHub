@@ -47,6 +47,8 @@ public class UserController {
         if (userOpt.isPresent()) {
             session.setAttribute("userId", userOpt.get().getUserId());
             session.setAttribute("email", userOpt.get().getEmail());
+            session.setAttribute("userName", userOpt.get().getName());
+            session.setAttribute("userImage", userOpt.get().getImageURL());
             return "redirect:/";
         } else {
             model.addAttribute("error", "Invalid credentials");
@@ -108,6 +110,8 @@ public class UserController {
             if (userOpt.isPresent()) {
                 session.setAttribute("userId", userOpt.get().getUserId());
                 session.setAttribute("email", userOpt.get().getEmail());
+                session.setAttribute("userName", userOpt.get().getName());
+                session.setAttribute("userImage", userOpt.get().getImageURL());
                 return "redirect:/preferences"; // <-- redirect to preferences
             }
             return "redirect:/login";

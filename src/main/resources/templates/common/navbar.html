@@ -3,7 +3,7 @@
   <nav class="navbar nav-gap navbar-expand-lg bg-white border-bottom py-3 py-lg-3">
     <div class="container d-flex align-items-center gap-2 px-3 px-lg-3">
 
-      <a class="navbar-brand fw-bold brand-mid me-2" th:href="@{/}">Eventhub</a>
+      <a class="navbar-brand fw-bold brand-mid me-2" th:href="@{/}">EventHub</a>
 
       <!-- search wrapper (relative) -->
       <div class="searchbar-wrap me-3 d-none d-sm-flex">
@@ -84,12 +84,25 @@
         </li>
 
         <!-- Show user info if logged in -->
-        <li class="nav-item d-flex align-items-center" th:if="${currentUserName}">
-          <img class="user-avatar me-2"
-               th:src="${currentUserImage} ?: @{/images/user-placeholder.png}"
-               alt="user">
-          <a class="nav-link p-0" th:href="@{/profile}" th:text="${currentUserName}">User</a>
-          <a class="nav-link ms-2" th:href="@{/logout}">Logout</a>
+        <li class="nav-item dropdown profile-dropdown d-flex align-items-center" th:if="${currentUserName}">
+          <a href="#" class="nav-link d-flex align-items-center profile-trigger" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+            <img class="user-avatar me-2"
+                 th:src="${currentUserImage} ?: @{/images/user-placeholder.png}"
+                 alt="user">
+            <span th:text="${currentUserName}">User</span>
+            <span class="dropdown-caret ms-1">&#9662;</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end profile-menu" aria-labelledby="profileDropdown">
+            <li class="profile-menu-header px-3 py-2">
+              <div class="fw-semibold" th:text="|${currentUserName}'s account|">Alya Neem's account</div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" th:href="@{/profile}">Profile</a></li>
+            <li><a class="dropdown-item" th:href="@{/settings}">Settings</a></li>
+            <li><a class="dropdown-item" th:href="@{/help}">Help</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" th:href="@{/logout}">Log out</a></li>
+          </ul>
         </li>
 
         <!-- Show login button if not logged in, with improved style and spacing -->
@@ -207,4 +220,16 @@
   }
 })();
 </script>
+
+<script>
+  // Your custom dropdown handler for categories
+  document.querySelectorAll('#categoryDropdown + .dropdown-menu .dropdown-item').forEach(function(item) {
+    item.addEventListener('click', function(e) {
+      e.preventDefault();
+      document.getElementById('navCategory').value = this.getAttribute('data-value');
+      document.getElementById('eventSearchForm').submit();
+    });
+  });
+</script>
+
 </header>

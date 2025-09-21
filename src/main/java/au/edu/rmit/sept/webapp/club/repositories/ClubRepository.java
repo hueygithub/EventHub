@@ -13,6 +13,7 @@ public class ClubRepository {
 
     public ClubRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+
     public List<ClubModel> findAll() {
         String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club ORDER BY Name ASC";
         return jdbc.query(sql, (rs, i) -> {
@@ -52,11 +53,6 @@ public class ClubRepository {
             params.add(like);
         }
 
-        // Optionally filter by category if you have club categories/tags
-        // if (category != null && !category.isBlank() && !"all".equalsIgnoreCase(category)) {
-        //     sql.append(" AND ...");
-        // }
-
         sql.append(" ORDER BY Name ASC");
         return jdbc.query(sql.toString(), params.toArray(), (rs, i) -> {
             ClubModel c = new ClubModel();
@@ -85,5 +81,39 @@ public class ClubRepository {
             map.put("imageURL", rs.getString("ImageURL"));
             return map;
         });
+    }
+
+    public List<ClubModel> findClubsForUser(long userId) {
+        String sql = """
+            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            FROM UserClub uc
+            JOIN Club c ON c.ClubID = uc.ClubID
+            WHERE uc.UserID = ?
+            ORDER BY c.Name
+        """;
+        return jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        }, userId);
+    }
+
+    public boolean isUserMemberOfClub(Long userId, int clubId) {
+        String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
+        return count != null && count > 0;
+    }
+
+    public void addUserToClub(Long userId, int clubId) {
+        String sql = "INSERT INTO UserClub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
+        jdbc.update(sql, userId, clubId);
+    }
+
+    public boolean removeUserFromClub(Long userId, int clubId) {
+        String sql = "DELETE FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        return jdbc.update(sql, userId, clubId) > 0;
     }
 }
