@@ -1,8 +1,4 @@
-
-/**
- * REST controller for testing the DetoxifyService toxicity detection.
- * Provides endpoints to test Hugging Face toxicity model integration.
- */
+// src/main/java/au/edu/rmit/sept/webapp/common/controllers/DetoxifyTestController.java
 package au.edu.rmit.sept.webapp.common.controllers;
 
 import au.edu.rmit.sept.webapp.common.services.DetoxifyService;
@@ -16,21 +12,11 @@ public class DetoxifyTestController {
 
     private final DetoxifyService detoxifyService;
 
-
-    /**
-     * Constructs a DetoxifyTestController with the required DetoxifyService.
-     * @param detoxifyService Service for toxicity detection
-     */
     public DetoxifyTestController(DetoxifyService detoxifyService) {
         this.detoxifyService = detoxifyService;
     }
 
-
-    /**
-     * Returns the raw Hugging Face JSON toxicity result for the given text.
-     * @param text The input text to analyze
-     * @return JSON node with toxicity scores
-     */
+    /** Returns the raw Hugging Face JSON */
     @GetMapping("/test-detoxify")
     public JsonNode testDetoxify(@RequestParam String text) {
         return detoxifyService.getToxicJson(text);

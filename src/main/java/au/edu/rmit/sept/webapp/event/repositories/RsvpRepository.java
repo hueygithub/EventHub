@@ -1,9 +1,4 @@
 
-
-    /**
-     * Repository for RSVP data access using JdbcTemplate.
-     * Handles RSVP creation, deletion, ticket quantity, and event-user queries.
-     */
     package au.edu.rmit.sept.webapp.event.repositories;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,12 +8,7 @@ import java.util.List;
 @Repository
 public class RsvpRepository {
 
-    /**
-     * Gets the RSVP ID for a given user and event.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return RSVP ID or null if not found
-     */
+    /** Get RSVP ID for a given user and event. */
     public Integer findRsvpIdByUserAndEvent(long userId, int eventId) {
         String sql = "SELECT RSVPId FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
         try {
@@ -29,23 +19,12 @@ public class RsvpRepository {
     }
     private final JdbcTemplate jdbc;
 
-
-    /**
-     * Constructs an RsvpRepository with the required JdbcTemplate.
-     * @param jdbc JdbcTemplate for database access
-     */
     public RsvpRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
 
-
-    /**
-     * Inserts or increments ticket quantity for a user/event RSVP.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @param quantity Number of tickets to add
-     */
+    /** Insert or increment ticket quantity for a user/event. */
     public void addOrIncrementTickets(long userId, int eventId, int quantity) {
         // Try to update first
         String updateSql = "UPDATE `RSVP` SET `Quantity` = `Quantity` + ? WHERE `UserID` = ? AND `EventID` = ?";
@@ -57,13 +36,7 @@ public class RsvpRepository {
         }
     }
 
-
-    /**
-     * Gets the ticket quantity for a user/event RSVP.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return Ticket quantity (0 if none)
-     */
+    /** Get ticket quantity for a user/event. Returns 0 if none. */
     public int getTicketQuantity(long userId, int eventId) {
         String sql = "SELECT Quantity FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
         try {
@@ -74,50 +47,28 @@ public class RsvpRepository {
         }
     }
 
-
-    /**
-     * Removes an RSVP if it exists.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return true if a row was deleted, false otherwise
-     */
+    /** Removes an RSVP if it exists. Returns true if a row was deleted. */
     public boolean delete(long userId, int eventId) {
         String sql = "DELETE FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
         return jdbc.update(sql, userId, eventId) > 0;
     }
 
-
-    /**
-     * Checks if a user has already RSVPed for an event.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return true if RSVP exists, false otherwise
-     */
+    /** Quick check if user already RSVP’d. */
     public boolean exists(long userId, int eventId) {
         String sql = "SELECT COUNT(*) FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
         Integer count = jdbc.queryForObject(sql, Integer.class, userId, eventId);
         return count != null && count > 0;
     }
 
-
-    /**
-     * Counts the number of RSVPs for an event.
-     * @param eventId Event ID
-     * @return Number of RSVPs
-     */
+    /** Count RSVPs for an event. */
     public int countForEvent(int eventId) {
         String sql = "SELECT COUNT(*) FROM `RSVP` WHERE `EventID` = ?";
         Integer count = jdbc.queryForObject(sql, Integer.class, eventId);
         return count != null ? count : 0;
     }
 
-    /**
-     * Finds all event IDs a user has RSVPed for.
-     * @param userId User ID
-     * @return List of event IDs
-     */
     public List<Integer> findEventIdsByUser(long userId) {
-        String sql = "SELECT EventID FROM `RSVP` WHERE `UserID` = ?";
-        return jdbc.queryForList(sql, Integer.class, userId);
-    }
+    String sql = "SELECT EventID FROM `RSVP` WHERE `UserID` = ?";
+    return jdbc.queryForList(sql, Integer.class, userId);
+}
 }

@@ -1,19 +1,13 @@
-<!--
-  Navbar Fragment
-  Provides navigation bar, search forms, and user menu for EventHub.
-  Template: common/navbar.html
--->
 <!-- Thymeleaf fragment: common/navbar.html -->
 <header th:fragment="navbar">
-  <!-- Navbar main container -->
   <nav class="navbar nav-gap navbar-expand-lg bg-white border-bottom py-3 py-lg-3">
     <div class="container d-flex align-items-center gap-2 px-3 px-lg-3">
 
       <a class="navbar-brand fw-bold brand-mid me-2" th:href="@{/}">EventHub</a>
 
-  <!-- Search wrapper (relative) -->
+      <!-- search wrapper (relative) -->
       <div class="searchbar-wrap me-3 d-none d-sm-flex">
-  <!-- Clubs search form -->
+        <!-- Clubs search form -->
         <form class="searchbar"
               th:action="@{/clubs}"
               method="get" role="search" id="clubSearchForm"
@@ -29,7 +23,7 @@
           </button>
         </form>
 
-  <!-- Events search form (with filters) -->
+        <!-- Events search form (with filters) -->
         <form class="searchbar"
               th:action="@{/events}"
               method="get" role="search" id="eventSearchForm"
@@ -75,22 +69,21 @@
           </button>
         </form>
 
-  <!-- Live results dropdown -->
+        <!-- live results dropdown -->
         <div id="searchSuggest" class="search-suggest d-none"></div>
       </div>
 
-  <!-- User navigation and menu -->
-  <ul class="navbar-nav ms-auto align-items-center gap-2">
-  <!-- Show "Tickets" only if logged in -->
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
+        <!-- Show "Tickets" only if logged in -->
         <li class="nav-item d-none d-md-block" th:if="${currentUserName}">
           <a class="nav-link" th:href="@{/tickets}">Tickets</a>
         </li>
-  <!-- Always show "Clubs" with right margin for spacing -->
+        <!-- Always show "Clubs" with right margin for spacing -->
         <li class="nav-item d-none d-md-block me-3">
           <a class="nav-link" th:href="@{/clubs}">Clubs</a>
         </li>
 
-  <!-- Show user info if logged in -->
+        <!-- Show user info if logged in -->
         <li class="nav-item dropdown profile-dropdown d-flex align-items-center" th:if="${currentUserName}">
           <a href="#" class="nav-link d-flex align-items-center profile-trigger" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <img class="user-avatar me-2"
@@ -112,7 +105,7 @@
           </ul>
         </li>
 
-  <!-- Show login button if not logged in, with improved style and spacing -->
+        <!-- Show login button if not logged in, with improved style and spacing -->
         <li class="nav-item ms-2" th:if="${currentUserName == null}">
           <a class="btn btn-outline-primary px-4 py-2 fw-semibold" th:href="@{/login}">Login</a>
         </li>

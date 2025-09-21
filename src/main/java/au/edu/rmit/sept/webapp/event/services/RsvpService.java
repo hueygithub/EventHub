@@ -1,9 +1,4 @@
 
-
-/**
- * Service layer for RSVP-related business logic.
- * Handles RSVP creation, cancellation, ticket purchase, and queries for events.
- */
 package au.edu.rmit.sept.webapp.event.services;
 
 import java.util.List;
@@ -16,88 +11,41 @@ public class RsvpService {
     private final RsvpRepository repo;
     private final EventService eventService;
 
-
-    /**
-     * Constructs an RsvpService with the required repository and event service.
-     * @param repo RsvpRepository for RSVP data access
-     * @param eventService EventService for event operations
-     */
     public RsvpService(RsvpRepository repo, EventService eventService) {
         this.repo = repo;
         this.eventService = eventService;
     }
 
-
-    /**
-     * Gets the RSVP ID for a user and event, if it exists.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return RSVP ID or null if not found
-     */
     public Integer getRsvpIdForUserAndEvent(long userId, int eventId) {
         return repo.findRsvpIdByUserAndEvent(userId, eventId);
     }
 
-
-    /**
-     * Ensure RSVP exists for user/event, incrementing by 1 if present.
-     * @param userId User ID
-     * @param eventId Event ID
-     */
+    /** Ensure RSVP exists for user/event, incrementing by 1 if present. */
     public void ensureRsvp(long userId, int eventId) {
         repo.addOrIncrementTickets(userId, eventId, 1);
     }
 
-
-    /**
-     * Purchase tickets: add/increment RSVP and decrement event capacity.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @param quantity Number of tickets to purchase
-     */
+    /** Purchase tickets: add/increment RSVP and decrement event capacity. */
     public void purchaseTickets(long userId, int eventId, int quantity) {
         repo.addOrIncrementTickets(userId, eventId, quantity);
         eventService.decrementCapacity(eventId, quantity);
     }
 
-
-    /**
-     * Remove RSVP if present.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return true if RSVP was deleted, false otherwise
-     */
+    /** Remove RSVP if present. Returns true if something was deleted. */
     public boolean cancelRsvp(long userId, int eventId) {
         return repo.delete(userId, eventId);
     }
 
-
-    /**
-     * Check if the user is RSVP’d for an event.
-     * @param userId User ID
-     * @param eventId Event ID
-     * @return true if RSVP exists, false otherwise
-     */
+    /** Check if the user is RSVP’d. */
     public boolean isRsvp(long userId, int eventId) {
         return repo.exists(userId, eventId);
     }
 
-
-    /**
-     * Count total RSVPs for an event.
-     * @param eventId Event ID
-     * @return Number of RSVPs
-     */
+    /** Count total RSVPs for an event. */
     public int countRsvps(int eventId) {
         return repo.countForEvent(eventId);
     }
 
-
-    /**
-     * Find all event IDs that a user has RSVPed to.
-     * @param userId User ID
-     * @return List of event IDs
-     */
     public List<Integer> findEventIdsByUser(long userId) {
         return repo.findEventIdsByUser(userId);
     }

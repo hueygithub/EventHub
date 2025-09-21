@@ -1,12 +1,6 @@
-<!--
-    Error Page
-    Displays a friendly error message for unavailable or under-construction pages.
-    Template: error.html
--->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <!-- Head: Meta, title, stylesheets, favicon, styles -->
     <meta charset="UTF-8" />
     <title>Something went wrong</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -27,9 +21,7 @@
     </style>
 </head>
 <body class="bg-light">
-    <!-- Navbar section -->
     <div th:replace="~{common/navbar :: navbar}"></div>
-    <!-- Main error content -->
     <div class="error-hero">
         <div class="text-center">
             <div class="error-icon mb-3">🚧</div>

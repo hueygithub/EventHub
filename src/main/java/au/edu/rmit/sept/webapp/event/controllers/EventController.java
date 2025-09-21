@@ -1,10 +1,4 @@
 
-
-/**
- * Controller for handling event-related web requests, including listing, searching,
- * viewing details, RSVPing/un-RSVPing, and ticket management for events.
- * Maps to /events endpoints and provides API for event suggestions.
- */
 package au.edu.rmit.sept.webapp.event.controllers;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -36,23 +30,10 @@ public class EventController {
     private final EventService service;
     private final RsvpService rsvpService;
 
-
-    /**
-     * Constructs an EventController with required services.
-     * @param service EventService for event operations
-     * @param rsvpService RsvpService for RSVP operations
-     */
     public EventController(EventService service, RsvpService rsvpService) {
         this.service = service;
         this.rsvpService = rsvpService;
     }
-
-    /**
-     * Handles POST request to un-RSVP the current user from an event.
-     * @param id Event ID
-     * @param session HTTP session for user authentication
-     * @return Redirect to profile overview
-     */
     @PostMapping("/events/{id}/unrsvp")
     public String unrsvpEvent(@PathVariable int id, HttpSession session) {
         Object userIdObj = session.getAttribute("userId");
@@ -68,32 +49,14 @@ public class EventController {
         return "redirect:/profile?tab=overview";
     }
 
-
-    /**
-     * Handles GET request for the landing page ("/").
-     * Shows trending events.
-     * @param model Model for view attributes
-     * @return View name for landing page
-     */
+    // landing page at "/"
     @GetMapping("/")
     public String landing(Model model) {
         model.addAttribute("trending", service.getTrendingEvents(9));
         return "landing/landing";
     }
 
-
-    /**
-     * Handles GET request to list and search events.
-     * Supports filtering by query, category, price, and dates.
-     * @param q Optional search query
-     * @param category Optional category filter
-     * @param price Optional price filter
-     * @param dates Optional date filter
-     * @param userId Optional user ID (uses session if not provided)
-     * @param model Model for view attributes
-     * @param session HTTP session for user authentication
-     * @return View name for event list
-     */
+    // list + search 
     @GetMapping({"/events"})
     public String listEvents(
             @RequestParam(required = false) String q,
@@ -104,6 +67,7 @@ public class EventController {
             Model model,
             HttpSession session) {
 
+        // Use session userId if not provided
         // Use session userId if not provided
         Integer resolvedUserId = userId;
         if (resolvedUserId == null) {
@@ -121,6 +85,8 @@ public class EventController {
         var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
         model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
 
+        
+
         // highlighted first (top of page)
         model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
         model.addAttribute("searchContext", "events");
@@ -137,16 +103,6 @@ public class EventController {
         return "event/event";
     }
 
-
-    /**
-     * Handles GET request to show details for a specific event.
-     * Sets RSVP status and prepares sharing information.
-     * @param id Event ID
-     * @param model Model for view attributes
-     * @param request HTTP servlet request (for building share URL)
-     * @param session HTTP session for user authentication
-     * @return View name for event detail
-     */
     @GetMapping("/events/{id}")
     public String eventDetail(@PathVariable int id, Model model, HttpServletRequest request, HttpSession session) {
         var vm = service.getEventDetail(id);
@@ -185,26 +141,12 @@ public class EventController {
         return "event/detail";
     }
 
-
-    /**
-     * API endpoint to suggest events for autocomplete/search.
-     * @param q Search query string
-     * @return List of event suggestions as DTOs
-     */
     @GetMapping(value = "/api/events/suggest", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<EventSuggestDTO> suggest(@org.springframework.web.bind.annotation.RequestParam("q") String q) {
         return service.searchEvents(q, 6).stream().map(EventSuggestDTO::from).toList();
     }
 
-
-    /**
-     * Handles GET request for the tickets page.
-     * Shows upcoming and past events for the current user.
-     * @param model Model for view attributes
-     * @param session HTTP session for user authentication
-     * @return View name for tickets page
-     */
     @GetMapping("/tickets")
     public String ticketPage(Model model, HttpSession session) {
         Object userIdObj = session.getAttribute("userId");
