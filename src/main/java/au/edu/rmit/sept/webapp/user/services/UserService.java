@@ -11,6 +11,7 @@ import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 @Service
 public class UserService {
@@ -60,6 +61,7 @@ public class UserService {
     }
 
     public boolean isOrganizer(Long userId) {
+        // Repo method checks exact 'organiser' — keep as-is to match your schema values.
         return userClubRepository.existsByIdUserIdAndStatus(userId, "organiser");
     }
 
@@ -78,5 +80,73 @@ public class UserService {
         for (Long tagId : tagIds) {
             jdbcTemplate.update(sql, userId, tagId);
         }
+    }
+
+    // ===== Helpers for organizer promotion / display =====
+
+    /** Clubs where user is explicitly a 'member' (not already organiser). */
+    public List<Map<String, Object>> findMemberClubs(Long userId) {
+        String sql = """
+            SELECT c.ClubID AS clubId, c.Name AS name
+            FROM UserClub uc
+            JOIN Club c ON c.ClubID = uc.ClubID
+            WHERE uc.UserID = ? AND LOWER(uc.Status) = 'member'
+            ORDER BY c.Name
+        """;
+        return jdbcTemplate.queryForList(sql, userId);
+    }
+
+    /** Clubs where user is an organiser — used to render "Organizer of ..." in the profile header. */
+    public List<Map<String, Object>> findOrganizerClubs(Long userId) {
+        String sql = """
+            SELECT c.ClubID AS clubId, c.Name AS name
+            FROM UserClub uc
+            JOIN Club c ON c.ClubID = uc.ClubID
+            WHERE uc.UserID = ? AND LOWER(uc.Status) = 'organiser'
+            ORDER BY c.Name
+        """;
+        return jdbcTemplate.queryForList(sql, userId);
+    }
+
+    public String findClubName(Long clubId) {
+        try {
+            return jdbcTemplate.query(sql -> {
+                var ps = sql.prepareStatement("SELECT Name FROM Club WHERE ClubID = ?");
+                ps.setLong(1, clubId);
+                return ps;
+            }, rs -> rs.next() ? rs.getString(1) : null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String getMembershipStatus(Long userId, Long clubId) {
+        try {
+            return jdbcTemplate.query(sql -> {
+                var ps = sql.prepareStatement(
+                    "SELECT Status FROM UserClub WHERE UserID = ? AND ClubID = ?"
+                );
+                ps.setLong(1, userId);
+                ps.setLong(2, clubId);
+                return ps;
+            }, rs -> rs.next() ? rs.getString(1) : null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Idempotent: returns true if updated or already organiser;
+     * returns false if the user is not a member of the club.
+     */
+    public boolean setOrganizerRole(Long userId, Long clubId) {
+        String current = getMembershipStatus(userId, clubId);
+        if (current == null) return false;                      // not a member
+        if ("organiser".equalsIgnoreCase(current)) return true; // already organiser
+        int updated = jdbcTemplate.update(
+            "UPDATE UserClub SET Status = 'organiser' WHERE UserID = ? AND ClubID = ?",
+            userId, clubId
+        );
+        return updated > 0;
     }
 }

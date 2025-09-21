@@ -1,178 +1,275 @@
-<!-- profile.html -->
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
-
   <title th:text="(${currentUserName} ?: 'User') + ' • Profile — Eventhub'">Profile — Eventhub</title>
 
-  <!-- Jersey font (same as landing) -->
+  <!-- Brand font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
 
-  <!-- Bootstrap + your CSS -->
+  <!-- CSS -->
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/landing.css}">
   <link rel="stylesheet" th:href="@{/css/profile.css}">
-</head>
-<body class="bg-white">
 
+  <style>
+    .cover-card{border-radius:1.25rem;box-shadow:0 14px 34px rgba(0,0,0,.07);background:#fff;padding:1.25rem;display:flex;align-items:center;gap:1rem}
+    .avatar-xl{width:84px;height:84px;border-radius:50%;object-fit:cover}
+    .name{margin:0;font-family:"Jersey 10",system-ui;font-size:2.1rem}
+    .cover-actions .btn{border-radius:.8rem}
+    .dropdown-menu.org-panel{width:320px;border:0;border-radius:1rem;box-shadow:0 18px 40px rgba(0,0,0,.12);padding:12px 14px}
+    .section-title{font-family:"Jersey 10",system-ui;font-size:1.6rem}
+    .panel .box{border-radius:1rem;background:#fff;box-shadow:0 12px 28px rgba(0,0,0,.06);padding:1rem}
+    .org-inline-list a{ text-decoration:none }
+    .org-inline-list .sep{ color:#999 }
+  </style>
+</head>
+
+<body class="bg-white">
   <div th:replace="~{common/navbar :: navbar}"></div>
 
-  <!-- Cover -->
-  <section class="profile-cover">
+  <!-- Header -->
+  <section class="mt-3">
     <div class="container">
       <div class="cover-card">
-
         <img class="avatar-xl"
              th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
              alt="Profile picture"/>
 
-        <div class="identity">
-          <h1 class="name" th:text="${currentUserName} ?: 'User'">User Name</h1>
+        <div class="flex-grow-1">
+          <h1 class="name">
+            <span th:text="${currentUserName} ?: 'User'">User Name</span>
 
-          <!-- Preference tags (pastel pills) -->
-          <div class="pills" th:if="${userTags != null and !#lists.isEmpty(userTags)}">
-            <span class="pill"
-                  th:each="t,iter : ${userTags}"
-                  th:text="${t}"
-                  th:classappend="${iter.index % 4 == 0 ? ' tag-accent' : (iter.index % 4 == 1 ? ' tag-mint' : (iter.index % 4 == 2 ? ' tag-lav' : ' tag-sage'))}">
+            <!-- Multiple organizer clubs shown inline -->
+            <span class="text-muted fs-5 ms-2"
+                  th:if="${organizerClubs != null and !#lists.isEmpty(organizerClubs)}">
+              — Organizer of
+              <span class="org-inline-list">
+                <span th:each="oc,iter : ${organizerClubs}">
+                  <a th:href="@{/clubs/{id}(id=${oc['clubId']})}"
+                     th:text="${oc['name']}">Club</a>
+                  <span class="sep" th:if="${!iter.last}">, </span>
+                </span>
+              </span>
             </span>
+          </h1>
+
+          <div class="pills mt-1" th:if="${userTags != null and !#lists.isEmpty(userTags)}">
+            <span class="badge rounded-pill text-bg-light me-1" th:each="t : ${userTags}" th:text="${t}">Tag</span>
           </div>
         </div>
 
-        <div class="cover-actions">
-          <a class="btn btn-accent btn-sm d-inline-flex align-items-center" th:href="@{/settings}">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
-                 class="bi bi-pencil" viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708L5.207 14.5H2v-3.207L12.146.146zM11.207 2 3 10.207V13h2.793L14 4.793 11.207 2z"/>
-            </svg>
-            <span class="ms-1">Edit profile</span>
+        <div class="cover-actions d-flex gap-2">
+          <a class="btn btn-outline-secondary btn-sm" th:href="@{/settings}">
+            <span class="me-1">✏️</span> Edit profile
           </a>
+
+          <!-- Become organizer -->
+          <div class="dropdown" data-bs-auto-close="outside">
+            <button class="btn btn-primary btn-sm dropdown-toggle" type="button"
+                    id="becomeOrgBtn" data-bs-toggle="dropdown" aria-expanded="false">
+              Become an organizer
+            </button>
+
+            <div class="dropdown-menu dropdown-menu-end org-panel" aria-labelledby="becomeOrgBtn">
+              <div class="fw-semibold small text-uppercase text-muted px-1 mb-2">Choose an option</div>
+
+              <!-- Option 1 -->
+              <button type="button" class="dropdown-item d-flex align-items-center gap-2" id="optExistingBtn">
+                <span>Become organizer for existing club</span>
+              </button>
+
+              <!-- Club select (stays visible after click) -->
+              <div id="existingBlock" class="px-2 py-2 d-none" onclick="event.stopPropagation();">
+                <label class="form-label mb-1">Select your club</label>
+                <select id="yourClubSelect" class="form-select form-select-sm"
+                        th:disabled="${yourClubs == null or #lists.isEmpty(yourClubs)}">
+                  <option value="" selected disabled th:if="${yourClubs != null and !#lists.isEmpty(yourClubs)}">Choose…</option>
+                  <option th:each="c : ${yourClubs}"
+                          th:value="${c['clubId']}"
+                          th:text="${c['name']}">Club</option>
+                </select>
+                <div class="form-text text-danger"
+                     th:if="${yourClubs == null or #lists.isEmpty(yourClubs)}">
+                  Join a club first.
+                </div>
+              </div>
+
+              <hr class="my-2">
+
+              <!-- Option 2 -->
+              <a class="dropdown-item" th:href="@{/clubs/new}">Create a new club</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Tabs -->
-  <nav class="profile-tabs">
-    <div class="container tabs">
-      <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
-      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">Notifications</a>
+  <nav class="mt-3">
+    <div class="container d-flex gap-3 border-bottom pb-2">
+      <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'fw-bold text-decoration-underline' : ''">Overview</a>
+      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'fw-bold text-decoration-underline' : ''">Notifications</a>
     </div>
   </nav>
 
-  <!-- OVERVIEW -->
-  <main class="container" th:if="${tab}=='overview'">
+  <!-- Errors -->
+  <div class="container mt-3" th:if="${organizerError}">
+    <div class="alert alert-danger border-0 rounded-4" th:text="${organizerError}">Error</div>
+  </div>
 
-    <!-- Badges -->
-    <section class="panel">
+  <!-- OVERVIEW -->
+  <main class="container mt-3" th:if="${tab}=='overview'">
+    <section class="panel mb-4">
       <h2 class="section-title">Badges</h2>
       <div class="box">
-        <div class="badges-row" th:if="${badges != null and !#lists.isEmpty(badges)}">
-          <div class="badge-pill" th:each="b : ${badges}">
-            <div class="badge-img-wrap">
-              <img src="/images/badge-logo.png" alt="Badge logo" class="badge-img" />
-            </div>
-            <div class="badge-info">
-              <div class="badge-name" th:text="${b.name}">Badge</div>
-              <div class="badge-desc" th:text="${b.description}">desc</div>
+        <div th:if="${badges != null and !#lists.isEmpty(badges)}">
+          <div class="d-flex flex-column gap-2">
+            <div class="d-flex align-items-center gap-3" th:each="b : ${badges}">
+              <img src="/images/badge-logo.png" width="36" height="36" alt="">
+              <div>
+                <div class="fw-semibold" th:text="${b.name}">Badge</div>
+                <div class="text-muted small" th:text="${b.description}">desc</div>
+              </div>
             </div>
           </div>
         </div>
-        <div class="empty" th:unless="${badges != null and !#lists.isEmpty(badges)}">No badges yet.</div>
+        <div class="text-muted" th:unless="${badges != null and !#lists.isEmpty(badges)}">No badges yet.</div>
       </div>
     </section>
 
-    <!-- Upcoming Events -->
-    <section class="panel">
+    <section class="panel mb-4">
       <h2 class="section-title">Upcoming Events</h2>
       <div class="box">
-          <div class="card-grid" th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
-            <a th:each="e : ${currentEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
-              <article class="event-card">
-                <img class="thumb" th:src="${e.imageUrl}" alt=""
-                     th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
-                <div class="meta">
-                  <h3 th:text="${e.name}">Event Name</h3>
-                  <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
-                  <div class="sub" th:text="${e.location}">Location</div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"
+             th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
+          <div class="col" th:each="e : ${currentEvents}">
+            <a th:href="@{/events/{id}(id=${e.eventId})}" class="text-reset text-decoration-none">
+              <div class="card h-100 shadow-sm border-0">
+                <img class="card-img-top" th:src="${e.imageUrl}"
+                     th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                     alt="">
+                <div class="card-body">
+                  <h5 class="card-title mb-1" th:text="${e.name}">Event Name</h5>
+                  <div class="small text-muted" th:text="${#temporals.format(e.date,'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                  <div class="small text-muted" th:text="${e.location}">Location</div>
                 </div>
-                <div th:if="${e.userRsvped}" class="d-flex justify-content-end mt-2">
-                  <form th:action="@{/events/{id}/unrsvp(id=${e.eventId})}" method="post" class="w-100">
-                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Un-RSVP</button>
-                  </form>
-                </div>
-              </article>
+              </div>
             </a>
           </div>
-        <div class="empty" th:unless="${currentEvents != null and !#lists.isEmpty(currentEvents)}">No upcoming events.</div>
+        </div>
+        <div class="text-muted" th:unless="${currentEvents != null and !#lists.isEmpty(currentEvents)}">No upcoming events.</div>
       </div>
     </section>
 
-    <!-- Past Events -->
-    <section class="panel">
+    <section class="panel mb-4">
       <h2 class="section-title">Past Events</h2>
       <div class="box">
-          <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
-            <a th:each="e : ${pastEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
-              <article class="event-card">
-                <img class="thumb" th:src="${e.imageUrl}" alt="">
-                <div class="meta">
-                  <h3 th:text="${e.name}">Event Name</h3>
-                  <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
-                  <div class="sub" th:text="${e.location}">Location</div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"
+             th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
+          <div class="col" th:each="e : ${pastEvents}">
+            <a th:href="@{/events/{id}(id=${e.eventId})}" class="text-reset text-decoration-none">
+              <div class="card h-100 shadow-sm border-0">
+                <img class="card-img-top" th:src="${e.imageUrl}" alt="">
+                <div class="card-body">
+                  <h5 class="card-title mb-1" th:text="${e.name}">Event Name</h5>
+                  <div class="small text-muted" th:text="${#temporals.format(e.date,'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                  <div class="small text-muted" th:text="${e.location}">Location</div>
                 </div>
-              </article>
+              </div>
             </a>
           </div>
-        <div class="empty" th:unless="${pastEvents != null and !#lists.isEmpty(pastEvents)}">No past events yet.</div>
+        </div>
+        <div class="text-muted" th:unless="${pastEvents != null and !#lists.isEmpty(pastEvents)}">No past events yet.</div>
       </div>
     </section>
 
-    <!-- Clubs -->
-    <section class="panel">
+    <section class="panel mb-5">
       <h2 class="section-title">Clubs</h2>
       <div class="box">
-          <div class="card-grid" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
-            <a th:each="c : ${clubs}" th:href="@{/clubs/{id}(id=${c.clubId})}" style="text-decoration:none;color:inherit;">
-              <article class="event-card">
-                <img class="thumb" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"
-                     th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|">
-                <div class="meta">
-                  <h3 th:text="${c.name}">Club Name</h3>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3"
+             th:if="${clubs != null and !#lists.isEmpty(clubs)}">
+          <div class="col" th:each="c : ${clubs}">
+            <a th:href="@{/clubs/{id}(id=${c.clubId})}" class="text-reset text-decoration-none">
+              <div class="card h-100 shadow-sm border-0">
+                <img class="card-img-top"
+                     th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}"
+                     th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+                     alt="">
+                <div class="card-body">
+                  <h5 class="card-title mb-1" th:text="${c.name}">Club Name</h5>
                 </div>
-                <div class="d-flex justify-content-end mt-2">
-                  <form th:action="@{/clubs/{id}/unenroll(id=${c.clubId})}" method="post" class="w-100">
-                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Leave</button>
-                  </form>
-                </div>
-              </article>
+              </div>
             </a>
           </div>
-        <div class="empty" th:unless="${clubs != null and !#lists.isEmpty(clubs)}">No clubs joined yet.</div>
+        </div>
+        <div class="text-muted" th:unless="${clubs != null and !#lists.isEmpty(clubs)}">No clubs joined yet.</div>
       </div>
     </section>
-
   </main>
 
+  <!-- Hidden form used by the club selector -->
+  <form id="becomeOrgForm" th:action="@{/profile/organizer}" method="post" class="d-none">
+    <input type="hidden" name="clubId" id="becomeOrgClubId">
+    <!-- Guard against missing CSRF in model -->
+    <div th:if="${_csrf != null}">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+    </div>
+  </form>
 
-    <!-- NOTIFICATIONS -->
-    <main class="container" th:if="${tab}=='notifications'">
-      <section class="panel">
-        <h2 class="section-title">Notifications</h2>
-        <div class="box">
-          <ul class="notif-list" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
-            <li th:each="n : ${notifications}" th:text="${n.message}">Message</li>
-          </ul>
-          <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
-        </div>
-      </section>
-    </main>
+  <!-- Success toast -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080;">
+    <div id="orgSuccessToast" class="toast align-items-center text-bg-success border-0 d-none"
+         role="alert" aria-live="assertive" aria-atomic="true"
+         th:classappend="${organizerSuccess} ? '' : ' d-none'">
+      <div class="d-flex">
+        <div class="toast-body" th:text="${organizerSuccess}">Success</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <script th:inline="javascript">
+    (function () {
+      const optExistingBtn = document.getElementById('optExistingBtn');
+      const existingBlock  = document.getElementById('existingBlock');
+      const yourClubSelect = document.getElementById('yourClubSelect');
+      const clubIdInput    = document.getElementById('becomeOrgClubId');
+      const form           = document.getElementById('becomeOrgForm');
+
+      // Show the inner “Select your club” immediately and keep dropdown open
+      if (optExistingBtn) {
+        optExistingBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation(); // keep dropdown open
+          if (existingBlock) existingBlock.classList.remove('d-none');
+        });
+      }
+
+      // Submit on selection (still inside open dropdown)
+      if (yourClubSelect && form && clubIdInput) {
+        yourClubSelect.addEventListener('change', function (e) {
+          e.stopPropagation();
+          if (!this.value) return;
+          clubIdInput.value = this.value;
+          form.submit();
+        });
+      }
+
+      // Toast after success
+      const toastEl = document.getElementById('orgSuccessToast');
+      if (toastEl && !toastEl.classList.contains('d-none') && window.bootstrap) {
+        new bootstrap.Toast(toastEl, { delay: 4000 }).show();
+      }
+    })();
+  </script>
 </body>
 </html>
