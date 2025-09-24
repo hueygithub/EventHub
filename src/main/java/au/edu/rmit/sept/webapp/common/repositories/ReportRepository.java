@@ -26,7 +26,7 @@ public class ReportRepository {
      * @param reason Reason for report
      */
         jdbc.update(
-            "INSERT INTO Report (EventID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
+            "INSERT INTO report (EventID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
             eventId, userId != null ? userId.intValue() : null, reason
         );
     }
@@ -40,7 +40,7 @@ public class ReportRepository {
     // Add this method for club reports
     public void reportClub(int clubId, Long userId, String reason) {
         jdbc.update(
-            "INSERT INTO Report (ClubID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
+            "INSERT INTO report (ClubID, UserID, Reason, Status) VALUES (?, ?, ?, 'pending')",
             clubId, userId != null ? userId.intValue() : null, reason
         );
     }

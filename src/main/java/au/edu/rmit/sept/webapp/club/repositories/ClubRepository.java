@@ -28,8 +28,8 @@ public class ClubRepository {
      * Finds all clubs in the database.
      * @return List of all clubs
      */
-    public List<ClubModel> findAll() {
-        String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club ORDER BY Name ASC";
+        public List<ClubModel> findAll() {
+            String sql = "SELECT ClubID, Name, Description, ImageURL FROM club ORDER BY Name ASC";
         return jdbc.query(sql, (rs, i) -> {
             ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
@@ -45,8 +45,8 @@ public class ClubRepository {
      * @param id Club ID
      * @return ClubModel for the given ID
      */
-    public ClubModel findById(int id) {
-        String sql = "SELECT ClubID, Name, Description, ImageURL FROM Club WHERE ClubID = ?";
+        public ClubModel findById(int id) {
+            String sql = "SELECT ClubID, Name, Description, ImageURL FROM club WHERE ClubID = ?";
         return jdbc.queryForObject(sql, (rs, i) -> {
             ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
@@ -63,12 +63,12 @@ public class ClubRepository {
      * @param category Category filter (unused)
      * @return List of matching clubs
      */
-    public List<ClubModel> search(String q, String category) {
-        StringBuilder sql = new StringBuilder("""
-            SELECT ClubID, Name, Description, ImageURL
-            FROM Club
-            WHERE 1=1
-        """);
+        public List<ClubModel> search(String q, String category) {
+            StringBuilder sql = new StringBuilder("""
+                SELECT ClubID, Name, Description, ImageURL
+                FROM club
+                WHERE 1=1
+            """);
         List<Object> params = new ArrayList<>();
 
         if (q != null && !q.isBlank()) {
@@ -94,14 +94,14 @@ public class ClubRepository {
      * @param q Search query
      * @return List of club suggestions as maps
      */
-    public List<Map<String, Object>> suggestClubs(String q) {
-        String sql = """
-            SELECT ClubID, Name, Description, ImageURL
-            FROM Club
-            WHERE (LOWER(Name) LIKE ? OR LOWER(Description) LIKE ?)
-            ORDER BY Name ASC
-            LIMIT 6
-        """;
+        public List<Map<String, Object>> suggestClubs(String q) {
+            String sql = """
+                SELECT ClubID, Name, Description, ImageURL
+                FROM club
+                WHERE (LOWER(Name) LIKE ? OR LOWER(Description) LIKE ?)
+                ORDER BY Name ASC
+                LIMIT 6
+            """;
         String like = "%" + (q == null ? "" : q.toLowerCase()) + "%";
         return jdbc.query(sql, new Object[]{like, like}, (rs, i) -> {
             Map<String, Object> map = new HashMap<>();
@@ -118,14 +118,14 @@ public class ClubRepository {
      * @param userId User ID
      * @return List of clubs for the user
      */
-    public List<ClubModel> findClubsForUser(long userId) {
-        String sql = """
-            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
-            FROM UserClub uc
-            JOIN Club c ON c.ClubID = uc.ClubID
-            WHERE uc.UserID = ?
-            ORDER BY c.Name
-        """;
+        public List<ClubModel> findClubsForUser(long userId) {
+            String sql = """
+                SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+                FROM UserClub uc
+                JOIN club c ON c.ClubID = uc.ClubID
+                WHERE uc.UserID = ?
+                ORDER BY c.Name
+            """;
         return jdbc.query(sql, (rs, i) -> {
             ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
@@ -142,8 +142,8 @@ public class ClubRepository {
      * @param clubId Club ID
      * @return true if user is a member, false otherwise
      */
-    public boolean isUserMemberOfClub(Long userId, int clubId) {
-        String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
+        public boolean isUserMemberOfClub(Long userId, int clubId) {
+            String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
         Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
         return count != null && count > 0;
     }
@@ -153,8 +153,8 @@ public class ClubRepository {
      * @param userId User ID
      * @param clubId Club ID
      */
-    public void addUserToClub(Long userId, int clubId) {
-        String sql = "INSERT INTO UserClub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
+        public void addUserToClub(Long userId, int clubId) {
+            String sql = "INSERT INTO UserClub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
         jdbc.update(sql, userId, clubId);
     }
 
