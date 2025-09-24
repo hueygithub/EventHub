@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.models.UserModel;
 import au.edu.rmit.sept.webapp.user.services.UserService;
 import jakarta.servlet.http.HttpSession;
@@ -274,9 +274,9 @@ public class UserController {
     public String savePreferences(@RequestParam(value = "selectedTags", required = false) List<Long> selectedTags,
                              HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
-        if (userId != null && selectedTags != null) {
+        if (userId != null) {
             userService.saveUserPreferences(userId, selectedTags);
         }
-        return "redirect:/";
+        return "redirect:/profile";
     }
 }

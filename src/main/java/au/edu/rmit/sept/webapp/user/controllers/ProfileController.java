@@ -8,8 +8,8 @@ package au.edu.rmit.sept.webapp.user.controllers;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.BadgeRepository;
-import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
-import au.edu.rmit.sept.webapp.event.services.RsvpService;  // <-- add
+import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;

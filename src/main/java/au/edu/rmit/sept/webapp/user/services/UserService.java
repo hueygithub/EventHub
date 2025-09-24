@@ -121,12 +121,12 @@ public class UserService {
      */
     public void saveUserPreferences(Long userId, List<Long> tagIds) {
         // Remove previous preferences (optional, if you want to replace)
-        jdbcTemplate.update("DELETE FROM UserTag WHERE UserID = ?", userId);
+        jdbcTemplate.update("DELETE FROM usertag WHERE UserID = ?", userId);
 
         if (tagIds == null || tagIds.isEmpty()) return;
 
         // Insert new preferences
-        String sql = "INSERT INTO UserTag (UserID, TagID) VALUES (?, ?)";
+        String sql = "INSERT INTO usertag (UserID, TagID) VALUES (?, ?)";
         for (Long tagId : tagIds) {
             jdbcTemplate.update(sql, userId, tagId);
         }

@@ -1,4 +1,4 @@
-package au.edu.rmit.sept.webapp.common.models;
+package au.edu.rmit.sept.webapp.user.models;
 
 /**
  * Model representing a tag entity, used for categorizing or labeling events or clubs.
