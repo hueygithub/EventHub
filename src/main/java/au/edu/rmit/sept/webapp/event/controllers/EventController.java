@@ -118,12 +118,9 @@ public class EventController {
         }
 
         // allow null for guests; service must tolerate it
-        var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
-        model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
-
-        // highlighted first (top of page)
-        model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
-        model.addAttribute("searchContext", "events");
+    var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
+    model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
+    model.addAttribute("searchContext", "events");
 
         // the standard search grid below
         var events = service.searchEvents(q, category, price, dates);
