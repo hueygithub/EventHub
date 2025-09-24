@@ -76,6 +76,9 @@ public class ProfileController {
         var userTags = tagRepo.findNamesByUserId(userId);
         model.addAttribute("userTags", userTags != null ? userTags : List.of());
 
+    // Add all clubs for organizer dropdown (used in profile.html)
+    model.addAttribute("allClubs", clubRepo.findAll());
+
         if ("overview".equals(tab)) {
             model.addAttribute("badges", badgeRepo.findByUserId(userId));
 

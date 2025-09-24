@@ -13,6 +13,43 @@ import java.util.Map;
 
 @Service
 public class ClubService {
+
+    /**
+     * Gets all pending organizer requests (userclub.Status = 'pendingorganiser').
+     */
+    public List<Map<String, Object>> getPendingOrganizers() {
+        return clubRepository.findPendingOrganizers();
+    }
+
+    /**
+     * Approves a pending organizer request.
+     */
+    public void approveOrganizer(Long userId, int clubId) {
+        clubRepository.updateUserclubStatus(userId, clubId, "organiser");
+        clubRepository.updateClubStatusIfPending(clubId, "active");
+    }
+
+    /**
+     * Rejects a pending organizer request (removes the userclub row).
+     */
+    public void rejectOrganizer(Long userId, int clubId) {
+        clubRepository.removeUserFromClub(userId, clubId);
+    }
+
+    /**
+     * Creates a new club with status 'pending'.
+     * @return the new club's ID
+     */
+    public int createClubPending(String name, String description) {
+        return clubRepository.insertClubPending(name, description);
+    }
+
+    /**
+     * Adds a user as a pending organiser for a club.
+     */
+    public void addUserAsPendingOrganiser(Long userId, int clubId) {
+        clubRepository.addUserToClubWithStatus(userId, clubId, "pendingorganiser");
+    }
     private final ClubRepository clubRepository;
 
 

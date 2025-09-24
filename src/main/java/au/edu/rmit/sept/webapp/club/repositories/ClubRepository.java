@@ -14,6 +14,63 @@ import java.util.Map;
 
 @Repository
 public class ClubRepository {
+
+    /**
+     * Finds all pending organizer requests (userclub.Status = 'pendingorganiser').
+     */
+    public List<Map<String, Object>> findPendingOrganizers() {
+        String sql = """
+            SELECT uc.UserID, uc.ClubID, u.Name AS UserName, c.Name AS ClubName
+            FROM userclub uc
+            JOIN users u ON u.UserID = uc.UserID
+            JOIN club c ON c.ClubID = uc.ClubID
+            WHERE uc.Status = 'pendingorganiser'
+            ORDER BY c.Name, u.Name
+        """;
+        return jdbc.query(sql, (rs, i) -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("userId", rs.getLong("UserID"));
+            map.put("clubId", rs.getInt("ClubID"));
+            map.put("userName", rs.getString("UserName"));
+            map.put("clubName", rs.getString("ClubName"));
+            return map;
+        });
+    }
+
+    /**
+     * Updates the status of a userclub row.
+     */
+    public void updateUserclubStatus(Long userId, int clubId, String status) {
+        String sql = "UPDATE userclub SET Status = ? WHERE UserID = ? AND ClubID = ?";
+        jdbc.update(sql, status, userId, clubId);
+    }
+
+    /**
+     * Updates the club status to 'active' if it is currently 'pending'.
+     */
+    public void updateClubStatusIfPending(int clubId, String newStatus) {
+        String sql = "UPDATE club SET Status = ? WHERE ClubID = ? AND Status = 'pending'";
+        jdbc.update(sql, newStatus, clubId);
+    }
+
+    /**
+     * Inserts a new club with status 'pending'.
+     * @return the new club's ID
+     */
+    public int insertClubPending(String name, String description) {
+        String sql = "INSERT INTO club (Name, Description, Status) VALUES (?, ?, 'pending')";
+        jdbc.update(sql, name, description);
+        // Get the new club's ID
+        return jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
+    }
+
+    /**
+     * Adds a user to a club with a specific status (e.g., 'pendingorganiser').
+     */
+    public void addUserToClubWithStatus(Long userId, int clubId, String status) {
+        String sql = "INSERT INTO userclub (UserID, ClubID, Status) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE Status=?";
+        jdbc.update(sql, userId, clubId, status, status);
+    }
     private final JdbcTemplate jdbc;
 
 

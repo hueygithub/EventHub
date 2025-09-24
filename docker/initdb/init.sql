@@ -46,13 +46,14 @@ CREATE TABLE club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
     Description TEXT,
-    ImageURL VARCHAR(512) NULL
+    ImageURL VARCHAR(512) NULL,
+    Status ENUM('active','pending','deleted') DEFAULT 'active'
 ) ENGINE=InnoDB;
 
 CREATE TABLE userclub (
     UserID INT,
     ClubID INT,
-    Status ENUM('member','organiser') DEFAULT 'member',
+    Status ENUM('member','organiser','pendingorganiser') DEFAULT 'member',
     PRIMARY KEY (UserID, ClubID),
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
     FOREIGN KEY (ClubID) REFERENCES club(ClubID) ON DELETE CASCADE

@@ -23,6 +23,76 @@ import java.util.List;
 @Controller
 @RequestMapping("/clubs")
 public class ClubController {
+
+    /**
+     * ADMIN: List all pending organizer requests.
+     */
+    @GetMapping("/pending-organizers")
+    public String listPendingOrganizers(Model model) {
+        model.addAttribute("pendingOrganizers", clubService.getPendingOrganizers());
+        return "admin/pending_organizers";
+    }
+
+    /**
+     * ADMIN: Approve a pending organizer request.
+     */
+    @PostMapping("/approve-organizer")
+    public String approveOrganizer(@RequestParam Long userId, @RequestParam int clubId, RedirectAttributes redirectAttributes) {
+        clubService.approveOrganizer(userId, clubId);
+        redirectAttributes.addFlashAttribute("message", "Organizer approved.");
+        return "redirect:/clubs/pending-organizers";
+    }
+
+    /**
+     * ADMIN: Reject a pending organizer request.
+     */
+    @PostMapping("/reject-organizer")
+    public String rejectOrganizer(@RequestParam Long userId, @RequestParam int clubId, RedirectAttributes redirectAttributes) {
+        clubService.rejectOrganizer(userId, clubId);
+        redirectAttributes.addFlashAttribute("message", "Organizer request rejected.");
+        return "redirect:/clubs/pending-organizers";
+    }
+    /**
+     * Handles POST request to create a new club and request organizer role (pending approval).
+     */
+    @PostMapping("/create")
+    public String createClub(@RequestParam String name,
+                             @RequestParam(required = false) String description,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Number) {
+            userId = ((Number) userIdObj).longValue();
+        }
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        int clubId = clubService.createClubPending(name, description);
+        clubService.addUserAsPendingOrganiser(userId, clubId);
+        redirectAttributes.addFlashAttribute("message", "Club created and request sent for organizer approval.");
+        return "redirect:/profile?tab=overview";
+    }
+
+    /**
+     * Handles POST request to request organizer role for an existing club (pending approval).
+     */
+    @PostMapping("/request-organizer")
+    public String requestOrganizer(@RequestParam int clubId,
+                                  HttpSession session,
+                                  RedirectAttributes redirectAttributes) {
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Number) {
+            userId = ((Number) userIdObj).longValue();
+        }
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        clubService.addUserAsPendingOrganiser(userId, clubId);
+        redirectAttributes.addFlashAttribute("message", "Request sent for organizer approval.");
+        return "redirect:/profile?tab=overview";
+    }
     private final ClubService clubService;
     private final ReportService reportService;
     private final ClubEventService clubEventService;
@@ -82,11 +152,16 @@ public class ClubController {
         Object userIdObj = session.getAttribute("userId");
         Long userId = null;
         if (userIdObj instanceof Number) {
-            userId = ((Number) userIdObj).longValue();
-        }
-        List<ClubModel> yourClubs = clubService.getClubsForUser(userId);
-        List<ClubModel> allClubs = clubService.searchClubs(q, category);
-
+            if (userIdObj instanceof Number) {
+                userId = ((Number) userIdObj).longValue();
+            }
+            if (userId == null) {
+                redirectAttributes.addFlashAttribute("error", "You must be logged in to request organizer role.");
+                return "redirect:/login";
+            }
+            clubService.addUserAsPendingOrganiser(userId, clubId);
+            redirectAttributes.addFlashAttribute("message", "Your request to become an organizer has been sent to the admin for approval.");
+            return "redirect:/profile?tab=overview";
         model.addAttribute("yourClubs", yourClubs);
         model.addAttribute("clubs", allClubs);
         model.addAttribute("searchContext", "clubs");
