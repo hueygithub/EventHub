@@ -81,7 +81,7 @@
             </h2>
             <div id="collapseCreateClub" class="accordion-collapse collapse" aria-labelledby="headingCreateClub" data-bs-parent="#organizerAccordion">
               <div class="accordion-body">
-                <form th:action="@{/clubs/create}" method="post">
+                <form th:action="@{/clubs/create}" method="post" enctype="multipart/form-data">
                   <div class="mb-2">
                     <label for="clubName" class="form-label">Club Name</label>
                     <input type="text" class="form-control" id="clubName" name="name" required>
@@ -89,6 +89,10 @@
                   <div class="mb-2">
                     <label for="clubDesc" class="form-label">Description</label>
                     <textarea class="form-control" id="clubDesc" name="description" rows="2"></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <label for="clubImage" class="form-label">Club Photo (optional)</label>
+                    <input type="file" class="form-control" id="clubImage" name="image" accept="image/*">
                   </div>
                   <button type="submit" class="btn btn-success w-100">Submit for Approval</button>
                 </form>
