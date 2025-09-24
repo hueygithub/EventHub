@@ -56,22 +56,20 @@
             <td th:text="${req.clubName}">Club Name</td>
             <td>
               <!-- CSRF hidden inputs included, HTMX posts the form via AJAX -->
-              <form th:action="@{/admin/club-requests/approve}" method="post" class="d-inline"
-                    hx-post="@{/admin/club-requests/approve}"
-                    hx-include="closest tr"
-                    hx-target="closest tr"
-                    hx-swap="outerHTML:empty">
+      <form th:action="@{/admin/club-requests/approve}" method="post" class="d-inline"
+        th:attr="hx-post=@{/admin/club-requests/approve}"
+        hx-target="closest tr"
+        hx-swap="delete">
                 <input type="hidden" name="userId" th:value="${req.userId}"/>
                 <input type="hidden" name="clubId" th:value="${req.clubId}"/>
                 <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                 <button class="btn btn-success btn-sm" type="submit">Approve</button>
               </form>
 
-              <form th:action="@{/admin/club-requests/reject}" method="post" class="d-inline"
-                    hx-post="@{/admin/club-requests/reject}"
-                    hx-include="closest tr"
-                    hx-target="closest tr"
-                    hx-swap="outerHTML:empty">
+      <form th:action="@{/admin/club-requests/reject}" method="post" class="d-inline"
+        th:attr="hx-post=@{/admin/club-requests/reject}"
+        hx-target="closest tr"
+        hx-swap="delete">
                 <input type="hidden" name="userId" th:value="${req.userId}"/>
                 <input type="hidden" name="clubId" th:value="${req.clubId}"/>
                 <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>

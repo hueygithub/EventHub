@@ -9,7 +9,7 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 
 @Entity
-@Table(name = "UserClub")
+@Table(name = "userclub")
 public class UserClubModel {
 
     /** Composite primary key for UserClub (userId, clubId). */
@@ -58,9 +58,9 @@ public class UserClubModel {
         @Column(name = "UserID")
         private Long userId;
 
-        /** Club ID (part of composite key). */
-        @Column(name = "ClubID")
-        private Long clubId;
+    /** Club ID (part of composite key). */
+    @Column(name = "ClubID")
+    private Integer clubId;
 
         // Getters, setters, equals, hashCode
 
@@ -80,13 +80,13 @@ public class UserClubModel {
          * Gets the club ID.
          * @return Club ID
          */
-        public Long getClubId() { return clubId; }
+    public Integer getClubId() { return clubId; }
 
         /**
          * Sets the club ID.
          * @param clubId Club ID
          */
-        public void setClubId(Long clubId) { this.clubId = clubId; }
+    public void setClubId(Integer clubId) { this.clubId = clubId; }
 
         /**
          * Checks equality based on userId and clubId.
@@ -98,7 +98,7 @@ public class UserClubModel {
             if (this == o) return true;
             if (!(o instanceof UserClubId)) return false;
             UserClubId that = (UserClubId) o;
-            return userId.equals(that.userId) && clubId.equals(that.clubId);
+            return java.util.Objects.equals(userId, that.userId) && java.util.Objects.equals(clubId, that.clubId);
         }
 
         /**

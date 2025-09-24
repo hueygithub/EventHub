@@ -39,10 +39,11 @@ public class ClubRepository {
 
     /**
      * Updates the status of a userclub row.
+     * @return number of rows updated
      */
-    public void updateUserclubStatus(Long userId, int clubId, String status) {
+    public int updateUserclubStatus(Long userId, int clubId, String status) {
         String sql = "UPDATE userclub SET Status = ? WHERE UserID = ? AND ClubID = ?";
-        jdbc.update(sql, status, userId, clubId);
+        return jdbc.update(sql, status, userId, clubId);
     }
 
     /**

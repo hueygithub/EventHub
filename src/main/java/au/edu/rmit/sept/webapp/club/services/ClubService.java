@@ -40,16 +40,12 @@ public class ClubService {
     /** Approve: set userclub.status -> 'organiser' and (optionally) activate club if pending. */
     @Transactional
     public void approveOrganizer(Long userId, int clubId) {
-        int updated = userClubRepository.updateStatus(userId, clubId, "organiser");
-        if (updated > 0) {
-            // If you maintain club.Status = 'pending' until the first organiser is approved:
-            clubRepository.updateClubStatusIfPending(clubId, "active");
-            // Award organiser badge to the user for this club
-            clubRepository.awardOrganizerBadge(userId, clubId);
-        } else {
-            // optional: handle not-found pending row
-            // throw new IllegalStateException("Pending organiser request not found.");
-        }
+        // Upsert membership to organiser (handles insert or update reliably)
+        clubRepository.addUserToClubWithStatus(userId, clubId, "organiser");
+        // Activate club if it was pending
+        clubRepository.updateClubStatusIfPending(clubId, "active");
+        // Award organiser badge
+        clubRepository.awardOrganizerBadge(userId, clubId);
     }
 
     /** Reject: delete pending row; if nothing deleted, fall back to 'member'. */
@@ -57,7 +53,7 @@ public class ClubService {
     public void rejectOrganizer(Long userId, int clubId) {
         int deleted = userClubRepository.deletePending(userId, clubId);
         if (deleted == 0) {
-            userClubRepository.updateStatus(userId, clubId, "member");
+            clubRepository.updateUserclubStatus(userId, clubId, "member");
         }
     }
 

@@ -22,6 +22,10 @@ public class AdminController {
     }
 
     private boolean notAdmin(HttpSession session) {
+        // If we already flagged admin in session (set during login or the admin page load), allow it
+        Object isAdminAttr = session.getAttribute("isAdmin");
+        if (Boolean.TRUE.equals(isAdminAttr)) return false;
+        // Fallback to email-based check
         String email = (String) session.getAttribute("email");
         return (email == null) || !userService.isAdmin(email);
     }
@@ -43,27 +47,27 @@ public class AdminController {
 
     /** Approve -> userclub.status='organiser', and club.status='active' if 'pending' */
     @PostMapping("/club-requests/approve")
-    public ResponseEntity<Void> approve(@RequestParam Long userId,
-                                        @RequestParam int clubId,
-                                        HttpSession session) {
-        if (notAdmin(session)) return ResponseEntity.status(401).build();
+    public ResponseEntity<String> approve(@RequestParam Long userId,
+                                          @RequestParam int clubId,
+                                          HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
         clubService.approveOrganizer(userId, clubId);
-        // Tell HTMX clients to refresh stats area
-        return ResponseEntity.noContent()
+        // HTMX: returning empty 200 so hx-swap outerHTML:empty removes the row; also trigger stats refresh
+        return ResponseEntity.ok()
                 .header("HX-Trigger", "refresh-stats")
-                .build();
+                .body("");
     }
 
     /** Reject -> delete pending row (or revert to member) */
     @PostMapping("/club-requests/reject")
-    public ResponseEntity<Void> reject(@RequestParam Long userId,
-                                       @RequestParam int clubId,
-                                       HttpSession session) {
-        if (notAdmin(session)) return ResponseEntity.status(401).build();
+    public ResponseEntity<String> reject(@RequestParam Long userId,
+                                         @RequestParam int clubId,
+                                         HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
         clubService.rejectOrganizer(userId, clubId);
-        return ResponseEntity.noContent()
+        return ResponseEntity.ok()
                 .header("HX-Trigger", "refresh-stats")
-                .build();
+                .body("");
     }
 
     /** Small fragment endpoint to refresh the top stats card row */

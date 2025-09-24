@@ -32,14 +32,14 @@ public interface UserClubRepository extends JpaRepository<UserClubModel, UserClu
     @Query("UPDATE UserClubModel uc " +
            "SET uc.status = :status " +
            "WHERE uc.id.userId = :userId AND uc.id.clubId = :clubId")
-    int updateStatus(@Param("userId") Long userId,
-                     @Param("clubId") Integer clubId,
+       int updateStatus(@Param("userId") Long userId,
+                                    @Param("clubId") Integer clubId,
                      @Param("status") String status);
 
     @Transactional
     @Modifying
     @Query("DELETE FROM UserClubModel uc " +
            "WHERE uc.id.userId = :userId AND uc.id.clubId = :clubId AND uc.status = 'pendingorganiser'")
-    int deletePending(@Param("userId") Long userId,
-                      @Param("clubId") Integer clubId);
+       int deletePending(@Param("userId") Long userId,
+                                     @Param("clubId") Integer clubId);
 }
