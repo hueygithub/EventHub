@@ -121,7 +121,7 @@ public class ClubRepository {
         public List<ClubModel> findClubsForUser(long userId) {
             String sql = """
                 SELECT c.ClubID, c.Name, c.Description, c.ImageURL
-                FROM UserClub uc
+                FROM userclub uc
                 JOIN club c ON c.ClubID = uc.ClubID
                 WHERE uc.UserID = ?
                 ORDER BY c.Name
@@ -143,7 +143,7 @@ public class ClubRepository {
      * @return true if user is a member, false otherwise
      */
         public boolean isUserMemberOfClub(Long userId, int clubId) {
-            String sql = "SELECT COUNT(*) FROM UserClub WHERE UserID = ? AND ClubID = ?";
+            String sql = "SELECT COUNT(*) FROM userclub WHERE UserID = ? AND ClubID = ?";
         Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
         return count != null && count > 0;
     }
@@ -154,7 +154,7 @@ public class ClubRepository {
      * @param clubId Club ID
      */
         public void addUserToClub(Long userId, int clubId) {
-            String sql = "INSERT INTO UserClub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
+            String sql = "INSERT INTO userclub (UserID, ClubID, Status) VALUES (?, ?, 'member')";
         jdbc.update(sql, userId, clubId);
     }
 
@@ -165,7 +165,7 @@ public class ClubRepository {
      * @return true if user was removed, false otherwise
      */
     public boolean removeUserFromClub(Long userId, int clubId) {
-        String sql = "DELETE FROM UserClub WHERE UserID = ? AND ClubID = ?";
+    String sql = "DELETE FROM userclub WHERE UserID = ? AND ClubID = ?";
         return jdbc.update(sql, userId, clubId) > 0;
     }
 }

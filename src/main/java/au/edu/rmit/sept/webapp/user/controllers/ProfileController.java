@@ -86,11 +86,15 @@ public class ProfileController {
                     Integer eid = event.getEventId();
                     event.setUserRsvped(eid != null && rsvpedIds.contains(eid));
                 }
-            } else if (currentEvents != null) {
-                for (var event : currentEvents) {
-                    event.setUserRsvped(false);
                 }
-            }
+                // Guarantee userRsvped is never null (defensive)
+                if (currentEvents != null) {
+                    for (var event : currentEvents) {
+                        if (event.getUserRsvped() == null) {
+                            event.setUserRsvped(false);
+                        }
+                    }
+                }
             model.addAttribute("currentEvents", currentEvents);
             model.addAttribute("pastEvents",    eventRepo.findPastForUser(userId));
             model.addAttribute("clubs",         clubRepo.findClubsForUser(userId));
