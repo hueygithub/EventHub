@@ -19,13 +19,13 @@
   <link rel="stylesheet" th:href="@{/css/landing.css}">
   <link rel="stylesheet" th:href="@{/css/profile.css}">
 </head>
-<body class="bg-white">
+<body class="bg-white profile-page">
 
   <div th:replace="~{common/navbar :: navbar}"></div>
 
   <!-- Cover -->
   <section class="profile-cover">
-    <div class="container">
+    <div class="profile-container">
       <div class="cover-card">
 
         <img class="avatar-xl"
@@ -60,14 +60,14 @@
 
   <!-- Tabs -->
   <nav class="profile-tabs">
-    <div class="container tabs">
+    <div class="profile-container tabs">
       <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
       <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">Notifications</a>
     </div>
   </nav>
 
   <!-- OVERVIEW -->
-  <main class="container" th:if="${tab}=='overview'">
+  <main class="profile-container" th:if="${tab}=='overview'">
 
     <!-- Badges -->
     <section class="panel">
@@ -162,7 +162,7 @@
 
 
     <!-- NOTIFICATIONS -->
-    <main class="container" th:if="${tab}=='notifications'">
+  <main class="profile-container" th:if="${tab}=='notifications'">
       <section class="panel">
         <h2 class="section-title">Notifications</h2>
         <div class="box">
