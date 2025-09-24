@@ -140,7 +140,7 @@ public class ClubRepository {
      * @return ClubModel for the given ID
      */
         public ClubModel findById(int id) {
-            String sql = "SELECT ClubID, Name, Description, ImageURL FROM club WHERE ClubID = ?";
+            String sql = "SELECT ClubID, Name, Description, ImageURL FROM club WHERE ClubID = ? AND Status = 'active'";
         return jdbc.queryForObject(sql, (rs, i) -> {
             ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
@@ -193,7 +193,7 @@ public class ClubRepository {
             String sql = """
                 SELECT ClubID, Name, Description, ImageURL
                 FROM club
-                WHERE (LOWER(Name) LIKE ? OR LOWER(Description) LIKE ?)
+                WHERE (LOWER(Name) LIKE ? OR LOWER(Description) LIKE ?) AND Status = 'active'
                 ORDER BY Name ASC
                 LIMIT 6
             """;
