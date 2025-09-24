@@ -72,11 +72,12 @@ public class ProfileController {
         model.addAttribute("currentUserImage", userImage);
         model.addAttribute("tab", tab);
 
+        // Always fetch user tags for all tabs
+        var userTags = tagRepo.findNamesByUserId(userId);
+        model.addAttribute("userTags", userTags != null ? userTags : List.of());
+
         if ("overview".equals(tab)) {
-            // Fetch user tags and badges
-            var userTags = tagRepo.findNamesByUserId(userId);
-            model.addAttribute("userTags", userTags != null ? userTags : List.of());
-            model.addAttribute("badges",        badgeRepo.findByUserId(userId));
+            model.addAttribute("badges", badgeRepo.findByUserId(userId));
 
             // Get RSVP state for Upcoming Events
             var currentEvents = eventRepo.findUpcomingForUser(userId);
@@ -86,15 +87,15 @@ public class ProfileController {
                     Integer eid = event.getEventId();
                     event.setUserRsvped(eid != null && rsvpedIds.contains(eid));
                 }
-                }
-                // Guarantee userRsvped is never null (defensive)
-                if (currentEvents != null) {
-                    for (var event : currentEvents) {
-                        if (event.getUserRsvped() == null) {
-                            event.setUserRsvped(false);
-                        }
+            }
+            // Guarantee userRsvped is never null (defensive)
+            if (currentEvents != null) {
+                for (var event : currentEvents) {
+                    if (event.getUserRsvped() == null) {
+                        event.setUserRsvped(false);
                     }
                 }
+            }
             model.addAttribute("currentEvents", currentEvents);
             model.addAttribute("pastEvents",    eventRepo.findPastForUser(userId));
             model.addAttribute("clubs",         clubRepo.findClubsForUser(userId));
