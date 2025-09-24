@@ -277,6 +277,6 @@ public class UserController {
         if (userId != null) {
             userService.saveUserPreferences(userId, selectedTags);
         }
-        return "redirect:/profile";
+        return "redirect:/";
     }
 }
