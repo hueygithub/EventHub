@@ -150,17 +150,27 @@ public class UserController {
      */
     @GetMapping("/signup")
     public String signupPage(Model model) throws IOException {
-        // List all images in static/images/profile-icons
-        List<String> avatars = new ArrayList<>();
-        Resource resource = resourceLoader.getResource("classpath:static/images/profile-icons");
-        java.io.File folder = resource.getFile();
-        for (java.io.File file : Objects.requireNonNull(folder.listFiles())) {
-            if (file.isFile()) {
-                avatars.add("/images/profile-icons/" + file.getName());
-            }
-        }
-        model.addAttribute("avatars", avatars);
+        addAvatarsToModel(model);
         return "user/signup";
+    }
+
+    /**
+     * Helper to add avatars list to the model.
+     */
+    private void addAvatarsToModel(Model model) {
+        try {
+            List<String> avatars = new ArrayList<>();
+            Resource resource = resourceLoader.getResource("classpath:static/images/profile-icons");
+            java.io.File folder = resource.getFile();
+            for (java.io.File file : Objects.requireNonNull(folder.listFiles())) {
+                if (file.isFile()) {
+                    avatars.add("/images/profile-icons/" + file.getName());
+                }
+            }
+            model.addAttribute("avatars", avatars);
+        } catch (Exception e) {
+            model.addAttribute("avatars", List.of());
+        }
     }
 
 
@@ -197,7 +207,7 @@ public class UserController {
                      HttpSession session) {
         model.addAttribute("name", name);
         model.addAttribute("email", email);
-        model.addAttribute("avatars", model.getAttribute("avatars")); // keep avatars on error
+        addAvatarsToModel(model);
         if (!password.equals(confirmPassword)) {
             model.addAttribute("error", "Passwords do not match");
             return "user/signup";
