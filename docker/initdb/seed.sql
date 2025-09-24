@@ -44,7 +44,8 @@ INSERT INTO `users` (`Name`, `Email`, `Password`, `ImageURL`) VALUES
 
 -- Admins
 INSERT INTO `admin` (`Name`,`Email`,`Password`) VALUES
-('Admin','admin@eventhub.com','admin');
+('Admin','admin@eventhub.com','{noop}admin');
+
 
 -- Badges
 INSERT INTO `badge` (`Name`,`Description`) VALUES

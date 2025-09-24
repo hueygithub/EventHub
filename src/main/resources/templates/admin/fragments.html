@@ -1,0 +1,46 @@
+<!-- src/main/resources/templates/admin/fragments.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <div th:fragment="stats" id="stats">
+    <div class="row mb-4 text-center">
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100" style="background:#ede6fa;">
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">Reported Clubs</div>
+            <div class="display-6 fw-bold" th:text="${reportedClubs}">0</div>
+            <i class="bi bi-exclamation-circle fs-3"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100" style="background:#fff7e0;">
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">Reported Events</div>
+            <div class="display-6 fw-bold" th:text="${reportedEvents}">0</div>
+            <i class="bi bi-ticket fs-3"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100" style="background:#ffe6e6;">
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">Reported Users</div>
+            <div class="display-6 fw-bold" th:text="${reportedUsers}">0</div>
+            <i class="bi bi-person-x fs-3"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100" style="background:#e6f0fa;">
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">Reported Comments</div>
+            <div class="display-6 fw-bold" th:text="${reportedComments}">0</div>
+            <i class="bi bi-chat fs-3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

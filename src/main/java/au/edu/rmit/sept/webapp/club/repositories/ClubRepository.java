@@ -75,6 +75,42 @@ public class ClubRepository {
 
 
     /**
+     * Awards an organiser badge to the user for the given club.
+     * Badge name format: "Organiser of <ClubName>".
+     * - Creates the badge if it does not exist.
+     * - Links it in userbadge (idempotent via INSERT IGNORE).
+     */
+    public void awardOrganizerBadge(Long userId, int clubId) {
+        // Get club name
+        String clubName = jdbc.queryForObject("SELECT Name FROM club WHERE ClubID = ?", String.class, clubId);
+        if (clubName == null || clubName.isBlank()) return;
+
+        String badgeName = "Organiser of " + clubName;
+        String badgeDesc = "Awarded for becoming organiser of " + clubName;
+
+        // Ensure badge exists
+        List<Long> found = jdbc.query("SELECT BadgeID FROM badge WHERE Name = ?",
+                (rs, i) -> rs.getLong(1), badgeName);
+        Long badgeId;
+        if (found.isEmpty()) {
+            jdbc.update("INSERT INTO badge (Name, Description, ImageURL) VALUES (?, ?, NULL)", badgeName, badgeDesc);
+            badgeId = jdbc.queryForObject("SELECT BadgeID FROM badge WHERE Name = ?", Long.class, badgeName);
+        } else {
+            badgeId = found.get(0);
+        }
+
+        // Link user to badge; avoid duplicates (portable SQL)
+        jdbc.update(
+            "INSERT INTO userbadge (UserID, BadgeID) " +
+            "SELECT ?, ? WHERE NOT EXISTS (" +
+            "  SELECT 1 FROM userbadge WHERE UserID = ? AND BadgeID = ?" +
+            ")",
+            userId, badgeId, userId, badgeId
+        );
+    }
+
+
+    /**
      * Constructs a ClubRepository with the required JdbcTemplate.
      * @param jdbc JdbcTemplate for database access
      */
@@ -135,15 +171,16 @@ public class ClubRepository {
             params.add(like);
         }
 
-        sql.append(" ORDER BY Name ASC");
-        return jdbc.query(sql.toString(), params.toArray(), (rs, i) -> {
+    sql.append(" ORDER BY Name ASC");
+    Object[] args = params.toArray();
+    return jdbc.query(sql.toString(), (rs, i) -> {
             ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
             c.setName(rs.getString("Name"));
             c.setDescription(rs.getString("Description"));
             c.setImageURL(rs.getString("ImageURL"));
             return c;
-        });
+    }, args);
     }
 
     /**
@@ -160,14 +197,14 @@ public class ClubRepository {
                 LIMIT 6
             """;
         String like = "%" + (q == null ? "" : q.toLowerCase()) + "%";
-        return jdbc.query(sql, new Object[]{like, like}, (rs, i) -> {
+    return jdbc.query(sql, (rs, i) -> {
             Map<String, Object> map = new HashMap<>();
             map.put("clubId", rs.getInt("ClubID"));
             map.put("name", rs.getString("Name"));
             map.put("description", rs.getString("Description"));
             map.put("imageURL", rs.getString("ImageURL"));
             return map;
-        });
+    }, like, like);
     }
 
     /**

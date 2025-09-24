@@ -81,18 +81,34 @@ public class UserController {
                         HttpSession session,
                         Model model) {
         model.addAttribute("email", email);
-        Optional<UserModel> userOpt = userService.authenticate(email, password);
-        if (userOpt.isPresent()) {
-            session.setAttribute("userId", userOpt.get().getUserId());
-            session.setAttribute("email", userOpt.get().getEmail());
-            session.setAttribute("userName", userOpt.get().getName());
-            session.setAttribute("userImage", userOpt.get().getImageURL());
-            return "redirect:/";
-        } else {
-            model.addAttribute("error", "Invalid credentials");
-            return "user/login";
+
+        // Admin login
+        var adminOpt = userService.authenticateAdmin(email, password);
+        if (adminOpt.isPresent()) {
+            var admin = adminOpt.get();
+            session.setAttribute("adminId", admin.getAdminId());
+            session.setAttribute("email", admin.getEmail());
+            session.setAttribute("userName", admin.getName());
+            session.setAttribute("isAdmin", true);
+            return "redirect:/admin/club-requests";
         }
+
+        // Normal user login
+        var userOpt = userService.authenticateUser(email, password);
+        if (userOpt.isPresent()) {
+            var user = userOpt.get();
+            session.setAttribute("userId", user.getUserId());
+            session.setAttribute("email", user.getEmail());
+            session.setAttribute("userName", user.getName());
+            session.setAttribute("userImage", user.getImageURL());
+            session.removeAttribute("isAdmin");
+            return "redirect:/";
+        }
+
+        model.addAttribute("error", "Invalid credentials");
+        return "user/login";
     }
+
 
 
     /**

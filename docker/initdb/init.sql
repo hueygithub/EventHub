@@ -10,7 +10,7 @@ USE eventhub;
 -- User-related tables
 -- ----------------------
 CREATE TABLE users (
-    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    UserID BIGINT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(512) NOT NULL,
     Email VARCHAR(150) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE users (
 ) ENGINE=InnoDB;
 
 CREATE TABLE admin (
-    AdminID INT AUTO_INCREMENT PRIMARY KEY,
+    AdminID BIGINT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Email VARCHAR(150) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL
@@ -32,7 +32,7 @@ CREATE TABLE badge (
 ) ENGINE=InnoDB;
 
 CREATE TABLE userbadge (
-    UserID INT,
+    UserID BIGINT,
     BadgeID INT,
     PRIMARY KEY (UserID, BadgeID),
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
@@ -51,7 +51,7 @@ CREATE TABLE club (
 ) ENGINE=InnoDB;
 
 CREATE TABLE userclub (
-    UserID INT,
+    UserID BIGINT,
     ClubID INT,
     Status ENUM('member','organiser','pendingorganiser') DEFAULT 'member',
     PRIMARY KEY (UserID, ClubID),
@@ -64,7 +64,7 @@ CREATE TABLE userclub (
 -- ----------------------
 CREATE TABLE event (
     EventID INT AUTO_INCREMENT PRIMARY KEY,
-    Organiser INT NOT NULL,
+    Organiser BIGINT NOT NULL,
     Name VARCHAR(200) NOT NULL,
     Description TEXT,
     Date DATETIME NOT NULL,
@@ -86,7 +86,7 @@ CREATE TABLE clubevent (
 
 CREATE TABLE rsvp (
     RSVPID INT AUTO_INCREMENT PRIMARY KEY,
-    UserID INT,
+    UserID BIGINT,
     EventID INT,
     Quantity INT NOT NULL DEFAULT 1,
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
@@ -110,7 +110,7 @@ CREATE TABLE eventtag (
 ) ENGINE=InnoDB;
 
 CREATE TABLE usertag (
-    UserID INT,
+    UserID BIGINT,
     TagID INT,
     PRIMARY KEY (UserID, TagID),
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
@@ -123,7 +123,7 @@ CREATE TABLE usertag (
 CREATE TABLE feedback (
     FeedbackID INT AUTO_INCREMENT PRIMARY KEY,
     EventID INT,
-    UserID INT,
+    UserID BIGINT,
     Rating INT CHECK (Rating BETWEEN 1 AND 5),
     Comment TEXT,
     FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE,
@@ -163,6 +163,6 @@ CREATE TABLE notification (
     NotificationID INT AUTO_INCREMENT PRIMARY KEY,
     Type VARCHAR(50),
     Message TEXT,
-    UserID INT,
+    UserID BIGINT,
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
