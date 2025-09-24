@@ -1,0 +1,112 @@
+<!-- admin/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin Dashboard — Eventhub</title>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-light bg-white shadow-sm mb-4">
+    <div class="container-fluid">
+      <span class="navbar-brand mb-0 h1">Eventhub</span>
+      <div class="d-flex align-items-center">
+        <span class="me-2">Admin</span>
+        <div class="rounded-circle bg-secondary" style="width:32px;height:32px;"></div>
+      </div>
+    </div>
+  </nav>
+  <div class="container">
+    <form class="d-flex mb-4">
+      <input class="form-control me-2" type="search" placeholder="Search for events, users, comments..." aria-label="Search">
+      <select class="form-select me-2" style="max-width:150px;">
+        <option value="event">Events</option>
+        <option value="user">Users</option>
+        <option value="comment">Comments</option>
+      </select>
+      <button class="btn btn-outline-primary" type="submit">Search</button>
+    </form>
+    <div class="row mb-4">
+      <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm h-100" style="background: #ede6fa;">
+          <div class="card-body">
+            <div class="mb-2" style="font-size:1.1rem;">Reported Clubs</div>
+            <div class="display-5 fw-bold" th:text="${reportedClubs}">0</div>
+            <div><i class="bi bi-exclamation-circle"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm h-100" style="background: #fff7e0;">
+          <div class="card-body">
+            <div class="mb-2">Reported Events</div>
+            <div class="display-5 fw-bold" th:text="${reportedEvents}">0</div>
+            <div><i class="bi bi-ticket"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm h-100" style="background: #ffe6e6;">
+          <div class="card-body">
+            <div class="mb-2">Reported Users</div>
+            <div class="display-5 fw-bold" th:text="${reportedUsers}">0</div>
+            <div><i class="bi bi-person-x"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="card text-center shadow-sm h-100" style="background: #e6f0fa;">
+          <div class="card-body">
+            <div class="mb-2">Reported Comments</div>
+            <div class="display-5 fw-bold" th:text="${reportedComments}">0</div>
+            <div><i class="bi bi-chat"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <h3 class="mb-3">Club Requests</h3>
+    <div class="table-responsive mb-5">
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>User</th>
+            <th>Request Type</th>
+            <th>Club Name</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="req : ${clubRequests}">
+            <td th:text="${req.UserName}">User Name</td>
+            <td th:text="${req.RequestType}">Organiser request</td>
+            <td th:text="${req.ClubName}">Club Name</td>
+            <td>
+              <div th:if="${session.isAdmin}">
+                <form th:action="@{/admin/club-requests/approve}" method="post" style="display:inline;">
+                  <input type="hidden" name="userId" th:value="${req.UserID}"/>
+                  <input type="hidden" name="clubId" th:value="${req.ClubID}"/>
+                  <button class="btn btn-success btn-sm" type="submit">Approve</button>
+                </form>
+                <form th:action="@{/admin/club-requests/reject}" method="post" style="display:inline;">
+                  <input type="hidden" name="userId" th:value="${req.UserID}"/>
+                  <input type="hidden" name="clubId" th:value="${req.ClubID}"/>
+                  <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(clubRequests)}">
+            <td colspan="4" class="text-center">No pending club requests.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- Add more admin sections here as needed -->
+  </div>
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <!-- Optionally add Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</body>
+</html>
