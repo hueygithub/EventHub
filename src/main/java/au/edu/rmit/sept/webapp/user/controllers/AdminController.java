@@ -3,6 +3,7 @@ package au.edu.rmit.sept.webapp.user.controllers;
 
 import au.edu.rmit.sept.webapp.club.services.ClubService;
 import au.edu.rmit.sept.webapp.user.services.UserService;
+import au.edu.rmit.sept.webapp.common.services.ReportService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -15,10 +16,12 @@ public class AdminController {
 
     private final ClubService clubService;
     private final UserService userService;
+    private final ReportService reportService;
 
-    public AdminController(ClubService clubService, UserService userService) {
+    public AdminController(ClubService clubService, UserService userService, ReportService reportService) {
         this.clubService = clubService;
         this.userService = userService;
+        this.reportService = reportService;
     }
 
     private boolean notAdmin(HttpSession session) {
@@ -35,11 +38,15 @@ public class AdminController {
         if (notAdmin(session)) return "redirect:/login";
 
         model.addAttribute("clubRequests", clubService.getPendingOrganizers());
-        // Initial stats (replace if you have real counts)
-        model.addAttribute("reportedClubs", 0);
-        model.addAttribute("reportedEvents", 0);
-        model.addAttribute("reportedUsers", 0);
-        model.addAttribute("reportedComments", 0);
+    // Stats
+    model.addAttribute("reportedClubs", reportService.countPendingClubReports());
+    model.addAttribute("reportedEvents", reportService.countPendingEventReports());
+    model.addAttribute("reportedUsers", 0);
+    model.addAttribute("reportedComments", 0);
+
+    // Pending Reports data for tables
+    model.addAttribute("eventReports", reportService.getPendingEventReports());
+    model.addAttribute("clubReports", reportService.getPendingClubReports());
 
         session.setAttribute("isAdmin", true);
         return "admin/dashboard";
@@ -53,9 +60,9 @@ public class AdminController {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         clubService.approveOrganizer(userId, clubId);
         // HTMX: returning empty 200 so hx-swap outerHTML:empty removes the row; also trigger stats refresh
-        return ResponseEntity.ok()
-                .header("HX-Trigger", "refresh-stats")
-                .body("");
+    return ResponseEntity.ok()
+        .header("HX-Refresh", "true")
+        .body("");
     }
 
     /** Reject -> delete pending row (or revert to member) */
@@ -65,20 +72,62 @@ public class AdminController {
                                          HttpSession session) {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         clubService.rejectOrganizer(userId, clubId);
-        return ResponseEntity.ok()
-                .header("HX-Trigger", "refresh-stats")
-                .body("");
+    return ResponseEntity.ok()
+        .header("HX-Refresh", "true")
+        .body("");
     }
 
     /** Small fragment endpoint to refresh the top stats card row */
     @GetMapping("/stats")
     public String statsFragment(Model model, HttpSession session) {
         if (notAdmin(session)) return "user/login";
-        // TODO: replace with real counts
-        model.addAttribute("reportedClubs", 0);
-        model.addAttribute("reportedEvents", 0);
+        model.addAttribute("reportedClubs", reportService.countPendingClubReports());
+        model.addAttribute("reportedEvents", reportService.countPendingEventReports());
         model.addAttribute("reportedUsers", 0);
         model.addAttribute("reportedComments", 0);
         return "admin/fragments :: stats";
+    }
+
+    // --- HTMX: Admin actions on reports ---
+    @PostMapping("/reports/event/approve")
+    public ResponseEntity<String> approveEventReport(@RequestParam int reportId,
+                                                     @RequestParam int eventId,
+                                                     HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        reportService.approveEventReport(reportId, eventId);
+    return ResponseEntity.ok()
+        .header("HX-Refresh", "true")
+        .body("");
+    }
+
+    @PostMapping("/reports/event/reject")
+    public ResponseEntity<String> rejectEventReport(@RequestParam int reportId,
+                                                    HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        reportService.rejectEventReport(reportId);
+    return ResponseEntity.ok()
+        .header("HX-Refresh", "true")
+        .body("");
+    }
+
+    @PostMapping("/reports/club/approve")
+    public ResponseEntity<String> approveClubReport(@RequestParam int reportId,
+                                                    @RequestParam int clubId,
+                                                    HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        reportService.approveClubReport(reportId, clubId);
+    return ResponseEntity.ok()
+        .header("HX-Refresh", "true")
+        .body("");
+    }
+
+    @PostMapping("/reports/club/reject")
+    public ResponseEntity<String> rejectClubReport(@RequestParam int reportId,
+                                                   HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        reportService.rejectClubReport(reportId);
+    return ResponseEntity.ok()
+        .header("HX-Refresh", "true")
+        .body("");
     }
 }

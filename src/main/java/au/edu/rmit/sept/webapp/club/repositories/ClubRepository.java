@@ -123,7 +123,7 @@ public class ClubRepository {
      * @return List of all clubs
      */
         public List<ClubModel> findAll() {
-            String sql = "SELECT ClubID, Name, Description, ImageURL FROM club ORDER BY Name ASC";
+            String sql = "SELECT ClubID, Name, Description, ImageURL FROM club WHERE Status = 'active' ORDER BY Name ASC";
         return jdbc.query(sql, (rs, i) -> {
             ClubModel c = new ClubModel();
             c.setClubId(rs.getInt("ClubID"));
@@ -161,7 +161,7 @@ public class ClubRepository {
             StringBuilder sql = new StringBuilder("""
                 SELECT ClubID, Name, Description, ImageURL
                 FROM club
-                WHERE 1=1
+                WHERE 1=1 AND Status = 'active'
             """);
         List<Object> params = new ArrayList<>();
 

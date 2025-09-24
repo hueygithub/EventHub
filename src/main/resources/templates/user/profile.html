@@ -240,8 +240,11 @@
       <section class="panel">
         <h2 class="section-title">Notifications</h2>
         <div class="box">
-          <ul class="notif-list" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
-            <li th:each="n : ${notifications}" th:text="${n.message}">Message</li>
+          <ul class="notif-list list-group" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+            <li class="list-group-item d-flex align-items-start" th:each="n : ${notifications}">
+              <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
+              <span th:text="${n.message}">Message</span>
+            </li>
           </ul>
           <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
         </div>

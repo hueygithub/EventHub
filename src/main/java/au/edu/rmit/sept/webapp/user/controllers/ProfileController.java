@@ -9,6 +9,7 @@ import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.BadgeRepository;
 import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -26,6 +27,7 @@ public class ProfileController {
     private final ClubRepository clubRepo;
     private final TagRepository tagRepo;
     private final RsvpService rsvpService; // <-- add
+    private final NotificationRepository notificationRepo;
 
 
     /**
@@ -40,12 +42,14 @@ public class ProfileController {
                              BadgeRepository badgeRepo,
                              ClubRepository clubRepo,
                              TagRepository tagRepo,
-                             RsvpService rsvpService) {
+                             RsvpService rsvpService,
+                             NotificationRepository notificationRepo) {
         this.eventRepo = eventRepo;
         this.badgeRepo = badgeRepo;
         this.clubRepo = clubRepo;
         this.tagRepo  = tagRepo;
         this.rsvpService = rsvpService;
+        this.notificationRepo = notificationRepo;
     }
 
 
@@ -103,8 +107,8 @@ public class ProfileController {
             model.addAttribute("pastEvents",    eventRepo.findPastForUser(userId));
             model.addAttribute("clubs",         clubRepo.findClubsForUser(userId));
         } else if ("notifications".equals(tab)) {
-            // Placeholder for notifications (empty list)
-            model.addAttribute("notifications", List.of());
+            var notifs = notificationRepo.listByUser(userId);
+            model.addAttribute("notifications", notifs != null ? notifs : List.of());
         }
 
         return "user/profile"; // matches your template path

@@ -140,8 +140,8 @@ CREATE TABLE image (
 
 CREATE TABLE report (
     ReportID INT AUTO_INCREMENT PRIMARY KEY,
-    UserID INT,
-    AdminID INT,
+    UserID BIGINT,
+    AdminID BIGINT,
     EventID INT,
     ClubID INT,
     CommentID INT,

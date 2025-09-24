@@ -81,7 +81,7 @@ public class EventRepository {
          SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
          FROM `event` e
-         WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+         WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
          ORDER BY e.`Date` ASC
          """;
         return jdbc.query(sql, rowMapper);
@@ -100,7 +100,7 @@ public class EventRepository {
          SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
          FROM `event` e
-         WHERE e.`Status` <> 'deleted'
+         WHERE e.`Status` = 'active'
          """);
         List<Object> params = new ArrayList<>();
 
@@ -240,7 +240,7 @@ public class EventRepository {
          SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
              `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
          FROM `event`
-         WHERE `EventID` <> ? AND `Status` <> 'deleted' AND `Date` >= NOW()
+         WHERE `EventID` <> ? AND `Status` = 'active' AND `Date` >= NOW()
          ORDER BY `Date` ASC
          LIMIT ?
          """;
@@ -261,7 +261,7 @@ public class EventRepository {
         FROM `event` e
         JOIN `eventtag` et ON et.`EventID` = e.`EventID`
         JOIN `usertag` ut ON ut.`TagID` = et.`TagID` AND ut.`UserID` = ?
-        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
         GROUP BY e.`EventID`
         ORDER BY score DESC, e.`Date` ASC
         LIMIT ?
@@ -279,7 +279,7 @@ public class EventRepository {
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
         FROM `event` e
-        WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
         ORDER BY e.`Date` ASC
         LIMIT ?
         """;
@@ -301,7 +301,7 @@ public class EventRepository {
                              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
                              e.`ImageURL` AS ImageURL
                 FROM `event` e
-                WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
                     AND (
                              LOWER(e.`Name`) LIKE ?
                         OR LOWER(e.`Location`) LIKE ?
@@ -340,7 +340,7 @@ public class EventRepository {
                 e.`ImageURL` AS ImageUrl
             FROM `event` e
             LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
-            WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
             GROUP BY e.`EventID`
             ORDER BY
                 (COUNT(r.`RSVPID`) * 2)
@@ -359,7 +359,7 @@ public class EventRepository {
                 e.`ImageURL` AS ImageUrl
             FROM `event` e
             LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
-            WHERE e.`Status` <> 'deleted' AND e.`Date` >= NOW()
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
             GROUP BY e.`EventID`
             ORDER BY
                 (COUNT(r.`RSVPID`) * 2)
@@ -423,7 +423,7 @@ public class EventRepository {
         FROM `event` e
         JOIN `clubevent` ce ON ce.`EventID` = e.`EventID`
         WHERE ce.`ClubID` = ?
-            AND e.`Status` <> 'deleted'
+            AND e.`Status` = 'active'
             AND e.`Date` >= NOW()
         ORDER BY e.`Date` ASC
     """;
