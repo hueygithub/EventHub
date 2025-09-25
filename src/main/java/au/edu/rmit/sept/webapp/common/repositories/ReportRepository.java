@@ -99,10 +99,30 @@ public class ReportRepository {
 
     public int approveEventReport(int reportId, int eventId) {
         // Mark report approved and hide/cancel the event
-    int a = jdbc.update("UPDATE report SET Status='approved' WHERE ReportID=?", reportId);
-    int b = jdbc.update("UPDATE event SET Status='cancelled' WHERE EventID=? AND Status='active'", eventId);
+        int a = jdbc.update("UPDATE report SET Status='approved' WHERE ReportID=?", reportId);
+        int b = jdbc.update("UPDATE event SET Status='cancelled' WHERE EventID=? AND Status='active'", eventId);
 
-        // Notify organiser that their event was cancelled by admin action
+        // Gather RSVP userIds BEFORE deleting RSVPs so we can notify them
+        java.util.List<Long> rsvpUserIds = java.util.Collections.emptyList();
+        try {
+            rsvpUserIds = jdbc.query(
+                "SELECT UserID FROM rsvp WHERE EventID = ?",
+                ps -> ps.setInt(1, eventId),
+                (rs, i) -> {
+                    java.lang.Object o = rs.getObject("UserID");
+                    return (o instanceof java.lang.Number) ? ((java.lang.Number) o).longValue() : null;
+                }
+            );
+        } catch (Exception ignored) { /* optional */ }
+
+        // Un-RSVP all users from this event (cleanup any existing RSVPs)
+        try {
+            jdbc.update("DELETE FROM rsvp WHERE EventID = ?", eventId);
+        } catch (Exception ignoredRsvp) {
+            // best-effort cleanup; do not fail moderation if this fails
+        }
+
+        // Notify organiser and any RSVP'd users that the event was cancelled
         try {
             java.util.Map<String,Object> row = jdbc.queryForMap(
                 "SELECT Name AS name, Organiser AS organiser FROM event WHERE EventID = ?",
@@ -121,6 +141,21 @@ public class ReportRepository {
                     "INSERT INTO notification (Type, Message, UserID) VALUES (?, ?, ?)",
                     "event_deleted", msg, organiserId
                 );
+            }
+
+            // Notify all users who had RSVPs that their RSVP was removed due to cancellation
+            if (rsvpUserIds != null && !rsvpUserIds.isEmpty()) {
+                String attendeeMsg = eventName != null
+                    ? "The event '" + eventName + "' was cancelled by admin and your RSVP has been removed."
+                    : "An event you RSVPed to was cancelled by admin and your RSVP has been removed.";
+                for (Long uid : rsvpUserIds) {
+                    if (uid != null) {
+                        jdbc.update(
+                            "INSERT INTO notification (Type, Message, UserID) VALUES (?, ?, ?)",
+                            "event_deleted", attendeeMsg, uid
+                        );
+                    }
+                }
             }
         } catch (Exception ignore) {
             // Best-effort notification; do not fail moderation action on notify issues
@@ -170,6 +205,70 @@ public class ReportRepository {
                             "club_deleted", msg, uid
                         );
                     }
+                }
+            }
+
+            // Notify non-organiser members they were removed because the club was deleted
+            try {
+                java.util.List<Long> memberIds = jdbc.query(
+                    "SELECT UserID FROM userclub WHERE ClubID = ? AND (Status <> 'organiser' OR Status IS NULL)",
+                    ps -> ps.setInt(1, clubId),
+                    (rs, i) -> {
+                        java.lang.Object o = rs.getObject("UserID");
+                        return (o instanceof java.lang.Number) ? ((java.lang.Number) o).longValue() : null;
+                    }
+                );
+                if (memberIds != null && !memberIds.isEmpty()) {
+                    String memberMsg = clubName != null
+                        ? "The club '" + clubName + "' was deleted by admin and you were removed from the club."
+                        : "A club you were a member of was deleted by admin and you were removed.";
+                    for (Long uid : memberIds) {
+                        if (uid != null) {
+                            jdbc.update(
+                                "INSERT INTO notification (Type, Message, UserID) VALUES (?, ?, ?)",
+                                "club_deleted", memberMsg, uid
+                            );
+                        }
+                    }
+                }
+            } catch (Exception ignoredMembers) { /* optional */ }
+
+            // Remove all memberships for this club so users are no longer in it
+            try {
+                jdbc.update("DELETE FROM userclub WHERE ClubID = ?", clubId);
+            } catch (Exception ignoredMemberships) {
+                // best-effort; do not fail moderation if cleanup fails
+            }
+
+            // Remove organiser badge for this club from users (badge created as "Organiser of <ClubName>")
+            if (clubName != null && !clubName.isBlank()) {
+                try {
+                    Long badgeId = null;
+                    try {
+                        badgeId = jdbc.queryForObject(
+                            "SELECT BadgeID FROM badge WHERE Name = ?",
+                            Long.class,
+                            "Organiser of " + clubName
+                        );
+                    } catch (Exception ignoredFindBadge) {
+                        // badge not found—nothing to remove
+                    }
+                    if (badgeId != null) {
+                        jdbc.update("DELETE FROM userbadge WHERE BadgeID = ?", badgeId);
+                        // Optionally remove the badge itself if no one has it anymore
+                        try {
+                            Integer cnt = jdbc.queryForObject(
+                                "SELECT COUNT(*) FROM userbadge WHERE BadgeID = ?",
+                                Integer.class,
+                                badgeId
+                            );
+                            if (cnt != null && cnt == 0) {
+                                jdbc.update("DELETE FROM badge WHERE BadgeID = ?", badgeId);
+                            }
+                        } catch (Exception ignoredCleanup) { /* optional */ }
+                    }
+                } catch (Exception ignoredBadges) {
+                    // best-effort; do not fail moderation if cleanup fails
                 }
             }
         } catch (Exception ignore) {
