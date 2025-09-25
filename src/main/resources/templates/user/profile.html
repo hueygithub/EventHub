@@ -136,7 +136,10 @@
   <nav class="profile-tabs">
     <div class="profile-container tabs">
       <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
-      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">Notifications</a>
+      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">
+        Notifications
+        <span class="badge rounded-pill text-bg-primary ms-1" th:text="${notificationCount}">0</span>
+      </a>
     </div>
   </nav>
 

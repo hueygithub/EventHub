@@ -80,6 +80,10 @@ public class ProfileController {
         var userTags = tagRepo.findNamesByUserId(userId);
         model.addAttribute("userTags", userTags != null ? userTags : List.of());
 
+    // Add notification count for tab badge
+    int notificationCount = notificationRepo.countByUser(userId);
+    model.addAttribute("notificationCount", notificationCount);
+
     // Add all clubs for organizer dropdown (used in profile.html)
     model.addAttribute("allClubs", clubRepo.findAll());
 

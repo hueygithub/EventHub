@@ -41,4 +41,16 @@ public class NotificationRepository {
     public void create(String type, String message, long userId) {
         jdbc.update("INSERT INTO notification (Type, Message, UserID) VALUES (?, ?, ?)", type, message, userId);
     }
+
+    /**
+     * Returns count of notifications for a user.
+     */
+    public int countByUser(long userId) {
+        Integer n = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM notification WHERE UserID = ?",
+            Integer.class,
+            userId
+        );
+        return n == null ? 0 : n;
+    }
 }
