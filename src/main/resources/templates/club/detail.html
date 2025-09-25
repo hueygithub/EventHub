@@ -38,7 +38,7 @@
         <form th:if="${userId != null and !isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
           <button type="submit" class="btn btn-success me-2">Join Club</button>
         </form>
-        <form th:if="${userId != null and isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
+  <form th:if="${userId != null and isMember and !isOrganizer}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
           <button type="submit" class="btn btn-outline-danger me-2">Leave Club</button>
         </form>
         <a class="btn btn-success me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>

@@ -21,9 +21,9 @@ public class NotificationRepository {
      */
     public List<Map<String, Object>> listByUser(long userId) {
         String sql = """
-            SELECT NotificationID, Type, Message
+            SELECT NotificationID, Type, Message, Status
             FROM notification
-            WHERE UserID = ?
+            WHERE UserID = ? AND Status = 'visible'
             ORDER BY NotificationID DESC
             """;
         return jdbc.query(sql, ps -> ps.setLong(1, userId), (rs, i) -> {
@@ -31,6 +31,7 @@ public class NotificationRepository {
             m.put("notificationId", rs.getInt("NotificationID"));
             m.put("type", rs.getString("Type"));
             m.put("message", rs.getString("Message"));
+            m.put("status", rs.getString("Status"));
             return m;
         });
     }
@@ -47,7 +48,7 @@ public class NotificationRepository {
      */
     public int countByUser(long userId) {
         Integer n = jdbc.queryForObject(
-            "SELECT COUNT(*) FROM notification WHERE UserID = ?",
+            "SELECT COUNT(*) FROM notification WHERE UserID = ? AND Status = 'visible'",
             Integer.class,
             userId
         );
@@ -58,9 +59,9 @@ public class NotificationRepository {
      * Deletes a single notification for the specified user.
      * Returns the number of rows affected (0 if none).
      */
-    public int deleteForUser(long userId, int notificationId) {
+    public int acknowledge(long userId, int notificationId) {
         return jdbc.update(
-            "DELETE FROM notification WHERE NotificationID = ? AND UserID = ?",
+            "UPDATE notification SET Status='acknowledged' WHERE NotificationID = ? AND UserID = ? AND Status = 'visible'",
             notificationId, userId
         );
     }

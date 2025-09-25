@@ -133,11 +133,10 @@ public class ProfileController {
         if (userId == null) {
             return ResponseEntity.status(401).body("Unauthorized");
         }
-        int deleted = notificationRepo.deleteForUser(userId, notificationId);
-        // Ask client to refresh count and possibly the list
+        int updated = notificationRepo.acknowledge(userId, notificationId);
         return ResponseEntity.ok()
             .header("HX-Trigger", "notifications-updated")
-            .body(deleted > 0 ? "OK" : "Not Found");
+            .body(updated > 0 ? "OK" : "Not Found");
     }
 
     /**

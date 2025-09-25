@@ -162,6 +162,7 @@ CREATE TABLE report (
 CREATE TABLE notification (
     NotificationID INT AUTO_INCREMENT PRIMARY KEY,
     Type VARCHAR(50),
+    Status ENUM('visible','acknowledged','revoked') DEFAULT 'visible',
     Message TEXT,
     UserID BIGINT,
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE

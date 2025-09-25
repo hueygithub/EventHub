@@ -229,7 +229,7 @@ public class ClubRepository {
                 SELECT c.ClubID, c.Name, c.Description, c.ImageURL
                 FROM userclub uc
                 JOIN club c ON c.ClubID = uc.ClubID
-                WHERE uc.UserID = ?
+                WHERE uc.UserID = ? and uc.Status = 'member' AND c.Status = 'active'
                 ORDER BY c.Name
             """;
         return jdbc.query(sql, (rs, i) -> {
@@ -253,6 +253,18 @@ public class ClubRepository {
         Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
         return count != null && count > 0;
     }
+
+        /**
+         * Checks if a user is an organiser of a club (Status = 'organiser').
+         * @param userId User ID
+         * @param clubId Club ID
+         * @return true if user is organiser, false otherwise
+         */
+        public boolean isUserOrganizerOfClub(Long userId, int clubId) {
+            String sql = "SELECT COUNT(*) FROM userclub WHERE UserID = ? AND ClubID = ? AND Status = 'organiser'";
+            Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
+            return count != null && count > 0;
+        }
 
     /**
      * Adds a user to a club (sets status to 'member').

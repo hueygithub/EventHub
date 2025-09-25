@@ -251,11 +251,18 @@
         <h2 class="section-title">Notifications</h2>
         <div class="box">
           <ul class="notif-list list-group" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
-            <li class="list-group-item d-flex align-items-start justify-content-between" th:each="n : ${notifications}">
+            <li class="list-group-item d-flex align-items-start justify-content-between" th:each="n : ${notifications}" th:id="${'notif-' + n.notificationId}">
               <div class="me-3 flex-grow-1">
                 <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
                 <span th:text="${n.message}">Message</span>
               </div>
+              <button class="btn btn-sm btn-outline-success"
+                      th:attr="hx-post=@{'/profile/notifications/' + ${n.notificationId} + '/ack'}"
+                      hx-target="closest li"
+                      hx-swap="delete"
+                      title="Acknowledge and hide">
+                Acknowledge
+              </button>
             </li>
           </ul>
           <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>

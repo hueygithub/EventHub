@@ -181,6 +181,8 @@ public class ClubController {
 
         boolean isMember = (userId != null) && clubService.isUserMemberOfClub(userId, id);
         model.addAttribute("isMember", isMember);
+    boolean isOrganizer = (userId != null) && clubService.isUserOrganizerOfClub(userId, id);
+    model.addAttribute("isOrganizer", isOrganizer);
 
         model.addAttribute("clubEvents", clubEventService.getUpcomingEventsForClub(id));
         return "club/detail";
