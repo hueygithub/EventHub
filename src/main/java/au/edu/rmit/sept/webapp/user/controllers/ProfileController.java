@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpSession;
 
@@ -124,19 +125,34 @@ public class ProfileController {
 
     /**
      * POST: acknowledge (delete) a notification for the current user.
-     * Returns 200 and triggers HTMX client to update UI.
+     * After success, instruct HTMX to redirect to the overview tab.
      */
     @PostMapping("/profile/notifications/{id}/ack")
-    public ResponseEntity<String> acknowledgeNotification(@PathVariable("id") int notificationId,
-                                                          HttpSession session) {
+    public Object acknowledgeNotification(@PathVariable("id") int notificationId,
+                                          HttpSession session,
+                                          @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
         Long userId = (Long) session.getAttribute("userId");
         if (userId == null) {
-            return ResponseEntity.status(401).body("Unauthorized");
+            return "redirect:/login";
         }
         int updated = notificationRepo.acknowledge(userId, notificationId);
-        return ResponseEntity.ok()
-            .header("HX-Trigger", "notifications-updated")
-            .body(updated > 0 ? "OK" : "Not Found");
+        if (updated > 0) {
+            // If HTMX request, return 204 + HX-Redirect; else standard redirect
+            if (hxRequest != null) {
+                return ResponseEntity.noContent()
+                    .header("HX-Trigger", "notifications-updated")
+                    .header("HX-Redirect", "/profile?tab=overview")
+                    .build();
+            }
+            return "redirect:/profile?tab=overview"; // normal form submission
+        }
+        // Not found: HTMX -> 404 with trigger; normal -> redirect back to notifications tab
+        if (hxRequest != null) {
+            return ResponseEntity.status(404)
+                .header("HX-Trigger", "notifications-updated")
+                .body("Not Found");
+        }
+        return "redirect:/profile?tab=notifications";
     }
 
     /**

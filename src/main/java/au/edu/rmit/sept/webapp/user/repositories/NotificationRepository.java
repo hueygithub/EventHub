@@ -60,9 +60,10 @@ public class NotificationRepository {
      * Returns the number of rows affected (0 if none).
      */
     public int acknowledge(long userId, int notificationId) {
-        return jdbc.update(
+    int rows = jdbc.update(
             "UPDATE notification SET Status='acknowledged' WHERE NotificationID = ? AND UserID = ? AND Status = 'visible'",
             notificationId, userId
         );
+        return rows;
     }
 }
