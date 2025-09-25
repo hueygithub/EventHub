@@ -1,62 +1,108 @@
+<!--
+  Club Detail Page
+  Displays club information, join/leave/report actions, and upcoming events.
+  Template: club/detail.html
+-->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+  <!-- Head: Meta, title, stylesheets, favicon -->
   <meta charset="UTF-8"/>
   <title th:text="${club.name}">Club Details</title>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
   <link rel="stylesheet" th:href="@{/css/nav.css}">
+  <link rel="stylesheet" th:href="@{/css/club-detail.css}" />
   <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
 </head>
 <body class="bg-light">
 
+<!-- Navbar section -->
+
 <div th:replace="~{common/navbar :: navbar}"></div>
 
+
+<!-- Main content: Club details, actions, and events -->
 <main class="container py-4">
-  <div class="card mb-4">
-    <img class="card-img-top"
-         th:src="${#strings.isEmpty(club.imageURL)} ? @{/images/club-placeholder.jpg} : ${club.imageURL}"
-         alt="club image"
-         referrerpolicy="no-referrer">
-    <div class="card-body">
-      <h2 class="card-title" th:text="${club.name}">Club Name</h2>
-      <p class="card-text" th:text="${club.description}">Club description...</p>
+  <!-- Club profile and actions -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-md-4 text-center">
+      <img class="club_profile rounded-circle shadow" style="width: 180px; height: 180px; object-fit: cover; border: 4px solid #fff; margin-top: -60px; background: #f8f9fa;"
+           th:src="${#strings.isEmpty(club.imageURL)} ? @{/images/club-placeholder.jpg} : ${club.imageURL}"
+           alt="club_profile" referrerpolicy="no-referrer">
+    </div>
+    <div class="col-md-8">
+      <h2 class="display-5 fw-bold mb-1" th:text="${club.name}">Club Name</h2>
+      <p class="lead text-muted mb-3" th:text="${club.description}">Club description...</p>
+      <div class="mb-2">
+        <form th:if="${userId != null and !isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
+          <button type="submit" class="btn btn-success me-2">Join Club</button>
+        </form>
+  <form th:if="${userId != null and isMember and !isOrganizer}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
+          <button type="submit" class="btn btn-outline-danger me-2">Leave Club</button>
+        </form>
+        <a class="btn btn-success me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+        <button type="button" class="btn btn-outline-warning me-2" th:if="${userId != null}" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
+        <a class="btn btn-outline-warning me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
+        <a class="btn btn-secondary" th:href="@{/clubs}">Back to Clubs</a>
+      </div>
     </div>
   </div>
 
-  <a class="btn btn-secondary" th:href="@{/clubs}">Back to Clubs</a>
-
-  <!-- Report Club -->
-  <div class="mt-3">
-    <!-- Logged-in: open modal -->
-    <button type="button"
-            class="btn btn-outline-warning"
-            th:if="${userId != null}"
-            data-bs-toggle="modal"
-            data-bs-target="#reportClubModal">
-      Report Club
-    </button>
-
-    <!-- Guest: go to login then back to this club page -->
-    <a class="btn btn-outline-warning"
-       th:if="${userId == null}"
-       th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">
-      Report Club
-    </a>
+  <!-- About us and Past Event Galleries -->
+  <div class="row mb-4">
+    <div class="col-md-6 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title mb-2">About us</h5>
+          <p class="card-text" th:text="${club.description}">Club description...</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6 mb-3">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title mb-2">Past Event Galleries</h5>
+          <p class="card-text">Coming soon...</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Join Club -->
-  <div class="mt-3">
-    <form th:if="${userId != null and !isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
-      <button type="submit" class="btn btn-success">Join Club</button>
-    </form>
-    <form th:if="${userId != null and isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
-      <button type="submit" class="btn btn-outline-danger">Leave Club</button>
-    </form>
-    <a class="btn btn-success" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+  <!-- Upcoming Events section -->
+  <div class="mb-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-2">Upcoming Events</h5>
+        <div th:if="${clubEvents != null and !#lists.isEmpty(clubEvents)}">
+          <div class="row g-3">
+            <div class="col-12 col-md-6 col-lg-4" th:each="e : ${clubEvents}">
+              <a class="text-decoration-none text-reset d-block" th:href="@{/events/{id}(id=${e.eventId})}">
+                <div class="card h-100 shadow-sm">
+                  <div class="ratio ratio-16x9">
+                    <img th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+                         th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                         class="w-100 h-100 object-cover" alt="event" referrerpolicy="no-referrer" />
+                  </div>
+                  <div class="card-body py-2">
+                    <div class="small text-muted" th:text="${#temporals.format(e.date, 'EEE, d MMM')}">Date</div>
+                    <div class="fw-semibold text-truncate" th:text="${e.name}">Event Name</div>
+                    <div class="small text-muted text-truncate" th:text="${e.location}">Location</div>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div th:if="${clubEvents == null or #lists.isEmpty(clubEvents)}">
+          <p class="card-text">No upcoming events for this club.</p>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Report Modal -->
+
+  <!-- Report Modal: Report a club -->
   <div class="modal fade" id="reportClubModal" tabindex="-1" aria-labelledby="reportClubModalLabel" aria-hidden="true">
     <div class="modal-dialog">
       <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/report'}">
@@ -77,6 +123,7 @@
   </div>
 </main>
 
+<!-- Scripts -->
 <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

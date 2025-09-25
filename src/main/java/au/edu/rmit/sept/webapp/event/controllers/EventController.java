@@ -1,6 +1,11 @@
 
-package au.edu.rmit.sept.webapp.event.controllers;
 
+/**
+ * Controller for handling event-related web requests, including listing, searching,
+ * viewing details, RSVPing/un-RSVPing, and ticket management for events.
+ * Maps to /events endpoints and provides API for event suggestions.
+ */
+package au.edu.rmit.sept.webapp.event.controllers;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
@@ -8,8 +13,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.http.MediaType;
+import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,10 +36,23 @@ public class EventController {
     private final EventService service;
     private final RsvpService rsvpService;
 
+
+    /**
+     * Constructs an EventController with required services.
+     * @param service EventService for event operations
+     * @param rsvpService RsvpService for RSVP operations
+     */
     public EventController(EventService service, RsvpService rsvpService) {
         this.service = service;
         this.rsvpService = rsvpService;
     }
+
+    /**
+     * Handles POST request to un-RSVP the current user from an event.
+     * @param id Event ID
+     * @param session HTTP session for user authentication
+     * @return Redirect to profile overview
+     */
     @PostMapping("/events/{id}/unrsvp")
     public String unrsvpEvent(@PathVariable int id, HttpSession session) {
         Object userIdObj = session.getAttribute("userId");
@@ -50,14 +68,32 @@ public class EventController {
         return "redirect:/profile?tab=overview";
     }
 
-    // landing page at "/"
+
+    /**
+     * Handles GET request for the landing page ("/").
+     * Shows trending events.
+     * @param model Model for view attributes
+     * @return View name for landing page
+     */
     @GetMapping("/")
     public String landing(Model model) {
         model.addAttribute("trending", service.getTrendingEvents(9));
         return "landing/landing";
     }
 
-    // list + search 
+
+    /**
+     * Handles GET request to list and search events.
+     * Supports filtering by query, category, price, and dates.
+     * @param q Optional search query
+     * @param category Optional category filter
+     * @param price Optional price filter
+     * @param dates Optional date filter
+     * @param userId Optional user ID (uses session if not provided)
+     * @param model Model for view attributes
+     * @param session HTTP session for user authentication
+     * @return View name for event list
+     */
     @GetMapping({"/events"})
     public String listEvents(
             @RequestParam(required = false) String q,
@@ -68,7 +104,6 @@ public class EventController {
             Model model,
             HttpSession session) {
 
-        // Use session userId if not provided
         // Use session userId if not provided
         Integer resolvedUserId = userId;
         if (resolvedUserId == null) {
@@ -83,14 +118,9 @@ public class EventController {
         }
 
         // allow null for guests; service must tolerate it
-        var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
-        model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
-
-        
-
-        // highlighted first (top of page)
-        model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
-        model.addAttribute("searchContext", "events");
+    var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
+    model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
+    model.addAttribute("searchContext", "events");
 
         // the standard search grid below
         var events = service.searchEvents(q, category, price, dates);
@@ -104,6 +134,16 @@ public class EventController {
         return "event/event";
     }
 
+
+    /**
+     * Handles GET request to show details for a specific event.
+     * Sets RSVP status and prepares sharing information.
+     * @param id Event ID
+     * @param model Model for view attributes
+     * @param request HTTP servlet request (for building share URL)
+     * @param session HTTP session for user authentication
+     * @return View name for event detail
+     */
     @GetMapping("/events/{id}")
     public String eventDetail(@PathVariable int id, Model model, HttpServletRequest request, HttpSession session) {
         var vm = service.getEventDetail(id);
@@ -142,56 +182,44 @@ public class EventController {
         return "event/detail";
     }
 
+
+    /**
+     * API endpoint to suggest events for autocomplete/search.
+     * @param q Search query string
+     * @return List of event suggestions as DTOs
+     */
     @GetMapping(value = "/api/events/suggest", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<EventSuggestDTO> suggest(@org.springframework.web.bind.annotation.RequestParam("q") String q) {
         return service.searchEvents(q, 6).stream().map(EventSuggestDTO::from).toList();
     }
 
+
+    /**
+     * Handles GET request for the tickets page.
+     * Shows upcoming and past events for the current user.
+     * @param model Model for view attributes
+     * @param session HTTP session for user authentication
+     * @return View name for tickets page
+     */
     @GetMapping("/tickets")
-    public String ticketPage(Model model) {
-        // TEMP DUMMY DATA
-        List<Map<String, Object>> upcomingEvents = new ArrayList<>();
+    public String ticketPage(Model model, HttpSession session) {
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Long l) userId = l;
+        else if (userIdObj instanceof Integer i) userId = i.longValue();
+        else if (userIdObj instanceof String s) {
+            try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
 
-        Map<String, Object> e1 = new HashMap<>();
-        e1.put("name", "Spring Festival 2025");
-        e1.put("ticketType", "Member Concession x 2");
-        e1.put("dateTime", "Saturday, 21 September 2025, 6:00 PM - 9:00 PM");
-        e1.put("location", "RMIT City Campus, Building 80");
-        e1.put("image", "/images/city.jpg");
-        e1.put("qrCode", "/images/qr_code.svg");
-        upcomingEvents.add(e1);
-
-        Map<String, Object> e2 = new HashMap<>();
-        e2.put("name", "Tech Club Hackathon");
-        e2.put("ticketType", "General Admission x 1");
-        e2.put("dateTime", "Monday, 30 September 2025, 9:00 AM - 6:00 PM");
-        e2.put("location", "Innovation Hub, Building 12");
-        e2.put("image", "/images/city.jpg");
-        e2.put("qrCode", "/images/qr_code.svg");
-        upcomingEvents.add(e2);
-
-        // Dummy Past Events
-        List<Map<String, Object>> pastEvents = new ArrayList<>();
-
-        Map<String, Object> p1 = new HashMap<>();
-        p1.put("name", "Winter Networking Night");
-        p1.put("dateTime", "Friday, 5 July 2025, 7:00 PM - 10:00 PM");
-        p1.put("location", "Building 16, Level 7 Rooftop");
-        p1.put("image", "/images/city.jpg");
-        pastEvents.add(p1);
-
-        Map<String, Object> p2 = new HashMap<>();
-        p2.put("name", "Cultural Food Fair");
-        p2.put("dateTime", "Wednesday, 12 June 2025, 12:00 PM - 3:00 PM");
-        p2.put("location", "Student Lawn, RMIT");
-        p2.put("image", "/images/city.jpg");
-        pastEvents.add(p2);
-
-        // Add to model
+        List<EventModel> upcomingEvents = List.of();
+        List<EventModel> pastEvents = List.of();
+        if (userId != null) {
+            upcomingEvents = service.getUpcomingEventsForUser(userId);
+            pastEvents = service.getPastEventsForUser(userId);
+        }
         model.addAttribute("upcomingEvents", upcomingEvents);
         model.addAttribute("pastEvents", pastEvents);
-
         return "event/tickets";
     }
 }

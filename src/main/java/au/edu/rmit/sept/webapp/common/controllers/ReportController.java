@@ -1,3 +1,8 @@
+
+/**
+ * Controller for handling event report submissions by users.
+ * Allows users to report events for moderation or review.
+ */
 package au.edu.rmit.sept.webapp.common.controllers;
 
 import jakarta.servlet.http.HttpSession;
@@ -12,10 +17,25 @@ import jakarta.servlet.http.HttpSession;
 public class ReportController {
     private final ReportService reportService;
 
+
+    /**
+     * Constructs a ReportController with the required ReportService.
+     * @param reportService Service for handling event reports
+     */
     public ReportController(ReportService reportService) {
         this.reportService = reportService;
     }
 
+
+    /**
+     * Handles POST request to report an event for a given reason.
+     * Checks user authentication and saves the report.
+     * @param eventId Event ID being reported
+     * @param reason Reason for reporting the event
+     * @param session HTTP session for user authentication
+     * @param redirectAttributes Redirect attributes for flash messages
+     * @return Redirect to event detail or login page
+     */
     @PostMapping("/events/{eventId}/report")
     public String reportEvent(
             @PathVariable int eventId,

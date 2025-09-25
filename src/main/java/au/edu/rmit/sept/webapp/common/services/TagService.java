@@ -1,6 +1,6 @@
 package au.edu.rmit.sept.webapp.common.services;
 
-import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

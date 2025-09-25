@@ -1,6 +1,18 @@
+<!--
+  User Interests/Preferences Page
+  Allows users to select and save their preferred topics/tags.
+  Template: user/interests.html
+-->
+<!--
+  User Interests/Preferences Page
+  Allows users to select and save their preferred topics/tags.
+  Template: user/interests.html
+-->
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <!-- Head: Meta, title, stylesheets, favicon -->
+    <!-- Head: Meta, title, stylesheets, favicon -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Select Your Preferences</title>
@@ -8,13 +20,18 @@
     <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
   </head>
   <body>
+    <!-- Background and container -->
+    <!-- Background and container -->
     <div class="background-image"></div>
     <div class="login-container">
       <h1>Choose Your Preferences</h1>
+      <!-- Preferences form -->
       <form th:action="@{/preferences}" method="post">
         <div class="input-group">
           <label>Select the topics you like (optional):</label>
           <div class="tag-buttons">
+            <!-- Tag selection checkboxes -->
+            <!-- Tag selection checkboxes -->
             <label th:each="tag : ${tags}" class="tag" style="position:relative; cursor:pointer;">
               <input type="checkbox" name="selectedTags"
                      th:value="${tag.id}"
@@ -26,7 +43,8 @@
         <button type="submit" class="login-button">Save Preferences</button>
       </form>
     </div>
-    <script>
+  <!-- Tag selection script -->
+  <script>
       // Toggle .selected class on tag label when checkbox is checked
       document.querySelectorAll('.tag-buttons label.tag').forEach(label => {
         const checkbox = label.querySelector('input[type="checkbox"]');

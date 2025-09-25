@@ -1,3 +1,7 @@
+
+/**
+ * Service for handling Stripe payment integration and checkout session creation.
+ */
 package au.edu.rmit.sept.webapp.common.services;
 
 import com.stripe.Stripe;
@@ -9,10 +13,25 @@ import org.springframework.stereotype.Service;
 @Service
 public class PaymentService {
 
+
+    /**
+     * Constructs a PaymentService and sets the Stripe API key.
+     * @param secretKey Stripe secret API key from configuration
+     */
     public PaymentService(@Value("${stripe.secret.key}") String secretKey) {
         Stripe.apiKey = secretKey;
     }
 
+
+    /**
+     * Creates a Stripe checkout session for an event payment.
+     * @param eventName Name of the event
+     * @param amountCents Amount in cents (AUD)
+     * @param successUrl URL to redirect to on successful payment
+     * @param cancelUrl URL to redirect to if payment is cancelled
+     * @return The Stripe checkout session URL
+     * @throws Exception if session creation fails
+     */
     public String createCheckoutSession(String eventName, long amountCents, String successUrl, String cancelUrl) throws Exception {
         SessionCreateParams params =
             SessionCreateParams.builder()
