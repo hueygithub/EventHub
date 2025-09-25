@@ -13,7 +13,11 @@ import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpSession;
 
@@ -116,5 +120,35 @@ public class ProfileController {
         }
 
         return "user/profile"; // matches your template path
+    }
+
+    /**
+     * POST: acknowledge (delete) a notification for the current user.
+     * Returns 200 and triggers HTMX client to update UI.
+     */
+    @PostMapping("/profile/notifications/{id}/ack")
+    public ResponseEntity<String> acknowledgeNotification(@PathVariable("id") int notificationId,
+                                                          HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(401).body("Unauthorized");
+        }
+        int deleted = notificationRepo.deleteForUser(userId, notificationId);
+        // Ask client to refresh count and possibly the list
+        return ResponseEntity.ok()
+            .header("HX-Trigger", "notifications-updated")
+            .body(deleted > 0 ? "OK" : "Not Found");
+    }
+
+    /**
+     * GET: returns the current user's notification count as plain text.
+     * Useful for lightweight polling or HTMX triggers.
+     */
+    @GetMapping("/profile/notifications/count")
+    @ResponseBody
+    public String getNotificationCount(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) return "0";
+        return String.valueOf(notificationRepo.countByUser(userId));
     }
 }

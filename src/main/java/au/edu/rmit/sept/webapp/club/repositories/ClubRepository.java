@@ -38,6 +38,17 @@ public class ClubRepository {
     }
 
     /**
+     * Counts pending organizer requests.
+     */
+    public int countPendingOrganizers() {
+        Integer n = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM userclub WHERE Status = 'pendingorganiser'",
+            Integer.class
+        );
+        return n == null ? 0 : n;
+    }
+
+    /**
      * Updates the status of a userclub row.
      * @return number of rows updated
      */

@@ -25,7 +25,7 @@ public class NotificationRepository {
             FROM notification
             WHERE UserID = ?
             ORDER BY NotificationID DESC
-        """;
+            """;
         return jdbc.query(sql, ps -> ps.setLong(1, userId), (rs, i) -> {
             Map<String, Object> m = new HashMap<>();
             m.put("notificationId", rs.getInt("NotificationID"));
@@ -52,5 +52,16 @@ public class NotificationRepository {
             userId
         );
         return n == null ? 0 : n;
+    }
+
+    /**
+     * Deletes a single notification for the specified user.
+     * Returns the number of rows affected (0 if none).
+     */
+    public int deleteForUser(long userId, int notificationId) {
+        return jdbc.update(
+            "DELETE FROM notification WHERE NotificationID = ? AND UserID = ?",
+            notificationId, userId
+        );
     }
 }

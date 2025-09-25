@@ -38,11 +38,12 @@ public class AdminController {
         if (notAdmin(session)) return "redirect:/login";
 
         model.addAttribute("clubRequests", clubService.getPendingOrganizers());
-    // Stats
+        // Stats
     model.addAttribute("reportedClubs", reportService.countPendingClubReports());
     model.addAttribute("reportedEvents", reportService.countPendingEventReports());
     model.addAttribute("reportedUsers", 0);
     model.addAttribute("reportedComments", 0);
+        model.addAttribute("clubRequestsCount", clubService.getPendingOrganizers().size());
 
     // Pending Reports data for tables
     model.addAttribute("eventReports", reportService.getPendingEventReports());
@@ -85,6 +86,7 @@ public class AdminController {
         model.addAttribute("reportedEvents", reportService.countPendingEventReports());
         model.addAttribute("reportedUsers", 0);
         model.addAttribute("reportedComments", 0);
+        model.addAttribute("clubRequestsCount", clubService.getPendingOrganizers().size());
         return "admin/fragments :: stats";
     }
 

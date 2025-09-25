@@ -5,6 +5,15 @@
   <div th:fragment="stats" id="stats">
     <div class="row mb-4 text-center">
       <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100" style="background:#eaf7ea;">
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">Club Requests</div>
+            <div class="display-6 fw-bold" th:text="${clubRequestsCount}">0</div>
+            <i class="bi bi-people fs-3"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
         <div class="card shadow-sm h-100" style="background:#ede6fa;">
           <div class="card-body">
             <div class="mb-2 fw-semibold">Reported Clubs</div>
