@@ -286,4 +286,32 @@ public class ClubRepository {
     String sql = "DELETE FROM userclub WHERE UserID = ? AND ClubID = ?";
         return jdbc.update(sql, userId, clubId) > 0;
     }
+
+    /**
+     * Returns active clubs for which the given user is NOT already an organiser
+     * and does NOT currently have a pending organiser request.
+     * (Excludes clubs where userclub.Status in ('organiser','pendingorganiser')).
+     */
+    public List<ClubModel> findActiveClubsUserNotOrganizer(long userId) {
+        String sql = """
+            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            FROM club c
+            WHERE c.Status = 'active'
+              AND NOT EXISTS (
+                  SELECT 1 FROM userclub uc
+                  WHERE uc.ClubID = c.ClubID
+                    AND uc.UserID = ?
+                    AND (uc.Status = 'organiser' OR uc.Status = 'pendingorganiser')
+              )
+            ORDER BY c.Name ASC
+            """;
+        return jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        }, userId);
+    }
 }

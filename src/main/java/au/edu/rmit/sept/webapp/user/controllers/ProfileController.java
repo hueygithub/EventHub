@@ -89,8 +89,8 @@ public class ProfileController {
     int notificationCount = notificationRepo.countByUser(userId);
     model.addAttribute("notificationCount", notificationCount);
 
-    // Add all clubs for organizer dropdown (used in profile.html)
-    model.addAttribute("allClubs", clubRepo.findAll());
+    // Add only clubs user can request organiser role for (exclude already organiser or pending)
+    model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
 
         if ("overview".equals(tab)) {
             model.addAttribute("badges", badgeRepo.findByUserId(userId));
