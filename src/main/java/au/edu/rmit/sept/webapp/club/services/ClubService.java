@@ -4,6 +4,7 @@ import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.club.models.PendingOrganizerRequest;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,11 +16,14 @@ public class ClubService {
 
     private final ClubRepository clubRepository;
     private final UserClubRepository userClubRepository;
+    private final NotificationRepository notificationRepository; // added
 
     public ClubService(ClubRepository clubRepository,
-                       UserClubRepository userClubRepository) {
+                       UserClubRepository userClubRepository,
+                       NotificationRepository notificationRepository) { // added param
         this.clubRepository = clubRepository;
         this.userClubRepository = userClubRepository;
+        this.notificationRepository = notificationRepository; // assign
     }
 
     /* ------------------------- Pending organiser requests ------------------------- */
@@ -40,12 +44,10 @@ public class ClubService {
     /** Approve: set userclub.status -> 'organiser' and (optionally) activate club if pending. */
     @Transactional
     public void approveOrganizer(Long userId, int clubId) {
-        // Upsert membership to organiser (handles insert or update reliably)
         clubRepository.addUserToClubWithStatus(userId, clubId, "organiser");
-        // Activate club if it was pending
         clubRepository.updateClubStatusIfPending(clubId, "active");
-        // Award organiser badge
         clubRepository.awardOrganizerBadge(userId, clubId);
+        // (Optional) could notify approval later if desired
     }
 
     /** Reject: delete pending row; if nothing deleted, fall back to 'member'. */
@@ -55,6 +57,16 @@ public class ClubService {
         if (deleted == 0) {
             clubRepository.updateUserclubStatus(userId, clubId, "member");
         }
+        // Create a notification to inform the user of rejection
+        // Fetch club name for a clearer message (lightweight query)
+        String clubName = null;
+        try {
+            clubName = clubRepository.findById(clubId) != null ? clubRepository.findById(clubId).getName() : null;
+        } catch (Exception ignored) { }
+        String message = clubName == null ?
+                "Your organiser request was rejected." :
+                "Your request to become organiser for '" + clubName + "' was rejected.";
+        notificationRepository.create("organiser_rejected", message, userId);
     }
 
     /* ------------------------------ Club creation & organiser requests ------------------------------ */
@@ -74,12 +86,21 @@ public class ClubService {
     /** Unenrol user from club. */
     public boolean unenrollClub(Long userId, int clubId) {
         if (userId == null) return false;
+        // Prevent organisers from leaving their club to avoid orphaning organiser role
+        if (clubRepository.isUserOrganizerOfClub(userId, clubId)) {
+            return false; // block
+        }
         return clubRepository.removeUserFromClub(userId, clubId);
     }
 
     /** Check if user is a member of a club. */
     public boolean isUserMemberOfClub(Long userId, int clubId) {
         return clubRepository.isUserMemberOfClub(userId, clubId);
+    }
+
+    /** Check if user is an organiser of a club. */
+    public boolean isUserOrganizerOfClub(Long userId, int clubId) {
+        return clubRepository.isUserOrganizerOfClub(userId, clubId);
     }
 
     /** Join club if not already a member. */

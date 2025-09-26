@@ -13,7 +13,12 @@ import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import jakarta.servlet.http.HttpSession;
 
@@ -80,8 +85,12 @@ public class ProfileController {
         var userTags = tagRepo.findNamesByUserId(userId);
         model.addAttribute("userTags", userTags != null ? userTags : List.of());
 
-    // Add all clubs for organizer dropdown (used in profile.html)
-    model.addAttribute("allClubs", clubRepo.findAll());
+    // Add notification count for tab badge
+    int notificationCount = notificationRepo.countByUser(userId);
+    model.addAttribute("notificationCount", notificationCount);
+
+    // Add only clubs user can request organiser role for (exclude already organiser or pending)
+    model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
 
         if ("overview".equals(tab)) {
             model.addAttribute("badges", badgeRepo.findByUserId(userId));
@@ -112,5 +121,49 @@ public class ProfileController {
         }
 
         return "user/profile"; // matches your template path
+    }
+
+    /**
+     * POST: acknowledge (delete) a notification for the current user.
+     * After success, instruct HTMX to redirect to the overview tab.
+     */
+    @PostMapping("/profile/notifications/{id}/ack")
+    public Object acknowledgeNotification(@PathVariable("id") int notificationId,
+                                          HttpSession session,
+                                          @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        int updated = notificationRepo.acknowledge(userId, notificationId);
+        if (updated > 0) {
+            // If HTMX request, return 204 + HX-Redirect; else standard redirect
+            if (hxRequest != null) {
+                return ResponseEntity.noContent()
+                    .header("HX-Trigger", "notifications-updated")
+                    .header("HX-Redirect", "/profile?tab=overview")
+                    .build();
+            }
+            return "redirect:/profile?tab=overview"; // normal form submission
+        }
+        // Not found: HTMX -> 404 with trigger; normal -> redirect back to notifications tab
+        if (hxRequest != null) {
+            return ResponseEntity.status(404)
+                .header("HX-Trigger", "notifications-updated")
+                .body("Not Found");
+        }
+        return "redirect:/profile?tab=notifications";
+    }
+
+    /**
+     * GET: returns the current user's notification count as plain text.
+     * Useful for lightweight polling or HTMX triggers.
+     */
+    @GetMapping("/profile/notifications/count")
+    @ResponseBody
+    public String getNotificationCount(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) return "0";
+        return String.valueOf(notificationRepo.countByUser(userId));
     }
 }

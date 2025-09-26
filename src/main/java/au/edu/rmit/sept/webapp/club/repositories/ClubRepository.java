@@ -38,6 +38,17 @@ public class ClubRepository {
     }
 
     /**
+     * Counts pending organizer requests.
+     */
+    public int countPendingOrganizers() {
+        Integer n = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM userclub WHERE Status = 'pendingorganiser'",
+            Integer.class
+        );
+        return n == null ? 0 : n;
+    }
+
+    /**
      * Updates the status of a userclub row.
      * @return number of rows updated
      */
@@ -218,7 +229,7 @@ public class ClubRepository {
                 SELECT c.ClubID, c.Name, c.Description, c.ImageURL
                 FROM userclub uc
                 JOIN club c ON c.ClubID = uc.ClubID
-                WHERE uc.UserID = ?
+                WHERE uc.UserID = ? and uc.Status = 'member' AND c.Status = 'active'
                 ORDER BY c.Name
             """;
         return jdbc.query(sql, (rs, i) -> {
@@ -243,6 +254,18 @@ public class ClubRepository {
         return count != null && count > 0;
     }
 
+        /**
+         * Checks if a user is an organiser of a club (Status = 'organiser').
+         * @param userId User ID
+         * @param clubId Club ID
+         * @return true if user is organiser, false otherwise
+         */
+        public boolean isUserOrganizerOfClub(Long userId, int clubId) {
+            String sql = "SELECT COUNT(*) FROM userclub WHERE UserID = ? AND ClubID = ? AND Status = 'organiser'";
+            Integer count = jdbc.queryForObject(sql, Integer.class, userId, clubId);
+            return count != null && count > 0;
+        }
+
     /**
      * Adds a user to a club (sets status to 'member').
      * @param userId User ID
@@ -262,5 +285,33 @@ public class ClubRepository {
     public boolean removeUserFromClub(Long userId, int clubId) {
     String sql = "DELETE FROM userclub WHERE UserID = ? AND ClubID = ?";
         return jdbc.update(sql, userId, clubId) > 0;
+    }
+
+    /**
+     * Returns active clubs for which the given user is NOT already an organiser
+     * and does NOT currently have a pending organiser request.
+     * (Excludes clubs where userclub.Status in ('organiser','pendingorganiser')).
+     */
+    public List<ClubModel> findActiveClubsUserNotOrganizer(long userId) {
+        String sql = """
+            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            FROM club c
+            WHERE c.Status = 'active'
+              AND NOT EXISTS (
+                  SELECT 1 FROM userclub uc
+                  WHERE uc.ClubID = c.ClubID
+                    AND uc.UserID = ?
+                    AND (uc.Status = 'organiser' OR uc.Status = 'pendingorganiser')
+              )
+            ORDER BY c.Name ASC
+            """;
+        return jdbc.query(sql, (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            c.setImageURL(rs.getString("ImageURL"));
+            return c;
+        }, userId);
     }
 }

@@ -40,13 +40,25 @@
     <!-- Tabs -->
     <ul class="nav nav-tabs mb-3" id="adminTabs" role="tablist">
       <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="tab-requests" data-bs-toggle="tab" data-bs-target="#pane-requests" type="button" role="tab" aria-controls="pane-requests" aria-selected="true">Club Requests</button>
+        <button class="nav-link active" id="tab-requests" data-bs-toggle="tab" data-bs-target="#pane-requests" type="button" role="tab" aria-controls="pane-requests" aria-selected="true">
+          Club Requests
+          <span class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${clubRequests != null ? #lists.size(clubRequests) : 0}">0</span>
+        </button>
       </li>
       <li class="nav-item" role="presentation">
-        <button class="nav-link" id="tab-events" data-bs-toggle="tab" data-bs-target="#pane-events" type="button" role="tab" aria-controls="pane-events" aria-selected="false">Reported Events</button>
+  <button class="nav-link" id="tab-events" data-bs-toggle="tab" data-bs-target="#pane-events" type="button" role="tab" aria-controls="pane-events" aria-selected="false">
+    Reported Events
+    <span class="badge rounded-pill text-bg-primary ms-2"
+    th:text="${eventReports != null ? #lists.size(eventReports) : 0}">0</span>
+  </button>
       </li>
       <li class="nav-item" role="presentation">
-        <button class="nav-link" id="tab-clubs" data-bs-toggle="tab" data-bs-target="#pane-clubs" type="button" role="tab" aria-controls="pane-clubs" aria-selected="false">Reported Clubs</button>
+  <button class="nav-link" id="tab-clubs" data-bs-toggle="tab" data-bs-target="#pane-clubs" type="button" role="tab" aria-controls="pane-clubs" aria-selected="false">
+    Reported Clubs
+    <span class="badge rounded-pill text-bg-primary ms-2"
+    th:text="${clubReports != null ? #lists.size(clubReports) : 0}">0</span>
+  </button>
       </li>
     </ul>
 

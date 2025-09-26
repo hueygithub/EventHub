@@ -162,6 +162,7 @@ CREATE TABLE IF NOT EXISTS `report` (
 CREATE TABLE IF NOT EXISTS `notification` (
     `NotificationID` INT AUTO_INCREMENT PRIMARY KEY,
     `Type` VARCHAR(50),
+    `Status` VARCHAR(15) DEFAULT 'visible',
     `Message` TEXT,
     `UserID` INT,
     FOREIGN KEY (`UserID`) REFERENCES `users`(`UserID`) ON DELETE CASCADE
@@ -326,6 +327,7 @@ CREATE TABLE IF NOT EXISTS `report` (
 CREATE TABLE IF NOT EXISTS `notification` (
     `NotificationID` INT AUTO_INCREMENT PRIMARY KEY,
     `Type` VARCHAR(50),
+    `Status` VARCHAR(15) DEFAULT 'visible',
     `Message` TEXT,
     `UserID` INT,
     FOREIGN KEY (`UserID`) REFERENCES `users`(`UserID`) ON DELETE CASCADE

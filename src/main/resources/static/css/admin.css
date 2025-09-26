@@ -56,3 +56,13 @@ table th, table td {
 @media (max-width: 576px) {
   .display-6 { font-size: 1.75rem; }
 }
+
+/* Tabs: keep text black (override Bootstrap blue) */
+.nav-tabs .nav-link {
+  color: #000 !important;
+}
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+  color: #000 !important;
+}

@@ -18,6 +18,9 @@
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/landing.css}">
   <link rel="stylesheet" th:href="@{/css/profile.css}">
+  <!-- CSRF meta (for HTMX) -->
+  <meta th:if="${_csrf != null}" th:name="_csrf" th:content="${_csrf.token}"/>
+  <meta th:if="${_csrf != null}" th:name="_csrf_header" th:content="${_csrf.headerName}"/>
 </head>
 <body class="bg-white profile-page">
 
@@ -136,7 +139,17 @@
   <nav class="profile-tabs">
     <div class="profile-container tabs">
       <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
-      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">Notifications</a>
+      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">
+        Notifications
+        <span id="notif-count"
+              class="badge rounded-pill text-bg-primary ms-1"
+              th:text="${notificationCount}"
+              hx-get="/profile/notifications/count"
+              hx-trigger="notifications-updated from:body"
+              hx-swap="outerHTML">
+          0
+        </span>
+      </a>
     </div>
   </nav>
 
@@ -241,9 +254,15 @@
         <h2 class="section-title">Notifications</h2>
         <div class="box">
           <ul class="notif-list list-group" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
-            <li class="list-group-item d-flex align-items-start" th:each="n : ${notifications}">
-              <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
-              <span th:text="${n.message}">Message</span>
+            <li class="list-group-item d-flex align-items-start justify-content-between" th:each="n : ${notifications}" th:id="${'notif-' + n.notificationId}">
+              <div class="me-3 flex-grow-1">
+                <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
+                <span th:text="${n.message}">Message</span>
+              </div>
+        <form th:action="@{/profile/notifications/{id}/ack(id=${n.notificationId})}" method="post" class="d-inline">
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button type="submit" class="btn btn-sm btn-outline-success" title="Acknowledge and reload overview">Acknowledge</button>
+        </form>
             </li>
           </ul>
           <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
@@ -252,6 +271,18 @@
     </main>
   <!-- (Removed duplicate flash message blocks) -->
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <!-- HTMX (required for hx-* attributes used by notification acknowledge buttons) -->
+  <script src="https://unpkg.com/htmx.org@1.9.12" integrity="sha384-RqfZ1tcHTul3e8DqRLVQjaxAg/P070nxsVXni4eWh05rq6ArtyTc95H8333AdB8S" crossorigin="anonymous"></script>
+  <script>
+    // Attach CSRF token to all HTMX requests if meta tags present
+    document.addEventListener('htmx:configRequest', function(evt){
+      var tokenMeta = document.querySelector('meta[name="_csrf"]');
+      var headerMeta = document.querySelector('meta[name="_csrf_header"]');
+      if(tokenMeta && headerMeta){
+        evt.detail.headers[headerMeta.getAttribute('content')] = tokenMeta.getAttribute('content');
+      }
+    });
+  </script>
   <script>
     // Auto-hide flash messages after 3 seconds
     document.addEventListener('DOMContentLoaded', function() {
