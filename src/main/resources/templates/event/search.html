@@ -7,6 +7,7 @@
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/event.css}">
+  <link rel="stylesheet" th:href="@{/css/search.css}">
   <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
   <style>
     .filters-bar{
@@ -27,54 +28,97 @@
   <!-- Filters bar (no search input, no button) -->
   <section class="mb-3">
   <div class="filters-bar">
-    <form class="row g-2 align-items-center justify-content-between flex-wrap"
-          th:action="@{/events}" method="get" id="resultsFilterForm">
-      <!-- keep the current keyword when filters change -->
+    <form th:action="@{/events}" method="get" id="resultsFilterForm">
+      <!-- keep the current keyword whenever filters change -->
       <input type="hidden" name="q" th:value="${q}"/>
+      <!-- hidden inputs that carry the chosen values -->
+      <input type="hidden" name="category" id="hidCategory" th:value="${category}">
+      <input type="hidden" name="price"    id="hidPrice"    th:value="${price}">
+      <input type="hidden" name="dates"    id="hidDates"    th:value="${dates}">
 
-      <!-- Category -->
-      <div class="col-auto">
-        <select class="form-select" name="category" id="fltCategory" style="min-width:180px"
-                th:classappend="${(category == null) or (category == '')} ? ' text-muted' : ''">
-          <option value="" th:selected="${(category == null) or (category == '')}">Category</option>
-          <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
-                  th:selected="${category} == ${c}"></option>
-        </select>
-      </div>
-
-      <!-- Price -->
-      <div class="col-auto">
-        <select class="form-select" name="price" id="fltPrice" style="min-width:140px"
-                th:classappend="${(price == null) or (price == '')} ? ' text-muted' : ''">
-          <option value="" th:selected="${(price == null) or (price == '')}">Price</option>
-          <option value="free" th:selected="${price} == 'free'">Free</option>
-          <option value="paid" th:selected="${price} == 'paid'">Paid</option>
-        </select>
-      </div>
-
-      <!-- Dates -->
-      <div class="col-auto">
-        <select class="form-select" name="dates" id="fltDates" style="min-width:160px"
-                th:classappend="${(dates == null) or (dates == '')} ? ' text-muted' : ''">
-          <option value="" th:selected="${(dates == null) or (dates == '')}">Date</option>
-          <option value="today" th:selected="${dates} == 'today'">Today</option>
-          <option value="week"  th:selected="${dates} == 'week'">This week</option>
-          <option value="month" th:selected="${dates} == 'month'">This month</option>
-        </select>
-      </div>
-
-      <!-- meta + reset -->
-      <div class="col text-end">
+      <!-- top row: result meta + reset -->
+      <div class="filters-top">
+        <div class="filters-meta">
+          <span th:if="${q != null and !#strings.isEmpty(q)}">Results for “<span th:text="${q}">query</span>”. </span>
+          <span th:text="${events != null} ? ${#lists.size(events)} + ' event(s)' : '0 event(s)'" />
+        </div>
         <a class="link-secondary small" th:href="@{/events(q=${q})}">Reset filters</a>
       </div>
 
-      <div class="col-12 small text-muted">
-        <span th:if="${q != null and !#strings.isEmpty(q)}">Results for “<span th:text="${q}">query</span>”. </span>
-        <span th:text="${events != null} ? ${#lists.size(events)} + ' event(s)' : '0 event(s)'" />
+      <!-- pill triggers -->
+      <div class="filters-grid">
+
+        <!-- Category -->
+        <div class="dropdown">
+          <button class="btn btn-filter dropdown-toggle"
+                  type="button" id="btnCategory" data-bs-toggle="dropdown" aria-expanded="false"
+                  th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''"
+                  th:text="${(category != null and !category.isEmpty()) ? category : 'Category'}">
+            Category
+          </button>
+          <ul class="dropdown-menu filter-menu" aria-labelledby="btnCategory">
+            <li th:each="c : ${categories}">
+              <a class="dropdown-item" href="#"
+                 th:data-value="${c}" data-name="category" th:text="${c}"
+                 th:classappend="${category} == ${c} ? ' active'"></a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Price -->
+        <div class="dropdown">
+          <button class="btn btn-filter dropdown-toggle"
+                  type="button" id="btnPrice" data-bs-toggle="dropdown" aria-expanded="false"
+                  th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''"
+                  th:text="${(price != null and !price.isEmpty()) ? price : 'Price'}">
+            Price
+          </button>
+          <ul class="dropdown-menu filter-menu" aria-labelledby="btnPrice">
+            <li><a class="dropdown-item" href="#" data-name="price" data-value="free"
+                   th:classappend="${price} == 'free' ? ' active'">Free</a></li>
+            <li><a class="dropdown-item" href="#" data-name="price" data-value="paid"
+                   th:classappend="${price} == 'paid' ? ' active'">Paid</a></li>
+          </ul>
+        </div>
+
+        <!-- Date -->
+        <div class="dropdown">
+          <button class="btn btn-filter dropdown-toggle"
+                  type="button" id="btnDates" data-bs-toggle="dropdown" aria-expanded="false"
+                  th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''"
+                  th:text="${(dates != null and !dates.isEmpty()) ? dates : 'Date'}">
+            Date
+          </button>
+          <ul class="dropdown-menu filter-menu" aria-labelledby="btnDates">
+            <li><a class="dropdown-item" href="#" data-name="dates" data-value="today"
+                   th:classappend="${dates} == 'today' ? ' active'">Today</a></li>
+            <li><a class="dropdown-item" href="#" data-name="dates" data-value="week"
+                   th:classappend="${dates} == 'week' ? ' active'">This week</a></li>
+            <li><a class="dropdown-item" href="#" data-name="dates" data-value="month"
+                   th:classappend="${dates} == 'month' ? ' active'">This month</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- active filter chips -->
+      <div class="chips">
+        <a class="chip" th:if="${category != null and !category.isEmpty()}"
+           th:href="@{/events(q=${q}, category='', price=${price}, dates=${dates})}">
+          <span>Category: <b th:text="${category}"></b></span><span class="x">×</span>
+        </a>
+        <a class="chip" th:if="${price != null and !price.isEmpty()}"
+           th:href="@{/events(q=${q}, category=${category}, price='', dates=${dates})}">
+          <span>Price: <b th:text="${price}"></b></span><span class="x">×</span>
+        </a>
+        <a class="chip" th:if="${dates != null and !dates.isEmpty()}"
+           th:href="@{/events(q=${q}, category=${category}, price=${price}, dates='')}">
+          <span>Date: <b th:text="${dates}"></b></span><span class="x">×</span>
+        </a>
       </div>
     </form>
   </div>
 </section>
+
 
 
   <!-- Empty state -->
@@ -120,14 +164,29 @@
 
 <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 <script>
-  // auto-submit when any select changes
   (function(){
-    const f = document.getElementById('resultsFilterForm');
-    ['fltCategory','fltPrice','fltDates'].forEach(id=>{
-      const el = document.getElementById(id);
-      if(el){ el.addEventListener('change', ()=> f.requestSubmit?f.requestSubmit():f.submit()); }
+    const form = document.getElementById('resultsFilterForm');
+    function setVal(name, value, label){
+      const hid = document.getElementById('hid' + name.charAt(0).toUpperCase() + name.slice(1));
+      const btn = document.getElementById('btn' + name.charAt(0).toUpperCase() + name.slice(1));
+      if (hid) hid.value = value || '';
+      if (btn) {
+        btn.textContent = label;
+        btn.classList.toggle('placeholder', !value);
+      }
+      form.requestSubmit ? form.requestSubmit() : form.submit();
+    }
+    document.querySelectorAll('.filter-menu .dropdown-item').forEach(it=>{
+      it.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const name = it.getAttribute('data-name');
+        const value = it.getAttribute('data-value') || '';
+        const label = it.textContent.trim();
+        setVal(name, value, label);
+      });
     });
   })();
 </script>
+
 </body>
 </html>
