@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Search results</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/nav.css}">
+  <link rel="stylesheet" th:href="@{/css/event.css}">
+  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
+  <style>
+    .filters-bar{
+      position: sticky; top: 64px; z-index: 10;
+      background:#fff; border:1px solid #e5e7eb; border-radius:14px;
+      padding:.75rem; box-shadow:0 1px 2px rgba(16,24,40,.04);
+    }
+    .filters-bar .form-select{ height:42px; }
+    .event-img{ aspect-ratio:16/9; object-fit:cover; }
+  </style>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{common/navbar :: navbar}"></div>
+
+<main class="container py-4">
+
+  <!-- Filters bar (no search input, no button) -->
+  <section class="mb-3">
+  <div class="filters-bar">
+    <form class="row g-2 align-items-center justify-content-between flex-wrap"
+          th:action="@{/events}" method="get" id="resultsFilterForm">
+      <!-- keep the current keyword when filters change -->
+      <input type="hidden" name="q" th:value="${q}"/>
+
+      <!-- Category -->
+      <div class="col-auto">
+        <select class="form-select" name="category" id="fltCategory" style="min-width:180px"
+                th:classappend="${(category == null) or (category == '')} ? ' text-muted' : ''">
+          <option value="" th:selected="${(category == null) or (category == '')}">Category</option>
+          <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+                  th:selected="${category} == ${c}"></option>
+        </select>
+      </div>
+
+      <!-- Price -->
+      <div class="col-auto">
+        <select class="form-select" name="price" id="fltPrice" style="min-width:140px"
+                th:classappend="${(price == null) or (price == '')} ? ' text-muted' : ''">
+          <option value="" th:selected="${(price == null) or (price == '')}">Price</option>
+          <option value="free" th:selected="${price} == 'free'">Free</option>
+          <option value="paid" th:selected="${price} == 'paid'">Paid</option>
+        </select>
+      </div>
+
+      <!-- Dates -->
+      <div class="col-auto">
+        <select class="form-select" name="dates" id="fltDates" style="min-width:160px"
+                th:classappend="${(dates == null) or (dates == '')} ? ' text-muted' : ''">
+          <option value="" th:selected="${(dates == null) or (dates == '')}">Date</option>
+          <option value="today" th:selected="${dates} == 'today'">Today</option>
+          <option value="week"  th:selected="${dates} == 'week'">This week</option>
+          <option value="month" th:selected="${dates} == 'month'">This month</option>
+        </select>
+      </div>
+
+      <!-- meta + reset -->
+      <div class="col text-end">
+        <a class="link-secondary small" th:href="@{/events(q=${q})}">Reset filters</a>
+      </div>
+
+      <div class="col-12 small text-muted">
+        <span th:if="${q != null and !#strings.isEmpty(q)}">Results for “<span th:text="${q}">query</span>”. </span>
+        <span th:text="${events != null} ? ${#lists.size(events)} + ' event(s)' : '0 event(s)'" />
+      </div>
+    </form>
+  </div>
+</section>
+
+
+  <!-- Empty state -->
+  <div th:if="${#lists.isEmpty(events)}"
+       class="text-center py-5 my-4 border rounded-3 bg-white">
+    <h5 class="mb-1">No events to show</h5>
+    <p class="text-muted mb-3"
+       th:text="${q != null && !#strings.isEmpty(q) ? 'No matches for &quot;' + q + '&quot;.' : 'There are no upcoming events right now.'}">
+      There are no upcoming events right now.
+    </p>
+    <a class="btn btn-outline-secondary" th:href="@{/events}">Clear search</a>
+  </div>
+
+  <!-- Grid -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4" th:if="${!#lists.isEmpty(events)}">
+    <div class="col" th:each="event : ${events}">
+      <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
+        <div class="card event-card h-100 shadow-sm">
+          <img class="card-img-top event-img"
+               th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${event.imageUrl}"
+               th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+               alt="event image" referrerpolicy="no-referrer">
+          <div class="card-body">
+            <h5 class="card-title mb-1" th:text="${event.name}">Event title</h5>
+            <div class="small text-muted">
+              <span th:text="${event.location}">Location</span><br>
+              <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
+            </div>
+          </div>
+          <div class="card-footer bg-white border-0 d-flex align-items-center">
+            <img class="club-avatar me-2" th:src="@{/images/club-placeholder.jpg}" alt="club">
+            <span class="small fw-semibold">RMIT Club</span>
+            <span class="ms-auto fw-semibold"
+                  th:text="${(event.price == null or event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
+              Free
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</main>
+
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+<script>
+  // auto-submit when any select changes
+  (function(){
+    const f = document.getElementById('resultsFilterForm');
+    ['fltCategory','fltPrice','fltDates'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el){ el.addEventListener('change', ()=> f.requestSubmit?f.requestSubmit():f.submit()); }
+    });
+  })();
+</script>
+</body>
+</html>
