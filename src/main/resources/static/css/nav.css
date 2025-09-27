@@ -1,5 +1,6 @@
 .brand-mid { font-size: 1.75rem; line-height: 1.1; white-space: nowrap; }
 
+/* --- search bar --- */
 .searchbar {
   display: flex; align-items: center; gap: 0;
   border: 1px solid #d0d5dd; border-radius: 9999px; overflow: hidden;
@@ -8,30 +9,9 @@
   width: auto;
 }
 .searchbar-input { flex: 1 1 auto; border: none; outline: 0; padding: 0 14px 0 16px; height: 100%; font-size: .95rem; }
-.searchbar-segment { 
-  appearance: none; 
-  background: #fff; 
-  border: none; 
-  border-left: 1px solid #d0d5dd; 
-  padding: 0 12px; height: 100%; 
-  font-size: .95rem; 
-  color: #344054; 
-}
-
-.searchbar-segment .dropdown-item { 
-  padding: 10px 20px;
-  border-radius: 8px;
-  transition: background 0.12s;
-}
-
-.searchbar-segment .dropdown-item:hover,
-.searchbar-segment .dropdown-item:focus {
-  background: #f5f2fa;
-}
-
 .searchbar-button { display: grid; place-items: center; height: 100%; width: 48px; border: none; border-left: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
 
-.navbar { padding-left: 0; padding-right: 0;}
+.navbar { padding-left: 0; padding-right: 0; }
 .nav-gap { margin-bottom: 1.5rem; }
 
 .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #eee; }
@@ -58,22 +38,12 @@
 .suggest-empty { padding: 10px 12px; color: #6b7280; font-size: .9rem; }
 
 /* --- Fix loading cursor on search controls --- */
-.searchbar, .searchbar * {
-  cursor: auto;              /* reset anything inherited */
-}
+.searchbar, .searchbar * { cursor: auto; }          /* reset anything inherited */
+.searchbar-input { cursor: text !important; }        /* text caret for the input */
+.searchbar-button { cursor: pointer !important; }    /* normal pointer */
 
-.searchbar-input {
-  cursor: text !important;   /* text caret for the input */
-}
-
-.searchbar-segment,
-.searchbar-button {
-  cursor: pointer !important; /* normal pointer, not progress */
-}
-
-.profile-dropdown {
-  position: relative;
-}
+/* --- Profile dropdown (unchanged) --- */
+.profile-dropdown { position: relative; }
 
 .profile-trigger {
   cursor: pointer;
@@ -81,7 +51,6 @@
   padding: 4px 10px;
   transition: background 0.15s;
 }
-
 .profile-trigger:hover, .profile-trigger:focus {
   background: #f5f2fa;
   text-decoration: none;
@@ -96,38 +65,39 @@
   padding: 0;
   font-size: 1rem;
 }
-
-.profile-menu-header {
-  border-bottom: 1px solid #f0f0f0;
-}
-
+.profile-menu-header { border-bottom: 1px solid #f0f0f0; }
 .profile-menu .dropdown-item {
   padding: 10px 20px;
   border-radius: 8px;
   transition: background 0.12s;
 }
-
 .profile-menu .dropdown-item:hover,
-.profile-menu .dropdown-item:focus {
-  background: #f5f2fa;
-}
-
-.profile-menu .text-danger {
-  color: #ef9797 !important;
-}
-
+.profile-menu .dropdown-item:focus { background: #f5f2fa; }
+.profile-menu .text-danger { color: #ef9797 !important; }
 .profile-menu .dropdown-item.text-danger,
 .profile-menu .dropdown-item.text-danger:active {
   color: #ef4e4e !important;
-  background: #fff !important; /* Ensure default is white */
+  background: #fff !important;
 }
-
 .profile-menu .dropdown-item.text-danger:hover,
-.profile-menu .dropdown-item.text-danger:focus {
-  background: #f5f2fa !important;
+.profile-menu .dropdown-item.text-danger:focus { background: #f5f2fa !important; }
+.dropdown-caret { font-size: 0.8em; color: #888; }
+
+/* === NEW: unify hover for top-nav links (“Tickets”, “Clubs”) with profile hover === */
+.navbar-nav .nav-item:not(.dropdown) .nav-link {
+  border-radius: 999px;
+  padding: 6px 10px;                /* small pill padding */
+  transition: background 0.15s;
+}
+.navbar-nav .nav-item:not(.dropdown) .nav-link:hover,
+.navbar-nav .nav-item:not(.dropdown) .nav-link:focus {
+  background: #f5f2fa;              /* same lavenderish hover as profile */
+  text-decoration: none;
 }
 
-.dropdown-caret {
-  font-size: 0.8em;
-  color: #888;
+/* Lavender hover ONLY for top-nav links (e.g., Clubs) */
+.navbar .navbar-nav > .nav-item:not(.dropdown) > .nav-link:hover,
+.navbar .navbar-nav > .nav-item:not(.dropdown) > .nav-link:focus-visible,
+.navbar .navbar-nav > .nav-item:not(.dropdown):hover > .nav-link {
+  background: #f5f2fa !important; /* same lavender you’re using elsewhere */
 }
