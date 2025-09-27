@@ -20,7 +20,7 @@ public class RsvpRepository {
      * @return RSVP ID or null if not found
      */
     public Integer findRsvpIdByUserAndEvent(long userId, int eventId) {
-        String sql = "SELECT RSVPId FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
+    String sql = "SELECT RSVPId FROM `rsvp` WHERE `UserID` = ? AND `EventID` = ?";
         try {
             return jdbc.queryForObject(sql, Integer.class, userId, eventId);
         } catch (Exception e) {
@@ -48,11 +48,11 @@ public class RsvpRepository {
      */
     public void addOrIncrementTickets(long userId, int eventId, int quantity) {
         // Try to update first
-        String updateSql = "UPDATE `RSVP` SET `Quantity` = `Quantity` + ? WHERE `UserID` = ? AND `EventID` = ?";
+    String updateSql = "UPDATE `rsvp` SET `Quantity` = `Quantity` + ? WHERE `UserID` = ? AND `EventID` = ?";
         int updated = jdbc.update(updateSql, quantity, userId, eventId);
         if (updated == 0) {
             // No row existed, insert new
-            String insertSql = "INSERT INTO `RSVP` (`UserID`, `EventID`, `Quantity`) VALUES (?, ?, ?)";
+            String insertSql = "INSERT INTO `rsvp` (`UserID`, `EventID`, `Quantity`) VALUES (?, ?, ?)";
             jdbc.update(insertSql, userId, eventId, quantity);
         }
     }
@@ -65,7 +65,7 @@ public class RsvpRepository {
      * @return Ticket quantity (0 if none)
      */
     public int getTicketQuantity(long userId, int eventId) {
-        String sql = "SELECT Quantity FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
+    String sql = "SELECT Quantity FROM `rsvp` WHERE `UserID` = ? AND `EventID` = ?";
         try {
             Integer qty = jdbc.queryForObject(sql, Integer.class, userId, eventId);
             return qty != null ? qty : 0;
@@ -82,7 +82,7 @@ public class RsvpRepository {
      * @return true if a row was deleted, false otherwise
      */
     public boolean delete(long userId, int eventId) {
-        String sql = "DELETE FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
+    String sql = "DELETE FROM `rsvp` WHERE `UserID` = ? AND `EventID` = ?";
         return jdbc.update(sql, userId, eventId) > 0;
     }
 
@@ -94,7 +94,7 @@ public class RsvpRepository {
      * @return true if RSVP exists, false otherwise
      */
     public boolean exists(long userId, int eventId) {
-        String sql = "SELECT COUNT(*) FROM `RSVP` WHERE `UserID` = ? AND `EventID` = ?";
+    String sql = "SELECT COUNT(*) FROM `rsvp` WHERE `UserID` = ? AND `EventID` = ?";
         Integer count = jdbc.queryForObject(sql, Integer.class, userId, eventId);
         return count != null && count > 0;
     }
@@ -106,7 +106,7 @@ public class RsvpRepository {
      * @return Number of RSVPs
      */
     public int countForEvent(int eventId) {
-        String sql = "SELECT COUNT(*) FROM `RSVP` WHERE `EventID` = ?";
+    String sql = "SELECT COUNT(*) FROM `rsvp` WHERE `EventID` = ?";
         Integer count = jdbc.queryForObject(sql, Integer.class, eventId);
         return count != null ? count : 0;
     }
@@ -117,7 +117,7 @@ public class RsvpRepository {
      * @return List of event IDs
      */
     public List<Integer> findEventIdsByUser(long userId) {
-        String sql = "SELECT EventID FROM `RSVP` WHERE `UserID` = ?";
+    String sql = "SELECT EventID FROM `rsvp` WHERE `UserID` = ?";
         return jdbc.queryForList(sql, Integer.class, userId);
     }
 }

@@ -1,18 +1,15 @@
-
-/**
- * Service layer for user-related business logic.
- * Handles authentication, registration, role checks, and user preferences.
- */
+// src/main/java/au/edu/rmit/sept/webapp/user/services/UserService.java
 package au.edu.rmit.sept.webapp.user.services;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import au.edu.rmit.sept.webapp.user.models.AdminModel;
+import au.edu.rmit.sept.webapp.user.models.UserModel;
+import au.edu.rmit.sept.webapp.user.repositories.AdminRepository;
+import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
+import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import au.edu.rmit.sept.webapp.user.models.UserModel;
-import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
-import au.edu.rmit.sept.webapp.user.repositories.AdminRepository;
-import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,56 +18,67 @@ import java.util.Map;
 @Service
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    @Autowired private UserRepository userRepository;
+    @Autowired private AdminRepository adminRepository;
 
-    @Autowired
-    private AdminRepository adminRepository;
-
-    @Autowired
+    // Optional: if not present, we'll fallback to JDBC
+    @Autowired(required = false)
     private UserClubRepository userClubRepository;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private JdbcTemplate jdbcTemplate;
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    /* ===================== AUTH ===================== */
 
-
-    /**
-     * Authenticates a user by email and password.
-     * @param email User email
-     * @param password User password
-     * @return Optional containing UserModel if authentication succeeds, empty otherwise
-     */
+    /** Backwards-compatible: keeps your controller compiling. */
     public Optional<UserModel> authenticate(String email, String password) {
-        Optional<UserModel> userOpt = userRepository.findByEmail(email);
-        if (userOpt.isPresent() && passwordEncoder.matches(password, userOpt.get().getPassword())) {
-            return userOpt;
+        return authenticateUser(email, password);
+    }
+
+    public Optional<UserModel> authenticateUser(String email, String rawPassword) {
+        return userRepository.findByEmail(email)
+                .filter(u -> matches(u.getPassword(), rawPassword));
+    }
+
+    public Optional<AdminModel> authenticateAdmin(String email, String rawPassword) {
+        return adminRepository.findByEmail(email)
+                .filter(a -> matches(a.getPassword(), rawPassword));
+    }
+
+    private boolean matches(String stored, String raw) {
+        if (stored != null && stored.startsWith("{noop}")) {
+            return stored.substring("{noop}".length()).equals(raw);
         }
-        return Optional.empty();
+        return passwordEncoder.matches(raw, stored);
     }
 
+    /* ===================== ROLES ===================== */
 
-    /**
-     * Checks if a password is strong (at least 8 chars, upper, lower, digit, special char).
-     * @param password Password string
-     * @return true if strong, false otherwise
-     */
+    public boolean isAdmin(String email) {
+        return adminRepository.existsByEmail(email);
+    }
+
+    public boolean isOrganizer(Long userId) {
+        if (userClubRepository != null) {
+            return userClubRepository.existsByIdUserIdAndStatus(userId, "organiser");
+        }
+        Integer cnt = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM userclub WHERE UserID = ? AND Status = 'organiser'",
+                Integer.class, userId);
+        return cnt != null && cnt > 0;
+    }
+
+    public boolean isUser(Long userId, String email) {
+        return userRepository.existsById(userId) && !isAdmin(email) && !isOrganizer(userId);
+    }
+
+    /* ===================== PASSWORD & REGISTER ===================== */
+
     public boolean isStrongPassword(String password) {
-        // At least 8 chars, one upper, one lower, one digit, one special char
-        return password != null && password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$");
+        return password != null &&
+               password.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).{8,}$");
     }
 
-
-    /**
-     * Registers a new user if email is unique and password is strong.
-     * @param name User name
-     * @param email User email
-     * @param password User password
-     * @param imageUrl Avatar image URL
-     * @return true if registration succeeds, false otherwise
-     */
     public boolean register(String name, String email, String password, String imageUrl) {
         if (userRepository.existsByEmail(email)) return false;
         if (!isStrongPassword(password)) return false;
@@ -78,12 +86,14 @@ public class UserService {
         user.setName(name);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
-        user.setImageURL(imageUrl); // Save avatar path
+        user.setImageURL(imageUrl);
         userRepository.save(user);
         return true;
     }
 
+    /* ===================== PREFERENCES ===================== */
 
+<<<<<<< HEAD
     /**
      * Checks if a user is an admin by email.
      * @param email User email
@@ -121,14 +131,12 @@ public class UserService {
      * @param userId User ID
      * @param tagIds List of tag IDs to save
      */
+=======
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
     public void saveUserPreferences(Long userId, List<Long> tagIds) {
-        // Remove previous preferences (optional, if you want to replace)
-        jdbcTemplate.update("DELETE FROM UserTag WHERE UserID = ?", userId);
-
+        jdbcTemplate.update("DELETE FROM usertag WHERE UserID = ?", userId);
         if (tagIds == null || tagIds.isEmpty()) return;
-
-        // Insert new preferences
-        String sql = "INSERT INTO UserTag (UserID, TagID) VALUES (?, ?)";
+        String sql = "INSERT INTO usertag (UserID, TagID) VALUES (?, ?)";
         for (Long tagId : tagIds) {
             jdbcTemplate.update(sql, userId, tagId);
         }

@@ -30,8 +30,8 @@ public class BadgeRepository {
     public List<BadgeModel> findByUserId(long userId) {
         String sql = """
             SELECT b.`BadgeID`, b.`Name`, b.`Description`, b.`ImageURL`
-            FROM `UserBadge` ub
-            JOIN `Badge` b ON b.`BadgeID` = ub.`BadgeID`
+            FROM `userbadge` ub
+            JOIN `badge` b ON b.`BadgeID` = ub.`BadgeID`
             WHERE ub.`UserID` = ?
             ORDER BY b.`Name`
             """;

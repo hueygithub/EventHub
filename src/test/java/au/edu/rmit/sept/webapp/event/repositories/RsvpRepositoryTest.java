@@ -8,8 +8,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
+<<<<<<< HEAD
 import java.util.List;
 
+=======
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(properties = "spring.profiles.active=test")
@@ -29,6 +32,7 @@ class RsvpRepositoryTest {
     @BeforeEach
     void setup() {
         // Insert a new user WITHOUT forcing UserID (let DB auto-generate)
+<<<<<<< HEAD
         jdbc.update("INSERT INTO Users (Name, Email, Password) VALUES (?, ?, ?)",
                 "Alice", "alice@example.com", "password123");
 
@@ -49,6 +53,28 @@ class RsvpRepositoryTest {
                 Integer.class,
                 "Test Event"
         );
+=======
+    jdbc.update("INSERT INTO users (Name, Email, Password) VALUES (?, ?, ?)",
+        "Alice", "alice@example.com", "password123");
+
+    userId = jdbc.queryForObject(
+        "SELECT UserID FROM users WHERE Email = ?",
+        Long.class,
+        "alice@example.com"
+    );
+
+    // Insert a new event (organiser is the user we just created)
+    jdbc.update("""
+        INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL)
+        VALUES (?, ?, ?, CURRENT_DATE + 1, ?, ?, ?, 'active', ?)
+    """, userId, "Test Event", "Description", "Campus", 100, 0, "https://example.com/image.jpg");
+
+    eventId = jdbc.queryForObject(
+        "SELECT EventID FROM event WHERE Name = ?",
+        Integer.class,
+        "Test Event"
+    );
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
     }
 
     @Test

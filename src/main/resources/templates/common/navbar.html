@@ -1,19 +1,13 @@
-<!--
-  Navbar Fragment
-  Provides navigation bar, search forms, and user menu for EventHub.
-  Template: common/navbar.html
--->
-<!-- Thymeleaf fragment: common/navbar.html -->
+<!-- Navbar Fragment: common/navbar.html -->
 <header th:fragment="navbar">
-  <!-- Navbar main container -->
   <nav class="navbar nav-gap navbar-expand-lg bg-white border-bottom py-3 py-lg-3">
     <div class="container d-flex align-items-center gap-2 px-3 px-lg-3">
 
       <a class="navbar-brand fw-bold brand-mid me-2" th:href="@{/}">EventHub</a>
 
-  <!-- Search wrapper (relative) -->
+      <!-- Search wrapper (relative) -->
       <div class="searchbar-wrap me-3 d-none d-sm-flex">
-  <!-- Clubs search form -->
+        <!-- Clubs search form -->
         <form class="searchbar"
               th:action="@{/clubs}"
               method="get" role="search" id="clubSearchForm"
@@ -29,43 +23,13 @@
           </button>
         </form>
 
-  <!-- Events search form (with filters) -->
+        <!-- Events search form (INPUT ONLY) -->
         <form class="searchbar"
               th:action="@{/events}"
               method="get" role="search" id="eventSearchForm"
               th:if="${searchContext} != 'clubs'">
           <input id="eventSearchInput" class="searchbar-input" type="search" name="q"
-                 placeholder="Search for events..." th:value="${q}"/>
-
-          <!-- Category -->
-          <select class="searchbar-segment"
-                  name="category" id="navCategory"
-                  th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''">
-            <option value="" th:selected="${(category == null) or (category == '')}">Category</option>
-            <option th:each="c : ${categories}"
-                    th:value="${c}" th:text="${c}"
-                    th:selected="${category} == ${c}"></option>
-          </select>
-
-          <!-- Price -->
-          <select class="searchbar-segment"
-                  name="price" id="navPrice"
-                  th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''">
-            <option value="" th:selected="${(price == null) or (price == '')}">Price</option>
-            <option value="free" th:selected="${price} == 'free'">Free</option>
-            <option value="paid" th:selected="${price} == 'paid'">Paid</option>
-          </select>
-
-          <!-- Dates -->
-          <select class="searchbar-segment"
-                  name="dates" id="navDates"
-                  th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''">
-            <option value="" th:selected="${(dates == null) or (dates == '')}">Date</option>
-            <option value="today" th:selected="${dates} == 'today'">Today</option>
-            <option value="week"  th:selected="${dates} == 'week'">This week</option>
-            <option value="month" th:selected="${dates} == 'month'">This month</option>
-          </select>
-
+                 placeholder="Search for university events..." th:value="${q}"/>
           <button class="searchbar-button" type="submit" aria-label="Search">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"
                  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -75,22 +39,19 @@
           </button>
         </form>
 
-  <!-- Live results dropdown -->
+        <!-- Live results dropdown -->
         <div id="searchSuggest" class="search-suggest d-none"></div>
       </div>
 
-  <!-- User navigation and menu -->
-  <ul class="navbar-nav ms-auto align-items-center gap-2">
-  <!-- Show "Tickets" only if logged in -->
+      <!-- User navigation and menu -->
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
         <li class="nav-item d-none d-md-block" th:if="${currentUserName}">
           <a class="nav-link" th:href="@{/tickets}">Tickets</a>
         </li>
-  <!-- Always show "Clubs" with right margin for spacing -->
         <li class="nav-item d-none d-md-block me-3">
           <a class="nav-link" th:href="@{/clubs}">Clubs</a>
         </li>
 
-  <!-- Show user info if logged in -->
         <li class="nav-item dropdown profile-dropdown d-flex align-items-center" th:if="${currentUserName}">
           <a href="#" class="nav-link d-flex align-items-center profile-trigger" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <img class="user-avatar me-2"
@@ -105,14 +66,12 @@
             </li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" th:href="@{/profile}">Profile</a></li>
-            <!--<li><a class="dropdown-item" th:href="@{/settings}">Settings</a></li> -->
             <li><a class="dropdown-item" th:href="@{/help}">Help</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item text-danger" th:href="@{/logout}">Log out</a></li>
           </ul>
         </li>
 
-  <!-- Show login button if not logged in, with improved style and spacing -->
         <li class="nav-item ms-2" th:if="${currentUserName == null}">
           <a class="btn btn-outline-primary px-4 py-2 fw-semibold" th:href="@{/login}">Login</a>
         </li>
@@ -120,123 +79,92 @@
     </div>
   </nav>
 
-<script>
-(function () {
-  const clubForm = document.getElementById('clubSearchForm');
-  const eventForm = document.getElementById('eventSearchForm');
-  const clubInput = document.getElementById('clubSearchInput');
-  const eventInput = document.getElementById('eventSearchInput');
-  const box = document.getElementById('searchSuggest');
+  <script>
+  (function () {
+    const clubForm   = document.getElementById('clubSearchForm');
+    const eventForm  = document.getElementById('eventSearchForm');
+    const clubInput  = document.getElementById('clubSearchInput');
+    const eventInput = document.getElementById('eventSearchInput');
+    const box = document.getElementById('searchSuggest');
 
-  // Club live suggest
-  if (clubForm && clubInput) {
-    const tplItem = (c) => `
-      <a class="suggest-item" href="/clubs/${c.clubId}">
-        <div class="thumb">
-          <img
-            src="${c.imageURL || '/images/club-placeholder.jpg'}"
-            alt="club"
-            referrerpolicy="no-referrer"
-            onerror="this.onerror=null; this.src='/images/club-placeholder.jpg';"
-          />
-        </div>
-        <div class="meta">
-          <div class="title">${c.name ?? ''}</div>
-          <div class="sub">${c.description ? c.description.substring(0, 40) : ''}</div>
-        </div>
-      </a>`;
     const show = (html) => { if (box){ box.innerHTML = html; box.classList.remove('d-none'); } };
     const hide = () => { if (box){ box.classList.add('d-none'); } };
-    let t;
-    clubInput.addEventListener('input', () => {
-      const q = clubInput.value.trim();
-      clearTimeout(t);
-      if (q.length < 2) { hide(); return; }
-      t = setTimeout(async () => {
-        try {
-          const r = await fetch(`/api/clubs/suggest?q=${encodeURIComponent(q)}`);
-          if (!r.ok) throw 0;
-          const data = await r.json();
-          if (!Array.isArray(data) || data.length === 0) {
-            show('<div class="suggest-empty">No matches</div>');
-            return;
-          }
-          show(data.map(tplItem).join(''));
-        } catch { hide(); }
-      }, 200);
-    });
+
+    // Club live suggest
+    if (clubForm && clubInput) {
+      const tplItem = (c) => `
+        <a class="suggest-item" href="/clubs/${c.clubId}">
+          <div class="thumb">
+            <img src="${c.imageURL || '/images/club-placeholder.jpg'}"
+                 alt="club" referrerpolicy="no-referrer"
+                 onerror="this.onerror=null; this.src='/images/club-placeholder.jpg';"/>
+          </div>
+          <div class="meta">
+            <div class="title">${c.name ?? ''}</div>
+            <div class="sub">${c.description ? c.description.substring(0, 40) : ''}</div>
+          </div>
+        </a>`;
+      let t;
+      clubInput.addEventListener('input', () => {
+        const q = clubInput.value.trim();
+        clearTimeout(t);
+        if (q.length < 2) { hide(); return; }
+        t = setTimeout(async () => {
+          try {
+            const r = await fetch(`/api/clubs/suggest?q=${encodeURIComponent(q)}`);
+            if (!r.ok) throw 0;
+            const data = await r.json();
+            if (!Array.isArray(data) || data.length === 0) {
+              show('<div class="suggest-empty">No matches</div>');
+              return;
+            }
+            show(data.map(tplItem).join(''));
+          } catch { hide(); }
+        }, 200);
+      });
+    }
+
+    // Event live suggest
+    if (eventForm && eventInput) {
+      const tplItem = (e) => `
+        <a class="suggest-item" href="/events/${e.id}">
+          <div class="thumb">
+            <img src="${e.imageUrl || '/images/event-placeholder.jpg'}"
+                 alt="event" referrerpolicy="no-referrer"
+                 onerror="this.onerror=null; this.src='/images/event-placeholder.jpg';"/>
+          </div>
+          <div class="meta">
+            <div class="title">${e.name ?? ''}</div>
+            <div class="sub">${e.date ?? ''}${e.location ? ' • ' + e.location : ''}</div>
+          </div>
+        </a>`;
+      let t;
+      eventInput.addEventListener('input', () => {
+        const q = eventInput.value.trim();
+        clearTimeout(t);
+        if (q.length < 1) { hide(); return; }
+        t = setTimeout(async () => {
+          try {
+            const r = await fetch(`/api/events/suggest?q=${encodeURIComponent(q)}`);
+            if (!r.ok) throw 0;
+            const data = await r.json();
+            if (!Array.isArray(data) || data.length === 0) {
+              show('<div class="suggest-empty">No matches</div>');
+              return;
+            }
+            show(data.map(tplItem).join(''));
+          } catch { hide(); }
+        }, 200);
+      });
+    }
+
+    // Hide suggest on outside click / Esc
     document.addEventListener('click', (e) => {
-      if (!box.contains(e.target) && !clubForm.contains(e.target)) hide();
+      if (!box) return;
+      if (!box.contains(e.target) && !clubForm?.contains(e.target) && !eventForm?.contains(e.target)) hide();
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  }
-
-  // Event live suggest
-  if (eventForm && eventInput) {
-    const tplItem = (e) => `
-      <a class="suggest-item" href="/events/${e.id}">
-        <div class="thumb">
-          <img
-            src="${e.imageUrl || '/images/event-placeholder.jpg'}"
-            alt="event"
-            referrerpolicy="no-referrer"
-            onerror="this.onerror=null; this.src='/images/event-placeholder.jpg';"
-          />
-        </div>
-        <div class="meta">
-          <div class="title">${e.name ?? ''}</div>
-          <div class="sub">${e.date ?? ''}${e.location ? ' • ' + e.location : ''}</div>
-        </div>
-      </a>`;
-    const show = (html) => { if (box){ box.innerHTML = html; box.classList.remove('d-none'); } };
-    const hide = () => { if (box){ box.classList.add('d-none'); } };
-    let t;
-    eventInput.addEventListener('input', () => {
-      const q = eventInput.value.trim();
-      clearTimeout(t);
-      if (q.length < 1) { hide(); return; }
-      t = setTimeout(async () => {
-        try {
-          const r = await fetch(`/api/events/suggest?q=${encodeURIComponent(q)}`);
-          if (!r.ok) throw 0;
-          const data = await r.json();
-          if (!Array.isArray(data) || data.length === 0) {
-            show('<div class="suggest-empty">No matches</div>');
-            return;
-          }
-          show(data.map(tplItem).join(''));
-        } catch { hide(); }
-      }, 200);
-    });
-    document.addEventListener('click', (e) => {
-      if (!box.contains(e.target) && !eventForm.contains(e.target)) hide();
-    });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  }
-
-  // Auto-submit events search form when filters change
-  if (eventForm) {
-    ['navCategory', 'navPrice', 'navDates'].forEach(id => {
-      const sel = document.getElementById(id);
-      if (sel) {
-        sel.addEventListener('change', () => {
-          eventForm.requestSubmit ? eventForm.requestSubmit() : eventForm.submit();
-        });
-      }
-    });
-  }
-})();
-</script>
-
-<script>
-  // Your custom dropdown handler for categories
-  document.querySelectorAll('#categoryDropdown + .dropdown-menu .dropdown-item').forEach(function(item) {
-    item.addEventListener('click', function(e) {
-      e.preventDefault();
-      document.getElementById('navCategory').value = this.getAttribute('data-value');
-      document.getElementById('eventSearchForm').submit();
-    });
-  });
-</script>
-
+  })();
+  </script>
 </header>
+

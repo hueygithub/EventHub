@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Search results</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/nav.css}">
+  <link rel="stylesheet" th:href="@{/css/event.css}">
+  <link rel="stylesheet" th:href="@{/css/search.css}">
+  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
+  <style>
+    .filters-bar{
+      position: sticky; top: 64px; z-index: 10;
+      background:#fff; border:1px solid #e5e7eb; border-radius:14px;
+      padding:.75rem; box-shadow:0 1px 2px rgba(16,24,40,.04);
+    }
+    .filters-bar .form-select{ height:42px; }
+    .event-img{ aspect-ratio:16/9; object-fit:cover; }
+  </style>
+</head>
+<body class="bg-light">
+
+<div th:replace="~{common/navbar :: navbar}"></div>
+
+<main class="container py-4">
+
+  <!-- Filters bar (no search input, no button) -->
+  <section class="mb-3">
+  <div class="filters-bar">
+    <form th:action="@{/events}" method="get" id="resultsFilterForm">
+      <!-- keep the current keyword whenever filters change -->
+      <input type="hidden" name="q" th:value="${q}"/>
+      <!-- hidden inputs that carry the chosen values -->
+      <input type="hidden" name="category" id="hidCategory" th:value="${category}">
+      <input type="hidden" name="price"    id="hidPrice"    th:value="${price}">
+      <input type="hidden" name="dates"    id="hidDates"    th:value="${dates}">
+
+      <!-- top row: result meta + reset -->
+      <div class="filters-top">
+        <div class="filters-meta">
+          <span th:if="${q != null and !#strings.isEmpty(q)}">Results for “<span th:text="${q}">query</span>”. </span>
+          <span th:text="${events != null} ? ${#lists.size(events)} + ' event(s)' : '0 event(s)'" />
+        </div>
+        <a class="link-secondary small" th:href="@{/events(q=${q})}">Reset filters</a>
+      </div>
+
+      <!-- pill triggers -->
+      <div class="filters-grid">
+
+        <!-- Category -->
+        <div class="dropdown">
+          <button class="btn btn-filter dropdown-toggle"
+                  type="button" id="btnCategory" data-bs-toggle="dropdown" aria-expanded="false"
+                  th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''"
+                  th:text="${(category != null and !category.isEmpty()) ? category : 'Category'}">
+            Category
+          </button>
+          <ul class="dropdown-menu filter-menu" aria-labelledby="btnCategory">
+            <li th:each="c : ${categories}">
+              <a class="dropdown-item" href="#"
+                 th:data-value="${c}" data-name="category" th:text="${c}"
+                 th:classappend="${category} == ${c} ? ' active'"></a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Price -->
+        <div class="dropdown">
+          <button class="btn btn-filter dropdown-toggle"
+                  type="button" id="btnPrice" data-bs-toggle="dropdown" aria-expanded="false"
+                  th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''"
+                  th:text="${(price != null and !price.isEmpty()) ? price : 'Price'}">
+            Price
+          </button>
+          <ul class="dropdown-menu filter-menu" aria-labelledby="btnPrice">
+            <li><a class="dropdown-item" href="#" data-name="price" data-value="free"
+                   th:classappend="${price} == 'free' ? ' active'">Free</a></li>
+            <li><a class="dropdown-item" href="#" data-name="price" data-value="paid"
+                   th:classappend="${price} == 'paid' ? ' active'">Paid</a></li>
+          </ul>
+        </div>
+
+        <!-- Date -->
+        <div class="dropdown">
+          <button class="btn btn-filter dropdown-toggle"
+                  type="button" id="btnDates" data-bs-toggle="dropdown" aria-expanded="false"
+                  th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''"
+                  th:text="${(dates != null and !dates.isEmpty()) ? dates : 'Date'}">
+            Date
+          </button>
+          <ul class="dropdown-menu filter-menu" aria-labelledby="btnDates">
+            <li><a class="dropdown-item" href="#" data-name="dates" data-value="today"
+                   th:classappend="${dates} == 'today' ? ' active'">Today</a></li>
+            <li><a class="dropdown-item" href="#" data-name="dates" data-value="week"
+                   th:classappend="${dates} == 'week' ? ' active'">This week</a></li>
+            <li><a class="dropdown-item" href="#" data-name="dates" data-value="month"
+                   th:classappend="${dates} == 'month' ? ' active'">This month</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- active filter chips -->
+      <div class="chips">
+        <a class="chip" th:if="${category != null and !category.isEmpty()}"
+           th:href="@{/events(q=${q}, category='', price=${price}, dates=${dates})}">
+          <span>Category: <b th:text="${category}"></b></span><span class="x">×</span>
+        </a>
+        <a class="chip" th:if="${price != null and !price.isEmpty()}"
+           th:href="@{/events(q=${q}, category=${category}, price='', dates=${dates})}">
+          <span>Price: <b th:text="${price}"></b></span><span class="x">×</span>
+        </a>
+        <a class="chip" th:if="${dates != null and !dates.isEmpty()}"
+           th:href="@{/events(q=${q}, category=${category}, price=${price}, dates='')}">
+          <span>Date: <b th:text="${dates}"></b></span><span class="x">×</span>
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+
+
+
+  <!-- Empty state -->
+  <div th:if="${#lists.isEmpty(events)}"
+       class="text-center py-5 my-4 border rounded-3 bg-white">
+    <h5 class="mb-1">No events to show</h5>
+    <p class="text-muted mb-3"
+       th:text="${q != null && !#strings.isEmpty(q) ? 'No matches for &quot;' + q + '&quot;.' : 'There are no upcoming events right now.'}">
+      There are no upcoming events right now.
+    </p>
+    <a class="btn btn-outline-secondary" th:href="@{/events}">Clear search</a>
+  </div>
+
+  <!-- Grid -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4" th:if="${!#lists.isEmpty(events)}">
+    <div class="col" th:each="event : ${events}">
+      <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
+        <div class="card event-card h-100 shadow-sm">
+          <img class="card-img-top event-img"
+               th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${event.imageUrl}"
+               th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+               alt="event image" referrerpolicy="no-referrer">
+          <div class="card-body">
+            <h5 class="card-title mb-1" th:text="${event.name}">Event title</h5>
+            <div class="small text-muted">
+              <span th:text="${event.location}">Location</span><br>
+              <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
+            </div>
+          </div>
+          <div class="card-footer bg-white border-0 d-flex align-items-center">
+            <img class="club-avatar me-2" th:src="@{/images/club-placeholder.jpg}" alt="club">
+            <span class="small fw-semibold">RMIT Club</span>
+            <span class="ms-auto fw-semibold"
+                  th:text="${(event.price == null or event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
+              Free
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</main>
+
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+<script>
+  (function(){
+    const form = document.getElementById('resultsFilterForm');
+    function setVal(name, value, label){
+      const hid = document.getElementById('hid' + name.charAt(0).toUpperCase() + name.slice(1));
+      const btn = document.getElementById('btn' + name.charAt(0).toUpperCase() + name.slice(1));
+      if (hid) hid.value = value || '';
+      if (btn) {
+        btn.textContent = label;
+        btn.classList.toggle('placeholder', !value);
+      }
+      form.requestSubmit ? form.requestSubmit() : form.submit();
+    }
+    document.querySelectorAll('.filter-menu .dropdown-item').forEach(it=>{
+      it.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const name = it.getAttribute('data-name');
+        const value = it.getAttribute('data-value') || '';
+        const label = it.textContent.trim();
+        setVal(name, value, label);
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

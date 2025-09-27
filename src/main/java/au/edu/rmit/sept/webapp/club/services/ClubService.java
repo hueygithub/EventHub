@@ -1,120 +1,147 @@
-
-/**
- * Service layer for club-related business logic.
- * Handles club membership, search, and suggestions.
- */
 package au.edu.rmit.sept.webapp.club.services;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
+import au.edu.rmit.sept.webapp.club.models.PendingOrganizerRequest;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
+import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
 import org.springframework.stereotype.Service;
+<<<<<<< HEAD
+=======
+import org.springframework.transaction.annotation.Transactional;
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
 
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class ClubService {
+
     private final ClubRepository clubRepository;
+    private final UserClubRepository userClubRepository;
+    private final NotificationRepository notificationRepository; // added
 
-
-    /**
-     * Constructs a ClubService with the required ClubRepository.
-     * @param clubRepository Repository for club data access
-     */
-    public ClubService(ClubRepository clubRepository) {
+    public ClubService(ClubRepository clubRepository,
+                       UserClubRepository userClubRepository,
+                       NotificationRepository notificationRepository) { // added param
         this.clubRepository = clubRepository;
+        this.userClubRepository = userClubRepository;
+        this.notificationRepository = notificationRepository; // assign
     }
 
+    /* ------------------------- Pending organiser requests ------------------------- */
 
-    /**
-     * Unenrolls a user from a club.
-     * @param userId User ID
-     * @param clubId Club ID
-     * @return true if user was removed, false otherwise
-     */
+    /** Returns all pending organiser requests as DTOs. */
+    @Transactional(readOnly = true)
+    public List<PendingOrganizerRequest> getPendingOrganizers() {
+        return userClubRepository.findPendingOrganizerRows().stream()
+                .map(r -> new PendingOrganizerRequest(
+                        ((Number) r[0]).longValue(),   // userId
+                        (String) r[1],                 // userName
+                        ((Number) r[2]).intValue(),    // clubId
+                        (String) r[3]                  // clubName
+                ))
+                .toList();
+    }
+
+    /** Approve: set userclub.status -> 'organiser' and (optionally) activate club if pending. */
+    @Transactional
+    public void approveOrganizer(Long userId, int clubId) {
+        clubRepository.addUserToClubWithStatus(userId, clubId, "organiser");
+        clubRepository.updateClubStatusIfPending(clubId, "active");
+        clubRepository.awardOrganizerBadge(userId, clubId);
+        // (Optional) could notify approval later if desired
+    }
+
+    /** Reject: delete pending row; if nothing deleted, fall back to 'member'. */
+    @Transactional
+    public void rejectOrganizer(Long userId, int clubId) {
+        int deleted = userClubRepository.deletePending(userId, clubId);
+        if (deleted == 0) {
+            clubRepository.updateUserclubStatus(userId, clubId, "member");
+        }
+        // Create a notification to inform the user of rejection
+        // Fetch club name for a clearer message (lightweight query)
+        String clubName = null;
+        try {
+            clubName = clubRepository.findById(clubId) != null ? clubRepository.findById(clubId).getName() : null;
+        } catch (Exception ignored) { }
+        String message = clubName == null ?
+                "Your organiser request was rejected." :
+                "Your request to become organiser for '" + clubName + "' was rejected.";
+        notificationRepository.create("organiser_rejected", message, userId);
+    }
+
+    /* ------------------------------ Club creation & organiser requests ------------------------------ */
+
+    /** Create a club with status 'pending' and return new ClubID. */
+    public int createClubPending(String name, String description) {
+        return clubRepository.insertClubPending(name, description);
+    }
+
+    /** Add user to club with status 'pendingorganiser'. */
+    public void addUserAsPendingOrganiser(Long userId, int clubId) {
+        clubRepository.addUserToClubWithStatus(userId, clubId, "pendingorganiser");
+    }
+
+    /* ------------------------------------ Membership ------------------------------------ */
+
+    /** Unenrol user from club. */
     public boolean unenrollClub(Long userId, int clubId) {
         if (userId == null) return false;
+        // Prevent organisers from leaving their club to avoid orphaning organiser role
+        if (clubRepository.isUserOrganizerOfClub(userId, clubId)) {
+            return false; // block
+        }
         return clubRepository.removeUserFromClub(userId, clubId);
     }
 
-
-    /**
-     * Gets all clubs.
-     * @return List of all clubs
-     */
-    public List<ClubModel> getAllClubs() {
-        return clubRepository.findAll();
-    }
-
-
-    /**
-     * Gets a club by its ID.
-     * @param id Club ID
-     * @return ClubModel for the given ID
-     */
-    public ClubModel getClubById(int id) {
-        return clubRepository.findById(id);
-    }
-
-
-    /**
-     * Searches for clubs by query and category.
-     * @param q Search query (name/description)
-     * @param category Category filter (unused)
-     * @return List of matching clubs
-     */
-    public List<ClubModel> searchClubs(String q, String category) {
-        return clubRepository.search(q, category);
-    }
-
-
-    /**
-     * Suggests clubs for autocomplete based on query string.
-     * @param q Search query
-     * @return List of club suggestions as maps
-     */
-    public List<Map<String, Object>> suggestClubs(String q) {
-        return clubRepository.suggestClubs(q);
-    }
-
-
-    /**
-     * Gets all clubs a user is a member of.
-     * @param userId User ID
-     * @return List of clubs for the user
-     */
-    public List<ClubModel> getClubsForUser(Long userId) {
-        if (userId == null) return List.of();
-        return clubRepository.findClubsForUser(userId);
-    }
-
-
-    /**
-     * Checks if a user is a member of a club.
-     * @param userId User ID
-     * @param clubId Club ID
-     * @return true if user is a member, false otherwise
-     */
+    /** Check if user is a member of a club. */
     public boolean isUserMemberOfClub(Long userId, int clubId) {
         return clubRepository.isUserMemberOfClub(userId, clubId);
     }
 
-    /**
-     * Joins a user to a club if not already a member.
-     * @param userId User ID
-     * @param clubId Club ID
-     * @return true if user joined, false if already a member
-     */
+    /** Check if user is an organiser of a club. */
+    public boolean isUserOrganizerOfClub(Long userId, int clubId) {
+        return clubRepository.isUserOrganizerOfClub(userId, clubId);
+    }
+
+    /** Join club if not already a member. */
     public boolean joinClub(Long userId, int clubId) {
-        if (clubRepository.isUserMemberOfClub(userId, clubId)) {
-            return false;
-        }
+        if (clubRepository.isUserMemberOfClub(userId, clubId)) return false;
         clubRepository.addUserToClub(userId, clubId);
         return true;
     }
 
+<<<<<<< HEAD
     public boolean isUserOrganizerOfClub(Long userId, int clubId) {
         if (userId == null) return false;
         return clubRepository.isUserOrganizerOfClub(userId, clubId);
     }
 }
+=======
+    /* ------------------------------------- Queries ------------------------------------- */
+
+    public List<ClubModel> getAllClubs() {
+        return clubRepository.findAll();
+    }
+
+    public ClubModel getClubById(int id) {
+        return clubRepository.findById(id);
+    }
+
+    public List<ClubModel> searchClubs(String q, String category) {
+        return clubRepository.search(q, category);
+    }
+
+    /** For autocomplete UIs (you already return Map<String,Object> here). */
+    public List<Map<String, Object>> suggestClubs(String q) {
+        return clubRepository.suggestClubs(q);
+    }
+
+    public List<ClubModel> getClubsForUser(Long userId) {
+        if (userId == null) return List.of();
+        return clubRepository.findClubsForUser(userId);
+    }
+}
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45

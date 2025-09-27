@@ -95,47 +95,55 @@ public class EventController {
      * @return View name for event list
      */
     @GetMapping({"/events"})
-    public String listEvents(
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) String category,
-            @RequestParam(required = false) String price,
-            @RequestParam(required = false) String dates,
-            @RequestParam(required = false) Integer userId,
-            Model model,
-            HttpSession session) {
+public String listEvents(
+        @RequestParam(required = false) String q,
+        @RequestParam(required = false) String category,
+        @RequestParam(required = false) String price,
+        @RequestParam(required = false) String dates,
+        @RequestParam(required = false) Integer userId,
+        Model model,
+        HttpSession session) {
 
-        // Use session userId if not provided
-        Integer resolvedUserId = userId;
-        if (resolvedUserId == null) {
-            Object sessionUserId = session.getAttribute("userId");
-            if (sessionUserId instanceof Integer i) {
-                resolvedUserId = i;
-            } else if (sessionUserId instanceof Long l) {
-                resolvedUserId = Math.toIntExact(l);
-            } else if (sessionUserId instanceof String s) {
-                try { resolvedUserId = Integer.valueOf(s); } catch (NumberFormatException ignore) {}
-            }
+    // Use session userId if not provided (same as your current logic)
+    Integer resolvedUserId = userId;
+    if (resolvedUserId == null) {
+        Object sessionUserId = session.getAttribute("userId");
+        if (sessionUserId instanceof Integer i) {
+            resolvedUserId = i;
+        } else if (sessionUserId instanceof Long l) {
+            resolvedUserId = Math.toIntExact(l);
+        } else if (sessionUserId instanceof String s) {
+            try { resolvedUserId = Integer.valueOf(s); } catch (NumberFormatException ignore) {}
         }
-
-        // allow null for guests; service must tolerate it
-        var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
-        model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
-
-        // highlighted first (top of page)
-        model.addAttribute("highlighted", service.getHighlightedEvents(userId, 5));
-        model.addAttribute("searchContext", "events");
-
-        // the standard search grid below
-        var events = service.searchEvents(q, category, price, dates);
-        model.addAttribute("events", events);
-
-        // keep the form filled
-        model.addAttribute("q", q);
-        model.addAttribute("category", category);
-        model.addAttribute("price", price);
-        model.addAttribute("dates", dates);
-        return "event/event";
     }
+
+    // highlighted (used on the non-search page)
+    var highlighted = service.getHighlightedEvents(resolvedUserId, 5);
+    model.addAttribute("highlighted", highlighted != null ? highlighted : List.of());
+    model.addAttribute("searchContext", "events");
+
+    // the standard search grid
+    var events = service.searchEvents(q, category, price, dates);
+    model.addAttribute("events", events);
+
+    // keep the form filled
+    model.addAttribute("q", q);
+    model.addAttribute("category", category);
+    model.addAttribute("price", price);
+    model.addAttribute("dates", dates);
+
+    // decide which view to render:
+    // - any query/filter -> event/search.html (no carousel, shows filters)
+    // - none -> event/event.html (your original page with carousel)
+    boolean hasSearch =
+            (q != null && !q.isBlank())
+         || (category != null && !category.isBlank())
+         || (price != null && !price.isBlank())
+         || (dates != null && !dates.isBlank());
+
+    return hasSearch ? "event/search" : "event/event";
+}
+
 
 
     /**

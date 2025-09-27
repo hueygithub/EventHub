@@ -16,6 +16,20 @@
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/landing.css}">
   <link rel="stylesheet" th:href="@{/css/profile.css}">
+<<<<<<< HEAD
+=======
+  <!-- CSRF meta (for HTMX) -->
+  <meta th:if="${_csrf != null}" th:name="_csrf" th:content="${_csrf.token}"/>
+  <meta th:if="${_csrf != null}" th:name="_csrf_header" th:content="${_csrf.headerName}"/>
+</head>
+<body class="bg-white profile-page">
+
+  <!-- Flash messages (auto-hide) -->
+  <div class="container mt-3" style="max-width: 700px;">
+    <div th:if="${message}" class="alert alert-success text-center mb-3 flash-message" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
+  </div>
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
 
   <style>
     .cover-card{border-radius:1.25rem;box-shadow:0 14px 34px rgba(0,0,0,.07);background:#fff;padding:1.25rem;display:flex;align-items:center;gap:1rem}
@@ -32,9 +46,15 @@
 <body class="bg-white">
   <div th:replace="~{common/navbar :: navbar}"></div>
 
+<<<<<<< HEAD
   <!-- Header -->
   <section class="mt-3">
     <div class="container">
+=======
+  <!-- Cover -->
+  <section class="profile-cover">
+    <div class="profile-container">
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
       <div class="cover-card">
         <img class="avatar-xl"
              th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
@@ -66,6 +86,7 @@
           <a class="btn btn-outline-secondary btn-sm" th:href="@{/settings}">
             <span class="me-1">✏️</span> Edit profile
           </a>
+<<<<<<< HEAD
 
           <!-- Become organizer -->
           <div class="dropdown" data-bs-auto-close="outside">
@@ -104,12 +125,83 @@
               <a class="dropdown-item" th:href="@{/clubs/new}">Create a new club</a>
             </div>
           </div>
+=======
+          <button type="button" class="btn btn-outline-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#organizerModal">
+            Become an Organizer
+          </button>
+<!-- Organizer Modal -->
+<div class="modal fade" id="organizerModal" tabindex="-1" aria-labelledby="organizerModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="organizerModalLabel">Become an Organizer</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>Choose an option:</p>
+        <div class="accordion mb-3" id="organizerAccordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingCreateClub">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCreateClub" aria-expanded="false" aria-controls="collapseCreateClub">
+                Create New Club
+              </button>
+            </h2>
+            <div id="collapseCreateClub" class="accordion-collapse collapse" aria-labelledby="headingCreateClub" data-bs-parent="#organizerAccordion">
+              <div class="accordion-body">
+                <form th:action="@{/clubs/create}" method="post" enctype="multipart/form-data">
+                  <div class="mb-2">
+                    <label for="clubName" class="form-label">Club Name</label>
+                    <input type="text" class="form-control" id="clubName" name="name" required>
+                  </div>
+                  <div class="mb-2">
+                    <label for="clubDesc" class="form-label">Description</label>
+                    <textarea class="form-control" id="clubDesc" name="description" rows="2"></textarea>
+                  </div>
+                  <div class="mb-2">
+                    <label for="clubImage" class="form-label">Club Photo (optional)</label>
+                    <input type="file" class="form-control" id="clubImage" name="image" accept="image/*">
+                  </div>
+                  <button type="submit" class="btn btn-success w-100">Submit for Approval</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingExistingClub">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExistingClub" aria-expanded="false" aria-controls="collapseExistingClub">
+                Become Organizer of Existing Club
+              </button>
+            </h2>
+            <div id="collapseExistingClub" class="accordion-collapse collapse" aria-labelledby="headingExistingClub" data-bs-parent="#organizerAccordion">
+              <div class="accordion-body">
+                <form th:action="@{/clubs/request-organizer}" method="post">
+                  <div class="mb-2">
+                    <label for="clubSelect" class="form-label">Select Club</label>
+                    <select class="form-select" id="clubSelect" name="clubId" required>
+                      <option th:each="c : ${allClubs}" th:value="${c.clubId}" th:text="${c.name}"></option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-success w-100">Request Organizer Role</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="alert alert-info mt-3" role="alert">
+          Your request will be sent to an admin for approval.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
         </div>
       </div>
     </div>
   </section>
 
   <!-- Tabs -->
+<<<<<<< HEAD
   <nav class="mt-3">
     <div class="container d-flex gap-3 border-bottom pb-2">
       <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'fw-bold text-decoration-underline' : ''">Overview</a>
@@ -121,6 +213,27 @@
   <div class="container mt-3" th:if="${organizerError}">
     <div class="alert alert-danger border-0 rounded-4" th:text="${organizerError}">Error</div>
   </div>
+=======
+  <nav class="profile-tabs">
+    <div class="profile-container tabs">
+      <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
+      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">
+        Notifications
+        <span id="notif-count"
+              class="badge rounded-pill text-bg-primary ms-1"
+              th:text="${notificationCount}"
+              hx-get="/profile/notifications/count"
+              hx-trigger="notifications-updated from:body"
+              hx-swap="outerHTML">
+          0
+        </span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <main class="profile-container" th:if="${tab}=='overview'">
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
 
   <!-- OVERVIEW -->
   <main class="container mt-3" th:if="${tab}=='overview'">
@@ -221,6 +334,7 @@
     </div>
   </form>
 
+<<<<<<< HEAD
   <!-- Success toast -->
   <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1080;">
     <div id="orgSuccessToast" class="toast align-items-center text-bg-success border-0 d-none"
@@ -268,6 +382,54 @@
         new bootstrap.Toast(toastEl, { delay: 4000 }).show();
       }
     })();
+=======
+    <!-- NOTIFICATIONS -->
+  <main class="profile-container" th:if="${tab}=='notifications'">
+      <section class="panel">
+        <h2 class="section-title">Notifications</h2>
+        <div class="box">
+          <ul class="notif-list list-group" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+            <li class="list-group-item d-flex align-items-start justify-content-between" th:each="n : ${notifications}" th:id="${'notif-' + n.notificationId}">
+              <div class="me-3 flex-grow-1">
+                <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
+                <span th:text="${n.message}">Message</span>
+              </div>
+        <form th:action="@{/profile/notifications/{id}/ack(id=${n.notificationId})}" method="post" class="d-inline">
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button type="submit" class="btn btn-sm btn-outline-success" title="Acknowledge and reload overview">Acknowledge</button>
+        </form>
+            </li>
+          </ul>
+          <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
+        </div>
+      </section>
+    </main>
+  <!-- (Removed duplicate flash message blocks) -->
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <!-- HTMX (required for hx-* attributes used by notification acknowledge buttons) -->
+  <script src="https://unpkg.com/htmx.org@1.9.12" integrity="sha384-RqfZ1tcHTul3e8DqRLVQjaxAg/P070nxsVXni4eWh05rq6ArtyTc95H8333AdB8S" crossorigin="anonymous"></script>
+  <script>
+    // Attach CSRF token to all HTMX requests if meta tags present
+    document.addEventListener('htmx:configRequest', function(evt){
+      var tokenMeta = document.querySelector('meta[name="_csrf"]');
+      var headerMeta = document.querySelector('meta[name="_csrf_header"]');
+      if(tokenMeta && headerMeta){
+        evt.detail.headers[headerMeta.getAttribute('content')] = tokenMeta.getAttribute('content');
+      }
+    });
+  </script>
+  <script>
+    // Auto-hide flash messages after 3 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function() {
+        document.querySelectorAll('.flash-message').forEach(function(el) {
+          el.style.transition = 'opacity 0.5s';
+          el.style.opacity = '0';
+          setTimeout(function() { el.style.display = 'none'; }, 500);
+        });
+      }, 1500);
+    });
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
   </script>
 </body>
 </html>

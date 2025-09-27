@@ -8,7 +8,11 @@ package au.edu.rmit.sept.webapp.user.models;
 import jakarta.persistence.*;
 
 @Entity
+<<<<<<< HEAD
 @Table(name = "Users")
+=======
+@Table(name = "users")
+>>>>>>> 867f1e4e82d7e56357b10fb4433624c919866d45
 public class UserModel {
 
     /** Unique identifier for the user (primary key). */
