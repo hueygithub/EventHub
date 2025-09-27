@@ -132,16 +132,8 @@ public String listEvents(
     model.addAttribute("price", price);
     model.addAttribute("dates", dates);
 
-    // decide which view to render:
-    // - any query/filter -> event/search.html (no carousel, shows filters)
-    // - none -> event/event.html (your original page with carousel)
-    boolean hasSearch =
-            (q != null && !q.isBlank())
-         || (category != null && !category.isBlank())
-         || (price != null && !price.isBlank())
-         || (dates != null && !dates.isBlank());
-
-    return hasSearch ? "event/search" : "event/event";
+    // Single view for both default and filtered results to align with tests
+    return "event/event";
 }
 
 
