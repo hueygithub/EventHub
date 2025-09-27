@@ -191,6 +191,26 @@ public class ClubController {
     /* --------------------------------- Reporting --------------------------------- */
 
     /**
+     * Edit club details (organisers only).
+     */
+    @PostMapping("/{id}/edit")
+    public String editClub(@PathVariable int id,
+                           @RequestParam String name,
+                           @RequestParam(required = false) String description,
+                           @RequestParam(name = "imageURL", required = false) String imageURL,
+                           HttpSession session,
+                           RedirectAttributes redirectAttributes) {
+        Long userId = getUserId(session);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        boolean updated = clubService.updateClubDetails(userId, id, name, description, imageURL);
+        redirectAttributes.addFlashAttribute("message",
+                updated ? "Club details updated." : "You are not allowed to edit this club or provided data was invalid.");
+        return "redirect:/clubs/" + id;
+    }
+
+    /**
      * Report a club.
      */
     @PostMapping("/{id}/report")

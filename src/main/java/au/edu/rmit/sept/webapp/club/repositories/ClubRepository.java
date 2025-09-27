@@ -316,4 +316,13 @@ public class ClubRepository {
             return c;
         }, userId);
     }
+
+    /**
+     * Updates club details: Name, Description, and ImageURL.
+     * @return number of rows updated (0 if not found or not active)
+     */
+    public int updateClubDetails(int clubId, String name, String description, String imageURL) {
+        String sql = "UPDATE club SET Name = ?, Description = ?, ImageURL = ? WHERE ClubID = ? AND Status = 'active'";
+        return jdbc.update(sql, name, description, imageURL, clubId);
+    }
 }

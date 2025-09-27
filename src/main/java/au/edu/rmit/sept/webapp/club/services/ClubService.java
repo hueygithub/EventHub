@@ -133,4 +133,26 @@ public class ClubService {
         if (userId == null) return List.of();
         return clubRepository.findClubsForUser(userId);
     }
+
+    /* ------------------------------------- Updates ------------------------------------- */
+
+    /**
+     * Update club details (name, description, imageURL) if user is organiser.
+     * @return true if updated, false otherwise
+     */
+    @Transactional
+    public boolean updateClubDetails(Long userId, int clubId, String name, String description, String imageURL) {
+        if (userId == null) return false;
+        // Authorize: must be organiser of this club
+        if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
+
+        // Basic validation/normalization
+        String nm = name == null ? null : name.trim();
+        if (nm == null || nm.isEmpty()) return false;
+        String desc = description == null ? null : description.trim();
+        String img = imageURL == null ? null : imageURL.trim();
+
+        int rows = clubRepository.updateClubDetails(clubId, nm, desc, img);
+        return rows > 0;
+    }
 }
