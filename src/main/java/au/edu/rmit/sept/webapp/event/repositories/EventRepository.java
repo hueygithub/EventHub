@@ -125,17 +125,24 @@ public class EventRepository {
         }
 
 
-        // q over name/desc/location
+                // q over name/desc/location + tag LIKE (align with searchTopN)
         if (q != null && !q.isBlank()) {
             sql.append("""
                 AND (
                   LOWER(e.`Name`) LIKE ?
                   OR LOWER(e.`Description`) LIKE ?
-                  OR LOWER(e.`Location`) LIKE ?
+                                    OR LOWER(e.`Location`) LIKE ?
+                                    OR EXISTS (
+                                             SELECT 1
+                                             FROM `eventtag` et
+                                             JOIN `tag` t ON t.`TagID` = et.`TagID`
+                                             WHERE et.`EventID` = e.`EventID`
+                                                 AND LOWER(t.`Name`) LIKE ?
+                                    )
                 )
                 """);
             String like = "%" + q.toLowerCase() + "%";
-            params.add(like); params.add(like); params.add(like);
+                        params.add(like); params.add(like); params.add(like); params.add(like);
         }
 
         // category via Tag (ignore "All")
