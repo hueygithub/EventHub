@@ -225,21 +225,23 @@ public class ClubRepository {
      * @return List of clubs for the user
      */
         public List<ClubModel> findClubsForUser(long userId) {
-            String sql = """
-                SELECT c.ClubID, c.Name, c.Description, c.ImageURL
-                FROM userclub uc
-                JOIN club c ON c.ClubID = uc.ClubID
-                WHERE uc.UserID = ? and uc.Status = 'member' AND c.Status = 'active'
-                ORDER BY c.Name
-            """;
-        return jdbc.query(sql, (rs, i) -> {
-            ClubModel c = new ClubModel();
-            c.setClubId(rs.getInt("ClubID"));
-            c.setName(rs.getString("Name"));
-            c.setDescription(rs.getString("Description"));
-            c.setImageURL(rs.getString("ImageURL"));
-            return c;
-        }, userId);
+                String sql = """
+                    SELECT c.ClubID, c.Name, c.Description, c.ImageURL,
+                           (CASE WHEN uc.Status = 'organiser' THEN 1 ELSE 0 END) AS IsOrganizer
+                    FROM userclub uc
+                    JOIN club c ON c.ClubID = uc.ClubID
+                    WHERE uc.UserID = ? AND c.Status = 'active'
+                    ORDER BY IsOrganizer DESC, c.Name ASC
+                """;
+            return jdbc.query(sql, (rs, i) -> {
+                ClubModel c = new ClubModel();
+                c.setClubId(rs.getInt("ClubID"));
+                c.setName(rs.getString("Name"));
+                c.setDescription(rs.getString("Description"));
+                c.setImageURL(rs.getString("ImageURL"));
+                c.setOrganizer(rs.getInt("IsOrganizer") == 1);
+                return c;
+            }, userId);
     }
 
     /**

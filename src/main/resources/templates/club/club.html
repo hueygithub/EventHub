@@ -32,9 +32,10 @@
     <div class="row">
       <div class="col-md-3 mb-4" th:each="club : ${yourClubs}">
         <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
-          <div class="club-card card">
+      <div class="club-card card position-relative">
             <div class="club-card-image">
               <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
+        <span th:if="${club.organizer}" class="badge bg-primary position-absolute m-2" style="top:0; left:0;">Organizer</span>
             </div>
             <div class="club-card-body card-body">
               <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
