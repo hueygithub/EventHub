@@ -222,3 +222,7 @@
     color: #6b7280;
     line-height: 1.2;
   }
+
+  /* Modal polish */
+#editProfileModal .modal-content { border-radius: 16px; box-shadow: 0 22px 60px rgba(24,38,62,.18); }
+#editProfileModal .form-text { color:#6b7280; }

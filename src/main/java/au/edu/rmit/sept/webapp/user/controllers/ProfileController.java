@@ -166,4 +166,43 @@ public class ProfileController {
         if (userId == null) return "0";
         return String.valueOf(notificationRepo.countByUser(userId));
     }
+    @PostMapping(value = "/profile/update", consumes = "multipart/form-data")
+public String updateProfile(@RequestParam String name,
+                            @RequestParam(required = false) String tags,
+                            @RequestParam(required = false) org.springframework.web.multipart.MultipartFile avatar,
+                            HttpSession session,
+                            Model model) {
+
+    Long userId = (Long) session.getAttribute("userId");
+    if (userId == null) return "redirect:/login";
+
+    // --- Parse tags from the comma-separated input ---
+    java.util.List<String> tagList = (tags == null || tags.isBlank())
+            ? java.util.List.of()
+            : java.util.Arrays.stream(tags.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .limit(8)
+                .toList();
+
+    // --- Persist (wire your own services here) ---
+    // TODO: Update the user’s display name & image in DB
+    // TODO: Replace user tags in DB
+    // e.g. tagRepo.replaceAllForUser(userId, tagList);  // <- if you have something similar
+
+    // --- Update session so UI reflects immediately ---
+    session.setAttribute("userName", name);
+    // If you handle avatar uploads, set session 'userImage' after storing the file:
+    String userImage = (String) session.getAttribute("userImage");
+    // TODO (optional): handle 'avatar' upload and set userImage
+
+    // --- Rehydrate model for the fragment swap ---
+    model.addAttribute("currentUserName", name);
+    model.addAttribute("currentUserImage", userImage);
+    model.addAttribute("userTags", tagList);
+
+    // Return only the cover card fragment (see part B)
+    return "user/profile :: coverCard";
+                            }
+
 }
