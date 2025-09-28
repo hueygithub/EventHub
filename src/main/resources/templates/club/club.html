@@ -36,7 +36,7 @@
             <div class="club-card-image">
               <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer"
                    th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder-colour.png}'|">
-        <span th:if="${club.organizer}" class="badge bg-primary position-absolute m-2" style="top:0; left:0;">Organizer</span>
+  <span th:if="${club.organizer}" class="position-absolute top-0 start-0 m-2 badge bg-primary-subtle text-primary border small">Organizer</span>
             </div>
             <div class="club-card-body card-body">
               <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>

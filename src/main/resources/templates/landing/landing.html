@@ -84,7 +84,7 @@
         <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
             <div class="card event-card h-100 shadow-sm position-relative">
             <span th:if="${organisedEventIds != null and organisedEventIds.contains(event.eventId)}"
-                  class="badge bg-primary position-absolute m-2" style="top:0; left:0;">
+                  class="position-absolute top-0 start-0 m-2 badge bg-primary-subtle text-primary border small">
               Organizer
             </span>
 
