@@ -236,6 +236,11 @@ public class EventService {
         return getTrendingEvents(9);
     }
 
+    /** Returns the primary club associated with an event (or null). */
+    public ClubModel getPrimaryClubForEvent(int eventId) {
+        return repository.findPrimaryClubByEventId(eventId);
+    }
+
 
     /**
      * Trims a string or returns null if input is null.

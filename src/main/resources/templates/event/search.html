@@ -148,9 +148,12 @@
               <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
             </div>
           </div>
-          <div class="card-footer bg-white border-0 d-flex align-items-center">
-            <img class="club-avatar me-2" th:src="@{/images/club-placeholder.jpg}" alt="club">
-            <span class="small fw-semibold">RMIT Club</span>
+    <div class="card-footer bg-white border-0 d-flex align-items-center" th:with="club=${eventClubs != null ? eventClubs[event.eventId] : null}">
+      <img class="club-avatar me-2"
+        th:src="${club != null and club.imageURL != null and !#strings.isEmpty(club.imageURL)} ? ${club.imageURL} : @{/images/club-placeholder.jpg}"
+        th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+        alt="club">
+      <span class="small fw-semibold" th:text="${club != null and !#strings.isEmpty(club.name) ? club.name : 'RMIT Club'}">RMIT Club</span>
             <span class="ms-auto fw-semibold"
                   th:text="${(event.price == null or event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
               Free

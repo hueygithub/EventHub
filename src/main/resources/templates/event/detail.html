@@ -167,7 +167,7 @@
                 </div>
               </div>
 
-              <div class="d-grid gap-2 mb-3">
+              <div class="d-grid gap-2 mb-3" th:if="${!isOrganizer}">
                 <!-- Un-RSVP button for logged-in users who RSVPed -->
                 <form th:if="${session.userId != null and vm.event.userRsvped == true}" th:action="@{'/events/' + ${vm.event.eventId} + '/unrsvp'}" method="post">
                   <button type="submit" class="btn btn-outline-danger w-100">Un-RSVP</button>
@@ -209,7 +209,7 @@
                    Contact Host
                 </a>
               <!-- Logged-in: open the report modal -->
-              <button th:if="${session.userId != null}"
+              <button th:if="${!isOrganizer and session.userId != null}"
                       type="button"
                       class="btn btn-outline-warning"
                       data-bs-toggle="modal"
@@ -218,7 +218,7 @@
               </button>
 
               <!-- Guest: go to login, then back to this event page -->
-              <a th:if="${session.userId == null}"
+              <a th:if="${!isOrganizer and session.userId == null}"
                 class="btn btn-outline-warning"
                 th:href="@{/login(redirectTo=${shareUrl})}">
                 Report Event

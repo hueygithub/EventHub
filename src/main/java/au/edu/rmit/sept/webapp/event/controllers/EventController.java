@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -81,7 +82,17 @@ public class EventController {
      */
     @GetMapping("/")
     public String landing(Model model) {
-        model.addAttribute("trending", service.getTrendingEvents(9));
+        var trending = service.getTrendingEvents(9);
+        model.addAttribute("trending", trending);
+        // Map eventId -> ClubModel for landing footer club display
+        Map<Integer, ClubModel> eventClubs = new HashMap<>();
+        for (var e : trending) {
+            if (e != null && e.getEventId() != null) {
+                var club = service.getPrimaryClubForEvent(e.getEventId());
+                if (club != null) eventClubs.put(e.getEventId(), club);
+            }
+        }
+        model.addAttribute("eventClubs", eventClubs);
         return "landing/landing";
     }
 
@@ -129,6 +140,15 @@ public String listEvents(
     // the standard search grid
     var events = service.searchEvents(q, category, price, dates);
     model.addAttribute("events", events);
+    // map each event to its primary club for footer display
+    Map<Integer, ClubModel> eventClubs = new HashMap<>();
+    for (var e : events) {
+        if (e != null && e.getEventId() != null) {
+            var club = service.getPrimaryClubForEvent(e.getEventId());
+            if (club != null) eventClubs.put(e.getEventId(), club);
+        }
+    }
+    model.addAttribute("eventClubs", eventClubs);
 
     // keep the form filled
     model.addAttribute("q", q);

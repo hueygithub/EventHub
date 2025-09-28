@@ -83,7 +83,13 @@ public class EventRepository {
          SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
          FROM `event` e
-         WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                 WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                     AND EXISTS (
+                         SELECT 1
+                         FROM `clubevent` ce
+                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                         WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                     )
          ORDER BY e.`Date` ASC
          """;
         return jdbc.query(sql, rowMapper);
@@ -98,11 +104,16 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> search(String q, String category, String price, String dates) {
-     StringBuilder sql = new StringBuilder("""
+                StringBuilder sql = new StringBuilder("""
          SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
              e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
          FROM `event` e
-         WHERE e.`Status` = 'active'
+                 WHERE e.`Status` = 'active'
+                     AND EXISTS (
+                         SELECT 1 FROM `clubevent` ce
+                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                         WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                     )
          """);
         List<Object> params = new ArrayList<>();
 
@@ -249,7 +260,12 @@ public class EventRepository {
          SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
              `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
          FROM `event`
-         WHERE `EventID` <> ? AND `Status` = 'active' AND `Date` >= NOW()
+                 WHERE `EventID` <> ? AND `Status` = 'active' AND `Date` >= NOW()
+                     AND EXISTS (
+                         SELECT 1 FROM `clubevent` ce
+                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                         WHERE ce.`EventID` = `event`.`EventID` AND c.`Status` = 'active'
+                     )
          ORDER BY `Date` ASC
          LIMIT ?
          """;
@@ -263,14 +279,19 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findHighlightedByUser(int userId, int limit) {
-    String sql = """
+                String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`,
                COUNT(*) AS score
         FROM `event` e
         JOIN `eventtag` et ON et.`EventID` = e.`EventID`
         JOIN `usertag` ut ON ut.`TagID` = et.`TagID` AND ut.`UserID` = ?
-        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                    AND EXISTS (
+                        SELECT 1 FROM `clubevent` ce
+                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                    )
         GROUP BY e.`EventID`
         ORDER BY score DESC, e.`Date` ASC
         LIMIT ?
@@ -288,7 +309,12 @@ public class EventRepository {
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
         FROM `event` e
-        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                    AND EXISTS (
+                        SELECT 1 FROM `clubevent` ce
+                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                    )
         ORDER BY e.`Date` ASC
         LIMIT ?
         """;
@@ -311,6 +337,11 @@ public class EventRepository {
                              e.`ImageURL` AS ImageURL
                 FROM `event` e
                 WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                    AND EXISTS (
+                        SELECT 1 FROM `clubevent` ce
+                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                    )
                     AND (
                              LOWER(e.`Name`) LIKE ?
                         OR LOWER(e.`Location`) LIKE ?
@@ -347,7 +378,7 @@ public class EventRepository {
         // ignore, fallback to MySQL syntax below
     }
     String sql;
-    if (dbProduct.toLowerCase().contains("h2")) {
+        if (dbProduct.toLowerCase().contains("h2")) {
         // H2: DATEDIFF('day', NOW(), e.`Date`)
         sql = """
             SELECT
@@ -356,7 +387,12 @@ public class EventRepository {
                 e.`ImageURL` AS ImageUrl
             FROM `event` e
             LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
-            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                            AND EXISTS (
+                                SELECT 1 FROM `clubevent` ce
+                                JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                                WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                            )
             GROUP BY e.`EventID`
             ORDER BY
                 (COUNT(r.`RSVPID`) * 2)
@@ -375,7 +411,12 @@ public class EventRepository {
                 e.`ImageURL` AS ImageUrl
             FROM `event` e
             LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
-            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                            AND EXISTS (
+                                SELECT 1 FROM `clubevent` ce
+                                JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                                WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                            )
             GROUP BY e.`EventID`
             ORDER BY
                 (COUNT(r.`RSVPID`) * 2)
@@ -403,6 +444,11 @@ public class EventRepository {
                 JOIN `event` e ON e.`EventID` = r.`EventID`
                 WHERE r.`UserID` = ?
                     AND e.`Date` >= NOW()
+                    AND EXISTS (
+                        SELECT 1 FROM `clubevent` ce
+                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                    )
                 ORDER BY e.`Date` ASC
                 """;
         return jdbc.query(sql, rowMapper, userId);
@@ -422,6 +468,11 @@ public class EventRepository {
                 JOIN `event` e ON e.`EventID` = r.`EventID`
                 WHERE r.`UserID` = ?
                     AND e.`Date` < NOW()
+                    AND EXISTS (
+                        SELECT 1 FROM `clubevent` ce
+                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+                    )
                 ORDER BY e.`Date` DESC
                 """;
         return jdbc.query(sql, rowMapper, userId);
@@ -438,6 +489,7 @@ public class EventRepository {
                  e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
         FROM `event` e
         JOIN `clubevent` ce ON ce.`EventID` = e.`EventID`
+        JOIN `club` c ON c.`ClubID` = ce.`ClubID` AND c.`Status` = 'active'
         WHERE ce.`ClubID` = ?
             AND e.`Status` = 'active'
             AND e.`Date` >= NOW()
