@@ -11,10 +11,14 @@ import au.edu.rmit.sept.webapp.event.models.EventDetailVM;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.event.support.EventNotFoundException;
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -60,12 +64,16 @@ public class EventService {
         repository.decrementCapacity(eventId, quantity);
     }
     private final EventRepository repository;
+    private final NotificationRepository notificationRepository;
 
     /**
      * Constructs an EventService with the required EventRepository.
      * @param repository EventRepository for data access
      */
-    public EventService(EventRepository repository) { this.repository = repository; }
+    public EventService(EventRepository repository, NotificationRepository notificationRepository) {
+        this.repository = repository;
+        this.notificationRepository = notificationRepository;
+    }
 
 
     /**
@@ -148,6 +156,63 @@ public class EventService {
         vm.setMoreEvents(more);
         vm.setMapEmbedUrl(mapEmbed);
         return vm;
+    }
+
+    /**
+     * Checks whether the user is an organiser for any club that owns this event.
+     */
+    @Transactional(readOnly = true)
+    public boolean isOrganizerForEvent(long userId, int eventId) {
+        return repository.isOrganizerForEvent(userId, eventId);
+    }
+
+    /**
+     * Updates an event's editable fields. Only organisers of the owning club(s) can edit.
+     * Returns true if updated, false if not permitted or not found.
+     */
+    @Transactional
+    public boolean updateEventDetails(long userId,
+                                      int eventId,
+                                      String name,
+                                      String description,
+                                      LocalDateTime date,
+                                      String location,
+                                      Integer capacity,
+                                      java.math.BigDecimal price,
+                                      String imageUrl) {
+        if (!repository.isOrganizerForEvent(userId, eventId)) return false;
+        int updated = repository.updateEventDetails(eventId, name, description, date, location, capacity, price, imageUrl);
+        return updated > 0;
+    }
+
+    /**
+     * Deletes (soft) an event. Notifies all RSVPed users that the event was removed.
+     * Returns true if deleted, false if not permitted or not found.
+     */
+    @Transactional
+    public boolean deleteEvent(long userId, int eventId) {
+        if (!repository.isOrganizerForEvent(userId, eventId)) return false;
+        // gather info before delete
+        String name = repository.getEventNameById(eventId);
+        List<Long> rsvpUsers = new ArrayList<>(repository.listRsvpUserIdsByEvent(eventId));
+
+        int n = repository.softDeleteEvent(eventId);
+        // clean RSVPs to avoid dangling tickets
+        repository.deleteAllRsvpsForEvent(eventId);
+
+        if (n > 0) {
+            String msg = (name == null || name.isBlank())
+                    ? "An event you RSVPed to was removed by its organisers."
+                    : "Event '" + name + "' was removed by its organisers.";
+            for (Long uid : rsvpUsers) {
+                // don't notify the actor if present in RSVP list
+                if (uid != null && uid != userId) {
+                    notificationRepository.create("event_deleted", msg, uid);
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
 

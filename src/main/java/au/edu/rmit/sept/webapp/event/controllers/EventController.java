@@ -23,12 +23,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 @Controller
 public class EventController {
@@ -159,7 +163,7 @@ public String listEvents(
         else if (userIdObj instanceof String s) {
             try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
         }
-        if (userId != null) {
+    if (userId != null) {
             boolean rsvped = rsvpService.isRsvp(userId, id);
             if (vm.getEvent() != null) {
                 vm.getEvent().setUserRsvped(rsvped);
@@ -167,6 +171,9 @@ public String listEvents(
         }
 
         model.addAttribute("vm", vm);
+    // Organizer flag for UI controls
+    boolean isOrg = (userId != null) && service.isOrganizerForEvent(userId, id);
+    model.addAttribute("isOrganizer", isOrg);
 
         // share text + url
         String url = ServletUriComponentsBuilder.fromRequestUri(request).build().toUriString();
@@ -195,6 +202,52 @@ public String listEvents(
     @ResponseBody
     public List<EventSuggestDTO> suggest(@org.springframework.web.bind.annotation.RequestParam("q") String q) {
         return service.searchEvents(q, 6).stream().map(EventSuggestDTO::from).toList();
+    }
+
+    /**
+     * Organizer-only: Edit event details
+     */
+    @PostMapping("/events/{id}/edit")
+    public String editEvent(@PathVariable int id,
+                            @RequestParam String name,
+                            @RequestParam(required = false) String description,
+                            @RequestParam String date,
+                            @RequestParam String location,
+                            @RequestParam Integer capacity,
+                            @RequestParam(required = false) BigDecimal price,
+                            @RequestParam(name = "imageUrl", required = false) String imageUrl,
+                            HttpSession session,
+                            RedirectAttributes ra) {
+        Long userId = extractUserId(session);
+        if (userId == null) return "redirect:/login";
+        LocalDateTime dt = null;
+        try {
+            dt = LocalDateTime.parse(date);
+        } catch (DateTimeParseException ignore) {}
+        boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
+        ra.addFlashAttribute("toast",
+                ok ? "Event updated successfully." : "You are not authorized to edit this event.");
+        return "redirect:/events/" + id;
+    }
+
+    /** Organizer-only: Delete event (soft) */
+    @PostMapping("/events/{id}/delete")
+    public String deleteEvent(@PathVariable int id, HttpSession session, RedirectAttributes ra) {
+        Long userId = extractUserId(session);
+        if (userId == null) return "redirect:/login";
+        boolean ok = service.deleteEvent(userId, id);
+        ra.addFlashAttribute("toast", ok ? "Event deleted." : "You are not authorized to delete this event.");
+        return ok ? "redirect:/events" : ("redirect:/events/" + id);
+    }
+
+    private static Long extractUserId(HttpSession session) {
+        Object userIdObj = session.getAttribute("userId");
+        if (userIdObj instanceof Long l) return l;
+        if (userIdObj instanceof Integer i) return i.longValue();
+        if (userIdObj instanceof String s) {
+            try { return Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
+        return null;
     }
 
 

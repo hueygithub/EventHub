@@ -12,6 +12,8 @@ import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -335,8 +337,15 @@ public class EventRepository {
     public List<EventModel> findTrending(int limit) {
     String dbProduct = "";
     try {
-        dbProduct = jdbc.getDataSource().getConnection().getMetaData().getDatabaseProductName();
-    } catch (Exception e) { /* fallback to MySQL syntax */ }
+        var ds = jdbc.getDataSource();
+        if (ds != null) {
+            try (var conn = ds.getConnection()) {
+                dbProduct = conn.getMetaData().getDatabaseProductName();
+            }
+        }
+    } catch (Exception e) {
+        // ignore, fallback to MySQL syntax below
+    }
     String sql;
     if (dbProduct.toLowerCase().contains("h2")) {
         // H2: DATEDIFF('day', NOW(), e.`Date`)
@@ -436,6 +445,85 @@ public class EventRepository {
     """;
     return jdbc.query(sql, rowMapper, clubId);
 }
+
+
+    /**
+     * Checks whether the given user is an organiser for ANY club that owns the event.
+     * @param userId User ID
+     * @param eventId Event ID
+     * @return true if organiser relationship exists
+     */
+    public boolean isOrganizerForEvent(long userId, int eventId) {
+        String sql = """
+            SELECT 1
+            FROM userclub uc
+            JOIN clubevent ce ON ce.ClubID = uc.ClubID
+            WHERE ce.EventID = ? AND uc.UserID = ? AND uc.Status = 'organiser'
+            LIMIT 1
+        """;
+        try {
+            Integer one = jdbc.queryForObject(sql, Integer.class, eventId, userId);
+            return one != null && one == 1;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Updates editable fields for an event (no-op if deleted).
+     * @return number of rows updated
+     */
+    public int updateEventDetails(int eventId,
+                                  String name,
+                                  String description,
+                                  LocalDateTime date,
+                                  String location,
+                                  Integer capacity,
+                                  BigDecimal price,
+                                  String imageUrl) {
+        String sql = """
+            UPDATE event
+            SET Name = ?, Description = ?, Date = ?, Location = ?, Capacity = ?, Price = ?, ImageURL = ?
+            WHERE EventID = ? AND Status <> 'deleted'
+        """;
+        return jdbc.update(sql, name, description, date, location, capacity, price, imageUrl, eventId);
+    }
+
+    /**
+     * Soft-deletes an event by setting Status = 'deleted'.
+     */
+    public int softDeleteEvent(int eventId) {
+        String sql = "UPDATE event SET Status = 'deleted' WHERE EventID = ?";
+        return jdbc.update(sql, eventId);
+    }
+
+    /**
+     * Returns all user IDs who RSVPed for the event.
+     */
+    public List<Long> listRsvpUserIdsByEvent(int eventId) {
+        String sql = "SELECT DISTINCT UserID FROM rsvp WHERE EventID = ?";
+        return jdbc.query(sql, (rs, i) -> rs.getLong(1), eventId);
+    }
+
+    /**
+     * Deletes all RSVPs for an event.
+     */
+    public int deleteAllRsvpsForEvent(int eventId) {
+        String sql = "DELETE FROM rsvp WHERE EventID = ?";
+        return jdbc.update(sql, eventId);
+    }
+
+    /**
+     * Gets the event name by ID (null if not found).
+     */
+    public String getEventNameById(int eventId) {
+        String sql = "SELECT Name FROM event WHERE EventID = ?";
+        try {
+            return jdbc.queryForObject(sql, String.class, eventId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
 
 }
