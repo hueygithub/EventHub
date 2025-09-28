@@ -48,6 +48,7 @@
   align-items: center; padding: 10px 12px; text-decoration: none; color: inherit;
 }
 .suggest-item:hover { background: #f8fafc; }
+.suggest-item.active { background: #eef2ff; }
 .suggest-item .thumb {
   width: 56px; height: 40px; border-radius: 8px; overflow: hidden; background: #eef2f6;
   display: grid; place-items: center;

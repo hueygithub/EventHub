@@ -286,7 +286,8 @@ public class EventService {
                                       String location,
                                       Integer capacity,
                                       java.math.BigDecimal price,
-                                      String imageUrl) {
+                                      String imageUrl,
+                                      java.util.List<String> tags) {
         if (userId == null) return null;
         // Authorize
         if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return null;
@@ -299,6 +300,9 @@ public class EventService {
         Integer eventId = repository.createEvent(userId, nm, description, date, loc, capacity, price, imageUrl);
         if (eventId == null) return null;
         repository.linkEventToClub(clubId, eventId);
+        if (tags != null && !tags.isEmpty()) {
+            repository.replaceEventTags(eventId, tags);
+        }
         return eventId;
     }
 }

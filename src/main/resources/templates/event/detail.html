@@ -351,12 +351,12 @@
           <div class="modal-body">
             <div class="row g-3">
               <div class="col-md-6">
-                <label class="form-label">Name</label>
+                <label class="form-label">Name <span class="text-danger">*</span></label>
                 <input type="text" name="name" class="form-control" required maxlength="200" th:value="${vm.event.name}" />
               </div>
               <div class="col-md-6">
-                <label class="form-label">Date & Time</label>
-                <input type="datetime-local" name="date" class="form-control"
+                <label class="form-label">Date & Time <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="date" class="form-control" required
                        th:value="${#temporals.format(vm.event.date, 'yyyy-MM-dd''T''HH:mm')}" />
               </div>
               <div class="col-12">
@@ -364,16 +364,16 @@
                 <textarea name="description" class="form-control" rows="4" th:text="${vm.event.description}"></textarea>
               </div>
               <div class="col-md-6">
-                <label class="form-label">Location</label>
+                <label class="form-label">Location <span class="text-danger">*</span></label>
                 <input type="text" name="location" class="form-control" required maxlength="200" th:value="${vm.event.location}" />
               </div>
               <div class="col-md-3">
-                <label class="form-label">Capacity</label>
-                <input type="number" name="capacity" min="0" class="form-control" th:value="${vm.event.capacity}" />
+                <label class="form-label">Capacity <span class="text-danger">*</span></label>
+                <input type="number" name="capacity" min="0" class="form-control" required th:value="${vm.event.capacity}" />
               </div>
               <div class="col-md-3">
-                <label class="form-label">Price (Australian Dollars)</label>
-                <input type="number" name="price" step="0.01" min="0" class="form-control" th:value="${vm.event.price}" />
+                <label class="form-label">Price (Australian Dollars) <span class="text-danger">*</span></label>
+                <input type="number" name="price" step="0.01" min="0" class="form-control" required th:value="${vm.event.price}" />
               </div>
               <div class="col-12">
                 <label class="form-label">Image URL</label>

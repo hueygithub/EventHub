@@ -28,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import au.edu.rmit.sept.webapp.event.services.EventService;
+import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 import au.edu.rmit.sept.webapp.common.services.TagService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,6 +43,7 @@ public class EventController {
     private final EventService service;
     private final RsvpService rsvpService;
     private final TagService tagService;
+    private final LocationValidationService locationValidationService;
 
 
     /**
@@ -49,10 +51,11 @@ public class EventController {
      * @param service EventService for event operations
      * @param rsvpService RsvpService for RSVP operations
      */
-    public EventController(EventService service, RsvpService rsvpService, TagService tagService) {
+    public EventController(EventService service, RsvpService rsvpService, TagService tagService, LocationValidationService locationValidationService) {
         this.service = service;
         this.rsvpService = rsvpService;
         this.tagService = tagService;
+        this.locationValidationService = locationValidationService;
     }
 
     /**
@@ -278,6 +281,21 @@ public String listEvents(
     if (location != null) location = location.trim();
     if (location == null || location.isBlank() || location.length() > 200) {
             ra.addFlashAttribute("toast", "Invalid location. Please enter a location up to 200 characters.");
+            return "redirect:/events/" + id;
+        }
+        // Validate required numeric fields
+        if (capacity == null || capacity < 0) {
+            ra.addFlashAttribute("toast", "Capacity must be zero or greater.");
+            return "redirect:/events/" + id;
+        }
+        if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
+            price = BigDecimal.ZERO; // default to zero when editing
+        }
+        // Validate against Address provider
+        boolean validGeo = false;
+        try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
+        if (!validGeo) {
+            ra.addFlashAttribute("toast", "Please enter a valid place or address.");
             return "redirect:/events/" + id;
         }
         boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
