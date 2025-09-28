@@ -1,4 +1,3 @@
-
 /**
  * Controller for handling user profile page requests.
  * Displays user overview, badges, events, clubs, and notifications.
@@ -11,17 +10,22 @@ import au.edu.rmit.sept.webapp.user.repositories.BadgeRepository;
 import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
-import jakarta.servlet.http.HttpSession;
+import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
 
+import jakarta.servlet.http.HttpSession;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
 
 @Controller
@@ -31,41 +35,35 @@ public class ProfileController {
     private final BadgeRepository badgeRepo;
     private final ClubRepository clubRepo;
     private final TagRepository tagRepo;
-    private final RsvpService rsvpService; // <-- add
+    private final RsvpService rsvpService;
     private final NotificationRepository notificationRepo;
+    private final UserRepository userRepo;
 
-
-    /**
-     * Constructs a ProfileController with all required repositories and services.
-     * @param eventRepo EventRepository for event data
-     * @param badgeRepo BadgeRepository for user badges
-     * @param clubRepo ClubRepository for user clubs
-     * @param tagRepo TagRepository for user tags
-     * @param rsvpService RsvpService for RSVP operations
-     */
     public ProfileController(EventRepository eventRepo,
                              BadgeRepository badgeRepo,
                              ClubRepository clubRepo,
                              TagRepository tagRepo,
                              RsvpService rsvpService,
-                             NotificationRepository notificationRepo) {
+                             NotificationRepository notificationRepo,
+                             UserRepository userRepo) {
         this.eventRepo = eventRepo;
         this.badgeRepo = badgeRepo;
         this.clubRepo = clubRepo;
         this.tagRepo  = tagRepo;
         this.rsvpService = rsvpService;
         this.notificationRepo = notificationRepo;
+        this.userRepo = userRepo;
     }
 
+    // ----- Helpers -----
+    private Long requireUserId(HttpSession session) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) throw new IllegalStateException("No user in session");
+        return userId;
+    }
 
-    /**
-     * Handles GET requests for the user profile page.
-     * Populates the model with user info, events, badges, clubs, and notifications.
-     * @param tab The selected tab (overview or notifications)
-     * @param session HttpSession for user authentication and info
-     * @param model Spring Model for passing data to the view
-     * @return The Thymeleaf template for the profile page or redirect to login
-     */
+    // ----- Pages -----
+
     @GetMapping("/profile")
     public String profilePage(@RequestParam(name = "tab", defaultValue = "overview") String tab,
                               HttpSession session,
@@ -79,54 +77,50 @@ public class ProfileController {
 
         model.addAttribute("currentUserName", userName);
         model.addAttribute("currentUserImage", userImage);
+        //model.addAttribute("avatarIcons", avatarLibraryService.all()); 
         model.addAttribute("tab", tab);
 
         // Always fetch user tags for all tabs
         var userTags = tagRepo.findNamesByUserId(userId);
         model.addAttribute("userTags", userTags != null ? userTags : List.of());
 
-    // Add notification count for tab badge
-    int notificationCount = notificationRepo.countByUser(userId);
-    model.addAttribute("notificationCount", notificationCount);
+        // notification count for the tab badge
+        int notificationCount = notificationRepo.countByUser(userId);
+        model.addAttribute("notificationCount", notificationCount);
 
-    // Add only clubs user can request organiser role for (exclude already organiser or pending)
-    model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
+        // needed by the "Become an Organizer" modal which lives inside the cover fragment
+        model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
 
         if ("overview".equals(tab)) {
             model.addAttribute("badges", badgeRepo.findByUserId(userId));
 
-            // Get RSVP state for Upcoming Events
             var currentEvents = eventRepo.findUpcomingForUser(userId);
-            List<Integer> rsvpedIds = rsvpService.findEventIdsByUser(userId); // List<Integer>
+            List<Integer> rsvpedIds = rsvpService.findEventIdsByUser(userId);
             if (currentEvents != null && rsvpedIds != null) {
                 for (var event : currentEvents) {
                     Integer eid = event.getEventId();
                     event.setUserRsvped(eid != null && rsvpedIds.contains(eid));
                 }
             }
-            // Guarantee userRsvped is never null (defensive)
             if (currentEvents != null) {
                 for (var event : currentEvents) {
-                    if (event.getUserRsvped() == null) {
-                        event.setUserRsvped(false);
-                    }
+                    if (event.getUserRsvped() == null) event.setUserRsvped(false);
                 }
             }
             model.addAttribute("currentEvents", currentEvents);
             model.addAttribute("pastEvents",    eventRepo.findPastForUser(userId));
             model.addAttribute("clubs",         clubRepo.findClubsForUser(userId));
+
         } else if ("notifications".equals(tab)) {
             var notifs = notificationRepo.listByUser(userId);
             model.addAttribute("notifications", notifs != null ? notifs : List.of());
         }
 
-        return "user/profile"; // matches your template path
+        return "user/profile";
     }
 
-    /**
-     * POST: acknowledge (delete) a notification for the current user.
-     * After success, instruct HTMX to redirect to the overview tab.
-     */
+    // ----- Notifications -----
+
     @PostMapping("/profile/notifications/{id}/ack")
     public Object acknowledgeNotification(@PathVariable("id") int notificationId,
                                           HttpSession session,
@@ -137,28 +131,22 @@ public class ProfileController {
         }
         int updated = notificationRepo.acknowledge(userId, notificationId);
         if (updated > 0) {
-            // If HTMX request, return 204 + HX-Redirect; else standard redirect
             if (hxRequest != null) {
                 return ResponseEntity.noContent()
-                    .header("HX-Trigger", "notifications-updated")
-                    .header("HX-Redirect", "/profile?tab=overview")
-                    .build();
+                        .header("HX-Trigger", "notifications-updated")
+                        .header("HX-Redirect", "/profile?tab=overview")
+                        .build();
             }
-            return "redirect:/profile?tab=overview"; // normal form submission
+            return "redirect:/profile?tab=overview";
         }
-        // Not found: HTMX -> 404 with trigger; normal -> redirect back to notifications tab
         if (hxRequest != null) {
             return ResponseEntity.status(404)
-                .header("HX-Trigger", "notifications-updated")
-                .body("Not Found");
+                    .header("HX-Trigger", "notifications-updated")
+                    .body("Not Found");
         }
         return "redirect:/profile?tab=notifications";
     }
 
-    /**
-     * GET: returns the current user's notification count as plain text.
-     * Useful for lightweight polling or HTMX triggers.
-     */
     @GetMapping("/profile/notifications/count")
     @ResponseBody
     public String getNotificationCount(HttpSession session) {
@@ -166,43 +154,82 @@ public class ProfileController {
         if (userId == null) return "0";
         return String.valueOf(notificationRepo.countByUser(userId));
     }
+
+    // ----- Profile update (HTMX fragment return) -----
+
     @PostMapping(value = "/profile/update", consumes = "multipart/form-data")
-public String updateProfile(@RequestParam String name,
-                            @RequestParam(required = false) String tags,
-                            @RequestParam(required = false) org.springframework.web.multipart.MultipartFile avatar,
-                            HttpSession session,
-                            Model model) {
+    @Transactional
+    public String updateProfile(@RequestParam String name,
+                                @RequestParam(required = false) String tags,
+                                @RequestParam(required = false) MultipartFile avatar,
+                                HttpSession session,
+                                Model model) throws IOException {
 
-    Long userId = (Long) session.getAttribute("userId");
-    if (userId == null) return "redirect:/login";
+        Long userId = requireUserId(session);
 
-    // --- Parse tags from the comma-separated input ---
-    java.util.List<String> tagList = (tags == null || tags.isBlank())
-            ? java.util.List.of()
-            : java.util.Arrays.stream(tags.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .limit(8)
-                .toList();
+        // 1) Update display name
+        String cleanName = name == null ? "" : name.trim();
+        if (!cleanName.isBlank()) {
+            userRepo.updateDisplayName(userId, cleanName);
+            session.setAttribute("userName", cleanName); // keep navbar etc. in sync
+        }
 
-    // --- Persist (wire your own services here) ---
-    // TODO: Update the user’s display name & image in DB
-    // TODO: Replace user tags in DB
-    // e.g. tagRepo.replaceAllForUser(userId, tagList);  // <- if you have something similar
+        // 2) Update avatar image
+        String imageUrl = (String) session.getAttribute("userImage");
+        try {
+            if (avatar != null && !avatar.isEmpty()) {
+                long maxBytes = 2L * 1024 * 1024; // 2MB
+                if (avatar.getSize() > maxBytes) {
+                    model.addAttribute("error", "Image is bigger than 2MB.");
+                } else {
+                    String ct = avatar.getContentType() == null ? "" : avatar.getContentType().toLowerCase();
+                    boolean ok = ct.startsWith("image/png") || ct.startsWith("image/jpeg") || ct.equals("image/jpg");
+                    if (!ok) {
+                        model.addAttribute("error", "Only PNG or JPG images are allowed.");
+                    } else {
+                        Path root = Paths.get("uploads").toAbsolutePath();
+                        Files.createDirectories(root);
 
-    // --- Update session so UI reflects immediately ---
-    session.setAttribute("userName", name);
-    // If you handle avatar uploads, set session 'userImage' after storing the file:
-    String userImage = (String) session.getAttribute("userImage");
-    // TODO (optional): handle 'avatar' upload and set userImage
+                        String ext = ct.contains("png") ? "png" : "jpg";
+                        String filename = "user-" + userId + "-" + System.currentTimeMillis() + "." + ext;
 
-    // --- Rehydrate model for the fragment swap ---
-    model.addAttribute("currentUserName", name);
-    model.addAttribute("currentUserImage", userImage);
-    model.addAttribute("userTags", tagList);
+                        Path dest = root.resolve(filename);
+                        avatar.transferTo(dest.toFile());
 
-    // Return only the cover card fragment (see part B)
-    return "user/profile :: coverCard";
-                            }
+                        imageUrl = "/uploads/" + filename;
+                        userRepo.updateImageUrl(userId, imageUrl);
+                        session.setAttribute("userImage", imageUrl);
+                        model.addAttribute("message", "Profile updated.");
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            model.addAttribute("error", "Could not upload image. Please try a smaller PNG/JPG.");
+        }
 
+        // 3) Replace tags (optional)
+        List<String> tagList = (tags == null || tags.isBlank())
+                ? List.of()
+                : Arrays.stream(tags.split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .limit(8)
+                        .toList();
+
+        // If your TagRepository exposes different names, adjust these two lines:
+        tagRepo.deleteAllByUserId(userId);
+        if (!tagList.isEmpty()) {
+            tagRepo.insertAll(userId, tagList);
+        }
+
+        // 4) Rehydrate model for the fragment that gets swapped by HTMX
+        model.addAttribute("currentUserName", (String) session.getAttribute("userName"));
+        model.addAttribute("currentUserImage", (String) session.getAttribute("userImage"));
+        model.addAttribute("userTags", tagRepo.findNamesByUserId(userId));
+        // the cover fragment contains the Organizer modal, so we must provide this again:
+        model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
+
+        // Return ONLY the cover card fragment for hx-swap="outerHTML"
+        return "user/profile :: coverCard";
+    }
 }

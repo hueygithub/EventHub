@@ -56,8 +56,9 @@
           <a href="#" class="nav-link d-flex align-items-center profile-trigger" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <img class="user-avatar me-2"
                  th:src="${currentUserImage} ?: @{/images/user-placeholder.png}"
-                 alt="user">
-            <span th:text="${currentUserName}">User</span>
+                 alt="avatar"
+                 id="navAvatar">
+            <span id="navUserName" th:text="${currentUserName}">User</span>
             <span class="dropdown-caret ms-1">&#9662;</span>
           </a>
           <ul class="dropdown-menu dropdown-menu-end profile-menu" aria-labelledby="profileDropdown">
