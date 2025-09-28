@@ -36,18 +36,26 @@
       <h2 class="display-5 fw-bold mb-1" th:text="${club.name}">Club Name</h2>
       <p class="lead text-muted mb-3" th:text="${club.description}">Club description...</p>
       <div class="mb-2">
-        <form th:if="${userId != null and !isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
-          <button type="submit" class="btn btn-success me-2">Join Club</button>
-        </form>
-  <form th:if="${userId != null and isMember and !isOrganizer}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
-          <button type="submit" class="btn btn-outline-danger me-2">Leave Club</button>
-        </form>
-        <a class="btn btn-success me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
-        <button type="button" class="btn btn-outline-warning me-2" th:if="${userId != null}" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
-        <a class="btn btn-outline-warning me-2" th:if="${userId == null}" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
-  <button type="button" class="btn btn-primary me-2" th:if="${isOrganizer}" data-bs-toggle="modal" data-bs-target="#editClubModal">Edit Club</button>
-  <button type="button" class="btn btn-outline-danger me-2" th:if="${isOrganizer}" data-bs-toggle="modal" data-bs-target="#deleteClubModal">Delete Club</button>
-        <a class="btn btn-secondary" th:href="@{/clubs}">Back to Clubs</a>
+        <!-- Organizer: only show Edit/Delete -->
+        <div th:if="${isOrganizer}">
+          <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editClubModal">Edit Club</button>
+          <button type="button" class="btn btn-outline-danger me-2" data-bs-toggle="modal" data-bs-target="#deleteClubModal">Delete Club</button>
+        </div>
+        <!-- Non-organizer logged-in: join/leave + report -->
+        <div th:if="${userId != null and !isOrganizer}">
+          <form th:if="${!isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-success me-2">Join Club</button>
+          </form>
+          <form th:if="${isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-outline-danger me-2">Leave Club</button>
+          </form>
+          <button type="button" class="btn btn-outline-warning me-2" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
+        </div>
+        <!-- Logged out: CTA to login for join/report -->
+        <div th:if="${userId == null}">
+          <a class="btn btn-success me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+          <a class="btn btn-outline-warning me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
+        </div>
       </div>
     </div>
   </div>

@@ -27,18 +27,26 @@
   <main class="container py-4 ">
 
     <div class="tickets-page">
-  <!-- Tabs for switching between upcoming and past events -->
-      <div class="tabs">
-  <button class="tab-link active" type="button" onclick="openTab(event, 'upcoming')">Upcoming Events</button>
-  <button class="tab-link" type="button" onclick="openTab(event, 'past')">Past Events</button>
+      <!-- Empty state when both upcoming and past are empty -->
+      <div th:if="${#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents)}" class="text-center py-5 my-4 border rounded-3 bg-white">
+        <h5 class="mb-1">No tickets yet</h5>
+        <p class="text-muted mb-0">You haven't RSVP'd to any events.</p>
       </div>
 
-  <!-- Upcoming Events tab content -->
-  <div id="upcoming" class="tab-content active" style="display: block;">
-    <div th:if="${#lists.isEmpty(upcomingEvents)}" class="text-center text-muted my-5">
-      <p>You have no upcoming event tickets.</p>
-    </div>
-    <div th:each="event : ${upcomingEvents}" class="ticket-card">
+      <!-- Tabs and content only when there is at least one ticket -->
+      <div th:if="${!(#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents))}">
+        <!-- Tabs for switching between upcoming and past events -->
+        <div class="tabs">
+          <button class="tab-link active" type="button" onclick="openTab(event, 'upcoming')">Upcoming Events</button>
+          <button class="tab-link" type="button" onclick="openTab(event, 'past')">Past Events</button>
+        </div>
+
+        <!-- Upcoming Events tab content -->
+        <div id="upcoming" class="tab-content active" style="display: block;">
+          <div th:if="${#lists.isEmpty(upcomingEvents)}" class="text-center text-muted my-5">
+            <p>You have no upcoming event tickets.</p>
+          </div>
+          <div th:each="event : ${upcomingEvents}" class="ticket-card">
       <img th:src="${event.image}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
       <div class="ticket-info">
         <!-- Ticket details: name, date, type, quantity, location -->
@@ -64,15 +72,15 @@
         <!-- QR code for ticket -->
         <img th:src="${event.qrCode}" alt="QR Code" onerror="this.onerror=null;this.src='/images/qr_code.svg'"/>
       </div>
-    </div>
-  </div>
+          </div>
+        </div>
 
-  <!-- Past Events tab content -->
-  <div id="past" class="tab-content" style="display: none;">
-    <div th:if="${#lists.isEmpty(pastEvents)}" class="text-center text-muted my-5">
-      <p>You have no past event tickets.</p>
-    </div>
-    <div th:each="event : ${pastEvents}" class="ticket-card">
+        <!-- Past Events tab content -->
+        <div id="past" class="tab-content" style="display: none;">
+          <div th:if="${#lists.isEmpty(pastEvents)}" class="text-center text-muted my-5">
+            <p>You have no past event tickets.</p>
+          </div>
+          <div th:each="event : ${pastEvents}" class="ticket-card">
       <img th:src="${event.image}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
       <div class="ticket-info">
         <!-- Ticket details: name, date, type, quantity, location -->
@@ -98,8 +106,9 @@
         <!-- Link to event gallery -->
         <a th:href="@{/gallery}" class="gallery-link">View Gallery →</a>
       </div>
-    </div>
-  </div>
+          </div>
+        </div>
+      </div>
     </div>
 
   <!-- Tab switching script -->
