@@ -9,6 +9,7 @@ import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.club.services.ClubService;
 import au.edu.rmit.sept.webapp.common.services.ReportService;
 import au.edu.rmit.sept.webapp.event.services.ClubEventService;
+import au.edu.rmit.sept.webapp.event.services.EventService;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -25,13 +26,16 @@ public class ClubController {
     private final ClubService clubService;
     private final ReportService reportService;
     private final ClubEventService clubEventService;
+    private final EventService eventService;
 
     public ClubController(ClubService clubService,
                           ReportService reportService,
-                          ClubEventService clubEventService) {
+                          ClubEventService clubEventService,
+                          EventService eventService) {
         this.clubService = clubService;
         this.reportService = reportService;
         this.clubEventService = clubEventService;
+        this.eventService = eventService;
     }
 
     /* ----------------------------- Admin: organizer requests ----------------------------- */
@@ -244,6 +248,38 @@ public class ClubController {
         }
         reportService.reportClub(id, userId, reason);
         redirectAttributes.addFlashAttribute("message", "Thank you for your report.");
+        return "redirect:/clubs/" + id;
+    }
+
+    /**
+     * Create an event for this club (organisers only).
+     */
+    @PostMapping("/{id}/events/create")
+    public String createEventForClub(@PathVariable int id,
+                                     @RequestParam String name,
+                                     @RequestParam(required = false) String description,
+                                     @RequestParam String date,
+                                     @RequestParam String location,
+                                     @RequestParam(required = false) Integer capacity,
+                                     @RequestParam(required = false) java.math.BigDecimal price,
+                                     @RequestParam(name = "imageUrl", required = false) String imageUrl,
+                                     HttpSession session,
+                                     RedirectAttributes redirectAttributes) {
+        Long userId = getUserId(session);
+        if (userId == null) return "redirect:/login";
+        java.time.LocalDateTime dt = null;
+        try { dt = java.time.LocalDateTime.parse(date); } catch (Exception ignore) {}
+        if (location != null) location = location.trim();
+        if (name == null || name.isBlank() || name.length() > 200 || location == null || location.isBlank() || location.length() > 200) {
+            redirectAttributes.addFlashAttribute("message", "Invalid name or location.");
+            return "redirect:/clubs/" + id;
+        }
+        Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description, dt, location, capacity, price, imageUrl);
+        if (eventId != null) {
+            redirectAttributes.addFlashAttribute("message", "Event created.");
+            return "redirect:/events/" + eventId;
+        }
+        redirectAttributes.addFlashAttribute("message", "You are not allowed to create events for this club or data was invalid.");
         return "redirect:/clubs/" + id;
     }
 

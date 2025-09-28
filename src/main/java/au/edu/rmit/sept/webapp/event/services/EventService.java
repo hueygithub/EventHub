@@ -6,6 +6,7 @@
  */
 package au.edu.rmit.sept.webapp.event.services;
 
+import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.event.models.EventDetailVM;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
@@ -66,14 +67,16 @@ public class EventService {
     }
     private final EventRepository repository;
     private final NotificationRepository notificationRepository;
+    private final ClubRepository clubRepository;
 
     /**
      * Constructs an EventService with the required EventRepository.
      * @param repository EventRepository for data access
      */
-    public EventService(EventRepository repository, NotificationRepository notificationRepository) {
+    public EventService(EventRepository repository, NotificationRepository notificationRepository, ClubRepository clubRepository) {
         this.repository = repository;
         this.notificationRepository = notificationRepository;
+        this.clubRepository = clubRepository;
     }
 
 
@@ -269,4 +272,33 @@ public class EventService {
      * @return true if null or blank, false otherwise
      */
     private static boolean isBlank(String s) { return s == null || s.isBlank(); }
+
+    /**
+     * Creates a new event for a club if the user is an organiser of that club.
+     * Returns the new EventID, or null if not authorized or input invalid.
+     */
+    @Transactional
+    public Integer createEventForClub(Long userId,
+                                      int clubId,
+                                      String name,
+                                      String description,
+                                      java.time.LocalDateTime date,
+                                      String location,
+                                      Integer capacity,
+                                      java.math.BigDecimal price,
+                                      String imageUrl) {
+        if (userId == null) return null;
+        // Authorize
+        if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return null;
+        // Basic validation
+        String nm = name == null ? null : name.trim();
+        String loc = location == null ? null : location.trim();
+        if (nm == null || nm.isEmpty() || nm.length() > 200) return null;
+        if (loc == null || loc.isEmpty() || loc.length() > 200) return null;
+        // Create event and link to club
+        Integer eventId = repository.createEvent(userId, nm, description, date, loc, capacity, price, imageUrl);
+        if (eventId == null) return null;
+        repository.linkEventToClub(clubId, eventId);
+        return eventId;
+    }
 }

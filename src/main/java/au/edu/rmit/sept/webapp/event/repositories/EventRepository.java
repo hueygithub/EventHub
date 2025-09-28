@@ -10,6 +10,9 @@ import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.event.models.ClubSummary;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementCreator;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -73,6 +76,45 @@ public class EventRepository {
             event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active",
             event.getImageUrl()
         );
+    }
+
+    /**
+     * Creates a new event and returns its generated EventID.
+     */
+    public Integer createEvent(long organiserUserId,
+                               String name,
+                               String description,
+                               LocalDateTime date,
+                               String location,
+                               Integer capacity,
+                               BigDecimal price,
+                               String imageUrl) {
+        String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL) VALUES (?,?,?,?,?,?,?,?,?)";
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        PreparedStatementCreator psc = con -> {
+            var ps = con.prepareStatement(sql, new String[]{"EventID"});
+            ps.setLong(1, organiserUserId);
+            ps.setString(2, name);
+            ps.setString(3, description);
+            ps.setObject(4, date);
+            ps.setString(5, location);
+            if (capacity == null) ps.setObject(6, null); else ps.setInt(6, capacity);
+            if (price == null) ps.setObject(7, null); else ps.setBigDecimal(7, price);
+            ps.setString(8, "active");
+            ps.setString(9, imageUrl);
+            return ps;
+        };
+        jdbc.update(psc, keyHolder);
+        Number key = keyHolder.getKey();
+        return key != null ? key.intValue() : null;
+    }
+
+    /**
+     * Links an event to a club in the clubevent table.
+     */
+    public int linkEventToClub(int clubId, int eventId) {
+        String sql = "INSERT INTO clubevent (ClubID, EventID) VALUES (?, ?)";
+        return jdbc.update(sql, clubId, eventId);
     }
 
     /**
