@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageURL` VARCHAR(512)
+    `ImageURL` VARCHAR(512),
+    `Status` VARCHAR(20) DEFAULT 'active'
 );
 
 CREATE TABLE IF NOT EXISTS `userclub` (
@@ -209,7 +210,8 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageURL` VARCHAR(512)
+    `ImageURL` VARCHAR(512),
+    `Status` VARCHAR(20) DEFAULT 'active'
 );
 
 CREATE TABLE IF NOT EXISTS `userclub` (

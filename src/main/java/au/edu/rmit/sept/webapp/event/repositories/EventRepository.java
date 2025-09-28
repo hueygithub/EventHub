@@ -161,15 +161,15 @@ public class EventRepository {
         List<Object> params = new ArrayList<>();
 
         // dates (default: future)
-        if (dates != null && !dates.isBlank()) {
+    if (dates != null && !dates.isBlank()) {
             switch (dates.toLowerCase()) {
                 case "today" -> sql.append(
-                    " AND e.`Date` >= CURDATE() " +
-                    "AND e.`Date` < CURDATE() + INTERVAL '1' DAY "
+            " AND e.`Date` >= CURDATE() " +
+            "AND e.`Date` < DATEADD('DAY', 1, CURDATE()) "
                 );
                 case "week" -> sql.append(
-                    " AND e.`Date` >= CURDATE() " +
-                    "AND e.`Date` < CURDATE() + INTERVAL '7' DAY "
+            " AND e.`Date` >= CURDATE() " +
+            "AND e.`Date` < DATEADD('DAY', 7, CURDATE()) "
                 );
                 case "month" -> sql.append(
                     " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
@@ -474,21 +474,7 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findTrending(int limit) {
-    String dbProduct = "";
-    try {
-        var ds = jdbc.getDataSource();
-        if (ds != null) {
-            try (var conn = ds.getConnection()) {
-                dbProduct = conn.getMetaData().getDatabaseProductName();
-            }
-        }
-    } catch (Exception e) {
-        // ignore, fallback to MySQL syntax below
-    }
-    String sql;
-        if (dbProduct.toLowerCase().contains("h2")) {
-        // H2: DATEDIFF('day', NOW(), e.`Date`)
-        sql = """
+        String sql = """
             SELECT
                 e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
@@ -502,41 +488,16 @@ public class EventRepository {
                                 WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
                             )
             GROUP BY e.`EventID`
-            ORDER BY
-                (COUNT(r.`RSVPID`) * 2)
-              + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
-              + GREATEST(0, 30 - DATEDIFF('day', NOW(), e.`Date`))/10
-              DESC,
+                        ORDER BY
+                                (COUNT(r.`RSVPID`) * 2)
+                            + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
+                            + GREATEST(0, 30 - TIMESTAMPDIFF(DAY, NOW(), e.`Date`))/10
+                            DESC,
               e.`Date` ASC
             LIMIT ?
             """;
-    } else {
-        // MySQL: DATEDIFF(e.`Date`, NOW())
-        sql = """
-            SELECT
-                e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-                e.`ImageURL` AS ImageUrl
-            FROM `event` e
-            LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
-                        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
-                            AND EXISTS (
-                                SELECT 1 FROM `clubevent` ce
-                                JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                                WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                            )
-            GROUP BY e.`EventID`
-            ORDER BY
-                (COUNT(r.`RSVPID`) * 2)
-              + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
-              + GREATEST(0, 30 - DATEDIFF(e.`Date`, NOW()))/10
-              DESC,
-              e.`Date` ASC
-            LIMIT ?
-            """;
+        return jdbc.query(sql, rowMapper, limit);
     }
-    return jdbc.query(sql, rowMapper, limit);
-}
 
     /**
      * Finds upcoming events for a specific user.

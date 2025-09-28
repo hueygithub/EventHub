@@ -104,7 +104,7 @@
             </div>
 
       <!-- Footer -->
-      <div class="card-footer bg-white border-0 d-flex align-items-center" th:with="club=${eventClubs != null ? eventClubs[event.eventId] : null}">
+  <div class="card-footer bg-white border-0 d-flex align-items-center" th:with="club=${(eventClubs != null and event != null and event.eventId != null) ? eventClubs[event.eventId] : null}">
        <img class="club-avatar me-2"
          th:src="${club != null and club.imageURL != null and !#strings.isEmpty(club.imageURL)} ? ${club.imageURL} : @{/images/club-placeholder.jpg}"
          th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
