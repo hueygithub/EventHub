@@ -5,6 +5,8 @@ import au.edu.rmit.sept.webapp.club.models.PendingOrganizerRequest;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
+import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
+import au.edu.rmit.sept.webapp.event.repositories.RsvpRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,13 +19,19 @@ public class ClubService {
     private final ClubRepository clubRepository;
     private final UserClubRepository userClubRepository;
     private final NotificationRepository notificationRepository; // added
+    private final EventRepository eventRepository;
+    private final RsvpRepository rsvpRepository;
 
     public ClubService(ClubRepository clubRepository,
                        UserClubRepository userClubRepository,
-                       NotificationRepository notificationRepository) { // added param
+                       NotificationRepository notificationRepository,
+                       EventRepository eventRepository,
+                       RsvpRepository rsvpRepository) { // added params
         this.clubRepository = clubRepository;
         this.userClubRepository = userClubRepository;
         this.notificationRepository = notificationRepository; // assign
+        this.eventRepository = eventRepository;
+        this.rsvpRepository = rsvpRepository;
     }
 
     /* ------------------------- Pending organiser requests ------------------------- */
@@ -47,6 +55,23 @@ public class ClubService {
         clubRepository.addUserToClubWithStatus(userId, clubId, "organiser");
         clubRepository.updateClubStatusIfPending(clubId, "active");
         clubRepository.awardOrganizerBadge(userId, clubId);
+        // Remove any RSVPs this user has for events of this club
+        try {
+            var eventIds = eventRepository.findEventIdsByClub(clubId);
+            for (Integer eid : eventIds) {
+                if (eid != null) {
+                    boolean removed = rsvpRepository.delete(userId, eid);
+                    if (removed) {
+                        String eventName = null;
+                        try { eventName = eventRepository.getEventNameById(eid); } catch (Exception ignored2) {}
+                        String msg = (eventName == null || eventName.isBlank())
+                                ? "Your tickets were removed because you became an organizer of the club that owns this event."
+                                : "Your tickets for '" + eventName + "' were removed because you became an organizer of the club that owns this event.";
+                        notificationRepository.create("tickets_removed", msg, userId);
+                    }
+                }
+            }
+        } catch (Exception ignored) { }
         // (Optional) could notify approval later if desired
     }
 

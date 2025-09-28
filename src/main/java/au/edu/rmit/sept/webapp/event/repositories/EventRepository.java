@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Repository
 public class EventRepository {
@@ -216,6 +217,43 @@ public class EventRepository {
     }
 
     /**
+     * Finds TagID by exact name. Returns null if not found. Does not create new tags.
+     */
+    public Long findTagIdByName(String name) {
+        if (name == null) return null;
+        String trimmed = name.trim();
+        if (trimmed.isEmpty()) return null;
+        try {
+            return jdbc.queryForObject("SELECT `TagID` FROM `tag` WHERE `Name` = ?", Long.class, trimmed);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Replaces an event's tags with the provided list of tag names.
+     * Null list leaves existing tags untouched. Empty list clears all tags.
+     * @return number of eventtag rows inserted
+     */
+    public int replaceEventTags(int eventId, List<String> tags) {
+        if (tags == null) tags = java.util.List.of(); // treat null as clear all
+        // Clear existing links
+        jdbc.update("DELETE FROM `eventtag` WHERE `EventID` = ?", eventId);
+        // Insert new links
+        List<Long> tagIds = tags.stream()
+                .filter(s -> s != null && !s.trim().isEmpty())
+                .map(this::findTagIdByName) // only allow existing tags
+                .filter(id -> id != null)
+                .distinct()
+                .collect(Collectors.toList());
+        int inserted = 0;
+        for (Long tid : tagIds) {
+            inserted += jdbc.update("INSERT INTO `eventtag` (`EventID`, `TagID`) VALUES (?, ?)", eventId, tid);
+        }
+        return inserted;
+    }
+
+    /**
      * Finds the primary club associated with an event.
      * @param eventId Event ID
      * @return ClubModel or null if none
@@ -237,6 +275,34 @@ public class EventRepository {
             return c;
         }, eventId);
         return clubs.isEmpty() ? null : clubs.get(0);
+    }
+
+    /** Returns all event IDs owned by a club (excluding deleted events). */
+    public List<Integer> findEventIdsByClub(int clubId) {
+        String sql = """
+            SELECT ce.EventID
+            FROM clubevent ce
+            JOIN event e ON e.EventID = ce.EventID
+            WHERE ce.ClubID = ? AND (e.Status IS NULL OR e.Status <> 'deleted')
+        """;
+        return jdbc.queryForList(sql, Integer.class, clubId);
+    }
+
+    /** Given a user and a set of events, returns those event IDs where the user is an organiser. */
+    public List<Integer> findOrganizedEventIdsForUser(long userId, List<Integer> eventIds) {
+        if (eventIds == null || eventIds.isEmpty()) return List.of();
+        // Build placeholders for IN clause
+        String placeholders = String.join(",", java.util.Collections.nCopies(eventIds.size(), "?"));
+        String sql = """
+            SELECT DISTINCT ce.EventID
+            FROM clubevent ce
+            JOIN userclub uc ON uc.ClubID = ce.ClubID AND uc.UserID = ? AND uc.Status = 'organiser'
+            WHERE ce.EventID IN (%s)
+        """.formatted(placeholders);
+        java.util.List<Object> params = new java.util.ArrayList<>();
+        params.add(userId);
+        params.addAll(eventIds);
+        return jdbc.queryForList(sql, params.toArray(), Integer.class);
     }
 
     /**

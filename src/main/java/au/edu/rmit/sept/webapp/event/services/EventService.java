@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Arrays;
 
 @Service
 public class EventService {
@@ -100,6 +101,11 @@ public class EventService {
         boolean noFilters = isBlank(_q) && isBlank(_c) && isBlank(_p) && isBlank(_d);
         return noFilters ? repository.findAllVisible()
                          : repository.search(_q, _c, _p, _d);
+    }
+
+    /** Returns event IDs from the list that the user organizes. */
+    public List<Integer> findOrganizedEventIds(long userId, List<Integer> eventIds) {
+        return repository.findOrganizedEventIdsForUser(userId, eventIds);
     }
 
 
@@ -183,6 +189,14 @@ public class EventService {
         if (!repository.isOrganizerForEvent(userId, eventId)) return false;
         int updated = repository.updateEventDetails(eventId, name, description, date, location, capacity, price, imageUrl);
         return updated > 0;
+    }
+
+    /** Update event tags (full replace). Only organisers of owning club(s) can edit. */
+    @Transactional
+    public boolean replaceEventTags(long userId, int eventId, List<String> tags) {
+        if (!repository.isOrganizerForEvent(userId, eventId)) return false;
+        repository.replaceEventTags(eventId, tags);
+        return true;
     }
 
     /**
