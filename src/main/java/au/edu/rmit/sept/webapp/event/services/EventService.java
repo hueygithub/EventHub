@@ -296,13 +296,26 @@ public class EventService {
         String loc = location == null ? null : location.trim();
         if (nm == null || nm.isEmpty() || nm.length() > 200) return null;
         if (loc == null || loc.isEmpty() || loc.length() > 200) return null;
+    // Require at least one valid predefined tag
+    java.util.List<String> cleanTags = (tags == null) ? java.util.List.of() : tags.stream()
+        .filter(java.util.Objects::nonNull)
+        .map(String::trim)
+        .filter(s -> !s.isEmpty())
+        .distinct()
+        .toList();
+    if (cleanTags.isEmpty()) return null;
+    // Ensure at least one provided tag maps to an existing TagID (no ad-hoc creation)
+    java.util.List<Long> tagIds = cleanTags.stream()
+        .map(repository::findTagIdByName)
+        .filter(java.util.Objects::nonNull)
+        .distinct()
+        .toList();
+    if (tagIds.isEmpty()) return null;
         // Create event and link to club
         Integer eventId = repository.createEvent(userId, nm, description, date, loc, capacity, price, imageUrl);
         if (eventId == null) return null;
-        repository.linkEventToClub(clubId, eventId);
-        if (tags != null && !tags.isEmpty()) {
-            repository.replaceEventTags(eventId, tags);
-        }
+    repository.linkEventToClub(clubId, eventId);
+    repository.replaceEventTags(eventId, cleanTags);
         return eventId;
     }
 }
