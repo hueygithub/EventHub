@@ -325,4 +325,39 @@ public class ClubRepository {
         String sql = "UPDATE club SET Name = ?, Description = ?, ImageURL = ? WHERE ClubID = ? AND Status = 'active'";
         return jdbc.update(sql, name, description, imageURL, clubId);
     }
+
+    /**
+     * Soft-deletes a club by setting Status = 'deleted'.
+     * @return number of rows updated
+     */
+    public int softDeleteClub(int clubId) {
+        String sql = "UPDATE club SET Status = 'deleted' WHERE ClubID = ? AND Status <> 'deleted'";
+        return jdbc.update(sql, clubId);
+    }
+
+    /** Returns club name without filtering by status (can be used after deletion). */
+    public String getClubNameById(int clubId) {
+        try {
+            return jdbc.queryForObject("SELECT Name FROM club WHERE ClubID = ?", String.class, clubId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns all user IDs that currently have a row in userclub for this club
+     * (members and organisers). Used for cleanup/notifications on delete.
+     */
+    public java.util.List<Long> listMemberIdsByClub(int clubId) {
+        String sql = "SELECT UserID FROM userclub WHERE ClubID = ?";
+        return jdbc.query(sql, ps -> ps.setInt(1, clubId), (rs, i) -> {
+            Object o = rs.getObject(1);
+            return (o instanceof Number) ? ((Number) o).longValue() : null;
+        });
+    }
+
+    /** Deletes all membership rows for a given club. */
+    public int deleteAllMembershipsForClub(int clubId) {
+        return jdbc.update("DELETE FROM userclub WHERE ClubID = ?", clubId);
+    }
 }

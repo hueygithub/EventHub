@@ -155,4 +155,41 @@ public class ClubService {
         int rows = clubRepository.updateClubDetails(clubId, nm, desc, img);
         return rows > 0;
     }
+
+    /**
+     * Delete a club (soft delete) if user is organiser.
+     * @return true if deleted, false otherwise
+     */
+    @Transactional
+    public boolean deleteClub(Long userId, int clubId) {
+        if (userId == null) return false;
+        if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
+        // Soft delete the club
+        int changed = clubRepository.softDeleteClub(clubId);
+        if (changed <= 0) return false;
+
+        // Gather club name for nicer messages (best-effort)
+    String clubName = clubRepository.getClubNameById(clubId);
+
+        // Collect all users who were members/organisers BEFORE removing memberships
+        java.util.List<Long> userIds = java.util.Collections.emptyList();
+        try { userIds = clubRepository.listMemberIdsByClub(clubId); } catch (Exception ignored) { }
+
+        // Remove all memberships
+        try { clubRepository.deleteAllMembershipsForClub(clubId); } catch (Exception ignored) { }
+
+        // Notify affected users
+        if (userIds != null && !userIds.isEmpty()) {
+            String msg = clubName == null
+                ? "A club you were a member of was deleted and you were removed."
+                : "The club '" + clubName + "' was deleted and you were removed from it.";
+            for (Long uid : userIds) {
+                if (uid != null) {
+                    notificationRepository.create("club_deleted", msg, uid);
+                }
+            }
+        }
+
+        return true;
+    }
 }

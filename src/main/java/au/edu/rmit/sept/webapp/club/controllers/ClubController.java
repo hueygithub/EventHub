@@ -211,6 +211,26 @@ public class ClubController {
     }
 
     /**
+     * Delete club (soft delete) - organisers only.
+     */
+    @PostMapping("/{id}/delete")
+    public String deleteClub(@PathVariable int id,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+        Long userId = getUserId(session);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        boolean deleted = clubService.deleteClub(userId, id);
+        if (deleted) {
+            redirectAttributes.addFlashAttribute("message", "Club deleted.");
+            return "redirect:/clubs";
+        }
+        redirectAttributes.addFlashAttribute("message", "You are not allowed to delete this club.");
+        return "redirect:/clubs/" + id;
+    }
+
+    /**
      * Report a club.
      */
     @PostMapping("/{id}/report")
