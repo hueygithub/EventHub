@@ -298,17 +298,20 @@ public String listEvents(
             ra.addFlashAttribute("toast", "Please enter a valid place or address.");
             return "redirect:/events/" + id;
         }
-        boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
-        // Replace tags using only predefined tags (ignore unknowns)
-        if (tags != null) {
-            List<String> clean = tags.stream()
-                    .filter(java.util.Objects::nonNull)
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .distinct()
-                    .toList();
-            service.replaceEventTags(userId, id, clean);
-        }
+    boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
+    // Tags are mandatory when editing: require at least one
+    List<String> clean = (tags == null) ? java.util.List.of() : tags.stream()
+        .filter(java.util.Objects::nonNull)
+        .map(String::trim)
+        .filter(s -> !s.isEmpty())
+        .distinct()
+        .toList();
+    if (clean.isEmpty()) {
+        ra.addFlashAttribute("toast", "Please select at least one tag.");
+        return "redirect:/events/" + id;
+    }
+    // Replace tags using only predefined tags (ignore unknowns downstream)
+    service.replaceEventTags(userId, id, clean);
         ra.addFlashAttribute("toast",
                 ok ? "Event updated successfully." : "You are not authorized to edit this event.");
         return "redirect:/events/" + id;

@@ -372,7 +372,7 @@
                 <input type="number" name="capacity" min="0" class="form-control" required th:value="${vm.event.capacity}" />
               </div>
               <div class="col-md-3">
-                <label class="form-label">Price (Australian Dollars) <span class="text-danger">*</span></label>
+                <label class="form-label">Price (AUD) <span class="text-danger">*</span></label>
                 <input type="number" name="price" step="0.01" min="0" class="form-control" required th:value="${vm.event.price}" />
               </div>
               <div class="col-12">
@@ -380,7 +380,7 @@
                 <input type="url" name="imageUrl" class="form-control" th:value="${vm.event.imageUrl}" />
               </div>
               <div class="col-12">
-                <label class="form-label">Tags</label>
+                <label class="form-label">Tags <span class="text-danger">*</span></label>
                 <div class="d-flex flex-wrap gap-2" th:with="existing=${vm.tags != null ? vm.tags : {}}">
                   <label class="badge rounded-pill bg-light border text-dark p-2" th:each="t : ${allTags}">
                     <input class="form-check-input me-1" type="checkbox" name="tags" th:value="${t}"
