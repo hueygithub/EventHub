@@ -68,7 +68,7 @@ public class EventController {
      * @return Redirect to profile overview
      */
     @PostMapping("/events/{id}/unrsvp")
-    public String unrsvpEvent(@PathVariable int id, HttpSession session) {
+    public String unrsvpEvent(@PathVariable int id, HttpSession session, RedirectAttributes ra) {
         Object userIdObj = session.getAttribute("userId");
         Long userId = null;
         if (userIdObj instanceof Long l) userId = l;
@@ -78,14 +78,15 @@ public class EventController {
         }
         if (userId != null) {
             boolean removed = rsvpService.cancelRsvp(userId, id);
-            if (removed) {
+        if (removed) {
                 try {
                     var vm = service.getEventDetail(id);
                     String name = vm.getEvent() != null ? vm.getEvent().getName() : null;
                     String msg = (name == null || name.isBlank())
-                            ? "Your RSVP was cancelled."
-                            : "Your RSVP for '" + name + "' was cancelled.";
+                ? "Your RSVP was cancelled."
+                : "Your RSVP for '" + name + "' was cancelled.";
                     notificationRepository.create("rsvp_cancelled", msg, userId);
+            ra.addFlashAttribute("message", msg);
                 } catch (Exception ignored) { }
             }
         }
@@ -293,23 +294,23 @@ public String listEvents(
     // Validate location (non-blank, reasonable length)
     if (location != null) location = location.trim();
     if (location == null || location.isBlank() || location.length() > 200) {
-            ra.addFlashAttribute("toast", "Invalid location. Please enter a location up to 200 characters.");
+            ra.addFlashAttribute("message", "Invalid location. Please enter a location up to 200 characters.");
             return "redirect:/events/" + id;
         }
         // Validate required numeric fields
         if (capacity == null || capacity < 0) {
-            ra.addFlashAttribute("toast", "Capacity must be zero or greater.");
+            ra.addFlashAttribute("message", "Capacity must be zero or greater.");
             return "redirect:/events/" + id;
         }
         if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
-            ra.addFlashAttribute("toast", "Price is required and must be zero or more.");
+            ra.addFlashAttribute("message", "Price is required and must be zero or more.");
             return "redirect:/events/" + id;
         }
         // Validate against Address provider
         boolean validGeo = false;
         try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
         if (!validGeo) {
-            ra.addFlashAttribute("toast", "Please enter a valid place or address.");
+            ra.addFlashAttribute("message", "Please enter a valid place or address.");
             return "redirect:/events/" + id;
         }
     boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
@@ -321,13 +322,13 @@ public String listEvents(
         .distinct()
         .toList();
     if (clean.isEmpty()) {
-        ra.addFlashAttribute("toast", "Please select at least one tag.");
+        ra.addFlashAttribute("message", "Please select at least one tag.");
         return "redirect:/events/" + id;
     }
     // Replace tags using only predefined tags (ignore unknowns downstream)
     service.replaceEventTags(userId, id, clean);
-        ra.addFlashAttribute("toast",
-                ok ? "Event updated successfully." : "You are not authorized to edit this event.");
+    ra.addFlashAttribute("message",
+        ok ? "Event updated successfully." : "You are not authorized to edit this event.");
         return "redirect:/events/" + id;
     }
 
@@ -336,8 +337,8 @@ public String listEvents(
     public String deleteEvent(@PathVariable int id, HttpSession session, RedirectAttributes ra) {
         Long userId = extractUserId(session);
         if (userId == null) return "redirect:/login";
-        boolean ok = service.deleteEvent(userId, id);
-        ra.addFlashAttribute("toast", ok ? "Event deleted." : "You are not authorized to delete this event.");
+    boolean ok = service.deleteEvent(userId, id);
+    ra.addFlashAttribute("message", ok ? "Event deleted." : "You are not authorized to delete this event.");
         return ok ? "redirect:/events" : ("redirect:/events/" + id);
     }
 

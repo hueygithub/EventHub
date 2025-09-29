@@ -22,17 +22,20 @@ public class PaymentController {
 
 
     /**
-     * Shows the ticket confirmation page for free or paid tickets.
-     * @param payment Payment status ("success" or other)
-     * @return View name for ticket confirmation
+     * Ticket confirmation endpoint now redirects to /tickets and uses flash toasts.
      */
     @GetMapping("/events/tickets")
-    public String showTicketConfirmation(@RequestParam(required = false) String payment) {
+    public String showTicketConfirmation(@RequestParam(required = false) String payment,
+                                         @RequestParam(required = false) String reason,
+                                         org.springframework.web.servlet.mvc.support.RedirectAttributes ra) {
         if ("success".equalsIgnoreCase(payment)) {
-            return "event/ticket-success";
+            ra.addFlashAttribute("message", "Your tickets are ready.");
         } else {
-            return "event/ticket-fail";
+            ra.addFlashAttribute("error", reason != null && reason.equals("capacity")
+                    ? "Not enough capacity available."
+                    : "Ticket processing failed. Please try again.");
         }
+        return "redirect:/tickets";
     }
 
     private final PaymentService paymentService;
@@ -109,22 +112,24 @@ public class PaymentController {
      * @return RedirectView to ticket confirmation or error page
      */
     @GetMapping("/events/{eventId}/tickets")
-    public RedirectView handleTicketResult(
+    public String handleTicketResult(
             @PathVariable int eventId,
             @RequestParam(required = false) String payment,
             @RequestParam(name = "quantity", defaultValue = "1") int quantity,
-            HttpSession session
+            HttpSession session,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes ra
     ) {
         Object uid = session.getAttribute("userId");
         if (uid == null) {
-            return new RedirectView("/login?redirectTo=/events/" + eventId);
+            return "redirect:/login?redirectTo=/events/" + eventId;
         }
 
         // Only create RSVP(s) on success (paid) or when free button hits this endpoint
         if ("success".equalsIgnoreCase(payment) || payment == null) {
             int available = eventService.getAvailableCapacity(eventId);
             if (quantity > available) {
-                return new RedirectView("/events/tickets?payment=fail&reason=capacity");
+                ra.addFlashAttribute("error", "Not enough capacity available.");
+                return "redirect:/events/tickets?payment=fail&reason=capacity";
             }
             long userId = (long) (uid instanceof Integer ? (Integer) uid : (Long) uid);
             for (int i = 0; i < quantity; i++) rsvpService.ensureRsvp(userId, eventId);
@@ -137,9 +142,10 @@ public class PaymentController {
                 String msg = (eventName == null || eventName.isBlank())
                         ? "Your tickets were confirmed."
                         : "Your tickets for '" + eventName + "' were confirmed.";
-                notificationRepository.create("rsvp_confirmed", msg, userId);
+        notificationRepository.create("rsvp_confirmed", msg, userId);
+        ra.addFlashAttribute("message", msg);
             } catch (Exception ignored) { }
         }
-        return new RedirectView("/events/tickets?payment=success&quantity=" + quantity);
+    return "redirect:/events/tickets?payment=success&quantity=" + quantity;
     }
 }

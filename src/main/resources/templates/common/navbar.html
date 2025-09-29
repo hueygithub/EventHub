@@ -212,5 +212,47 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   })();
   </script>
+  <!-- Global CRUD toasts (rendered when flash attributes present) -->
+  <div class="position-fixed top-0 end-0 p-3" style="z-index:1080;">
+    <div id="crudToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" th:if="${message}">
+      <div class="d-flex">
+        <div class="toast-body" th:text="${message}">Done.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    <div id="crudToastError" class="toast text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true" th:if="${error}">
+      <div class="d-flex">
+        <div class="toast-body" th:text="${error}">Something went wrong.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    <div id="crudToastInfo" class="toast text-bg-primary border-0" role="alert" aria-live="assertive" aria-atomic="true" th:if="${info}">
+      <div class="d-flex">
+        <div class="toast-body" th:text="${info}">Notice.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      function showToastById(id, delay){
+        var el = document.getElementById(id);
+        if(!el) return;
+        if (window.bootstrap && bootstrap.Toast) {
+          var t = bootstrap.Toast.getOrCreateInstance(el, { delay: delay || 2200 });
+          t.show();
+        } else {
+          el.classList.add('show');
+          setTimeout(function(){ el.classList.remove('show'); }, delay || 2200);
+        }
+      }
+      document.addEventListener('DOMContentLoaded', function(){
+        showToastById('crudToast');
+        showToastById('crudToastError', 3000);
+        showToastById('crudToastInfo');
+      });
+    })();
+  </script>
 </header>
 
