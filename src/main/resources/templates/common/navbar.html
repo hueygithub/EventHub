@@ -230,7 +230,7 @@
   })();
   </script>
   <!-- Global CRUD toasts (rendered when flash attributes present) -->
-  <div class="position-fixed top-0 end-0 p-3" style="z-index:1080;">
+  <div id="toastContainer" class="position-fixed end-0 p-3" style="z-index:1080; top: 64px;">
     <div id="crudToast" class="toast text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" th:if="${message}">
       <div class="d-flex">
         <div class="toast-body" th:text="${message}">Done.</div>
@@ -253,6 +253,16 @@
 
   <script>
     (function(){
+      // Ensure toast container sits just below the navbar, not covering it
+      function setToastOffset(){
+        try {
+          var cont = document.getElementById('toastContainer');
+          if(!cont) return;
+          var nav = document.querySelector('header .navbar');
+          var h = nav ? Math.ceil(nav.getBoundingClientRect().height) : 56; // fallback
+          cont.style.top = (h + 8) + 'px'; // add small spacing
+        } catch(_){}
+      }
       function showToastById(id, delay){
         var el = document.getElementById(id);
         if(!el) return;
@@ -265,10 +275,14 @@
         }
       }
       document.addEventListener('DOMContentLoaded', function(){
+        setToastOffset();
+        // recalc once more after a tick in case fonts/layout shift
+        setTimeout(setToastOffset, 100);
         showToastById('crudToast');
         showToastById('crudToastError', 3000);
         showToastById('crudToastInfo');
       });
+      window.addEventListener('resize', setToastOffset);
     })();
   </script>
 
