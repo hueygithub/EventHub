@@ -52,6 +52,7 @@
           <a class="nav-link" th:href="@{/clubs}">Clubs</a>
         </li>
 
+
         <li class="nav-item dropdown profile-dropdown d-flex align-items-center" th:if="${currentUserName}">
           <a href="#" class="nav-link d-flex align-items-center profile-trigger" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
             <img class="user-avatar me-2"
@@ -77,6 +78,22 @@
           <a class="btn btn-outline-primary px-4 py-2 fw-semibold" th:href="@{/login}">Login</a>
         </li>
       </ul>
+
+        <!-- Notifications bell (logged-in) placed next to profile dropdown -->
+        <li class="nav-item d-none d-md-flex align-items-center" th:if="${session.userId != null}">
+          <a class="nav-link position-relative" th:href="@{/profile(tab='notifications')}" aria-label="Notifications">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 01-3.46 0"></path>
+            </svg>
+            <span id="navNotifCount"
+                  class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"
+                  style="font-size:.65rem;"
+                  hx-get="/profile/notifications/count"
+                  hx-trigger="load, notifications-updated from:body"
+                  hx-swap="innerHTML">0</span>
+          </a>
+        </li>
     </div>
   </nav>
 
@@ -254,5 +271,16 @@
       });
     })();
   </script>
+
+    <!-- Load HTMX globally so navbar badges and interactions work everywhere -->
+    <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+    <!-- Attach CSRF to HTMX requests if meta tags are present in page head -->
+    <script>
+      document.addEventListener('htmx:configRequest', function(evt){
+        var t = document.querySelector('meta[name="_csrf"]');
+        var h = document.querySelector('meta[name="_csrf_header"]');
+        if(t && h){ evt.detail.headers[h.getAttribute('content')] = t.getAttribute('content'); }
+      });
+    </script>
 </header>
 
