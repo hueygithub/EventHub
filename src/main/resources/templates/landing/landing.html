@@ -82,7 +82,11 @@
         th:if="${trending != null and !#lists.isEmpty(trending)}">
         <div class="col" th:each="event,iter : ${trending}" th:if="${iter.index} < 9">
         <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
-            <div class="card event-card h-100 shadow-sm">
+            <div class="card event-card h-100 shadow-sm position-relative">
+            <span th:if="${organisedEventIds != null and organisedEventIds.contains(event.eventId)}"
+                  class="position-absolute top-0 start-0 m-2 badge bg-primary-subtle text-primary border small">
+              Organizer
+            </span>
 
             <!-- Image -->
             <img class="card-img-top event-img"
@@ -99,10 +103,13 @@
                 </div>
             </div>
 
-            <!-- Footer -->
-            <div class="card-footer bg-white border-0 d-flex align-items-center">
-                <img class="club-avatar me-2" th:src="@{/images/club-placeholder.jpg}" alt="club">
-                <span class="small fw-semibold">RMIT Club</span>
+      <!-- Footer -->
+  <div class="card-footer bg-white border-0 d-flex align-items-center" th:with="club=${(eventClubs != null and event != null and event.eventId != null) ? eventClubs[event.eventId] : null}">
+       <img class="club-avatar me-2"
+         th:src="${club != null and club.imageURL != null and !#strings.isEmpty(club.imageURL)} ? ${club.imageURL} : @{/images/club-placeholder.jpg}"
+         th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+         alt="club">
+       <span class="small fw-semibold" th:text="${club != null and !#strings.isEmpty(club.name) ? club.name : 'RMIT Club'}">RMIT Club</span>
                 <span class="ms-auto fw-semibold"
                     th:text="${(event.price == null or event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
                 Free

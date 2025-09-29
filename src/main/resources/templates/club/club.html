@@ -32,9 +32,11 @@
     <div class="row">
       <div class="col-md-3 mb-4" th:each="club : ${yourClubs}">
         <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
-          <div class="club-card card">
+      <div class="club-card card position-relative">
             <div class="club-card-image">
-              <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
+              <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer"
+                   th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder-colour.png}'|">
+  <span th:if="${club.organizer}" class="position-absolute top-0 start-0 m-2 badge bg-primary-subtle text-primary border small">Organizer</span>
             </div>
             <div class="club-card-body card-body">
               <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
@@ -53,7 +55,8 @@
       <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
         <div class="club-card card">
           <div class="club-card-image">
-              <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer">
+              <img class="card-img-top" th:src="${club.imageURL} ?: @{/images/club-placeholder-colour.png}" alt="club image" referrerpolicy="no-referrer"
+                   th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder-colour.png}'|">
           </div>
 
           <div class="club-card-body card-body">

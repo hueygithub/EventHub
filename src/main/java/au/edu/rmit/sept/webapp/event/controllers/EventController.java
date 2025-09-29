@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,18 +24,26 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import au.edu.rmit.sept.webapp.event.services.EventService;
+import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
+import au.edu.rmit.sept.webapp.common.services.TagService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 @Controller
 public class EventController {
 
     private final EventService service;
     private final RsvpService rsvpService;
+    private final TagService tagService;
+    private final LocationValidationService locationValidationService;
 
 
     /**
@@ -42,9 +51,11 @@ public class EventController {
      * @param service EventService for event operations
      * @param rsvpService RsvpService for RSVP operations
      */
-    public EventController(EventService service, RsvpService rsvpService) {
+    public EventController(EventService service, RsvpService rsvpService, TagService tagService, LocationValidationService locationValidationService) {
         this.service = service;
         this.rsvpService = rsvpService;
+        this.tagService = tagService;
+        this.locationValidationService = locationValidationService;
     }
 
     /**
@@ -76,8 +87,25 @@ public class EventController {
      * @return View name for landing page
      */
     @GetMapping("/")
-    public String landing(Model model) {
-        model.addAttribute("trending", service.getTrendingEvents(9));
+    public String landing(Model model, HttpSession session) {
+        var trending = service.getTrendingEvents(9);
+        model.addAttribute("trending", trending);
+        // If logged in, compute which trending events the user organizes for badge display
+        Long userId = extractUserId(session);
+        if (userId != null && trending != null && !trending.isEmpty()) {
+            var ids = trending.stream().map(EventModel::getEventId).filter(java.util.Objects::nonNull).toList();
+            var organisedIds = service.findOrganizedEventIds(userId, ids);
+            model.addAttribute("organisedEventIds", new java.util.HashSet<>(organisedIds));
+        }
+        // Map eventId -> ClubModel for landing footer club display
+        Map<Integer, ClubModel> eventClubs = new HashMap<>();
+        for (var e : trending) {
+            if (e != null && e.getEventId() != null) {
+                var club = service.getPrimaryClubForEvent(e.getEventId());
+                if (club != null) eventClubs.put(e.getEventId(), club);
+            }
+        }
+        model.addAttribute("eventClubs", eventClubs);
         return "landing/landing";
     }
 
@@ -124,7 +152,28 @@ public String listEvents(
 
     // the standard search grid
     var events = service.searchEvents(q, category, price, dates);
+    // If logged in, move organiser events to the top and expose set for badge display
+    if (resolvedUserId != null && events != null && !events.isEmpty()) {
+        var ids = events.stream().map(EventModel::getEventId).filter(java.util.Objects::nonNull).toList();
+        var organisedIds = service.findOrganizedEventIds(resolvedUserId.longValue(), ids);
+        java.util.Set<Integer> organisedSet = new java.util.HashSet<>(organisedIds);
+        events.sort((a,b)->{
+            boolean ao = a != null && a.getEventId()!=null && organisedSet.contains(a.getEventId());
+            boolean bo = b != null && b.getEventId()!=null && organisedSet.contains(b.getEventId());
+            if (ao==bo) return 0; return ao? -1: 1;
+        });
+        model.addAttribute("organisedEventIds", organisedSet);
+    }
     model.addAttribute("events", events);
+    // map each event to its primary club for footer display
+    Map<Integer, ClubModel> eventClubs = new HashMap<>();
+    for (var e : events) {
+        if (e != null && e.getEventId() != null) {
+            var club = service.getPrimaryClubForEvent(e.getEventId());
+            if (club != null) eventClubs.put(e.getEventId(), club);
+        }
+    }
+    model.addAttribute("eventClubs", eventClubs);
 
     // keep the form filled
     model.addAttribute("q", q);
@@ -132,16 +181,8 @@ public String listEvents(
     model.addAttribute("price", price);
     model.addAttribute("dates", dates);
 
-    // decide which view to render:
-    // - any query/filter -> event/search.html (no carousel, shows filters)
-    // - none -> event/event.html (your original page with carousel)
-    boolean hasSearch =
-            (q != null && !q.isBlank())
-         || (category != null && !category.isBlank())
-         || (price != null && !price.isBlank())
-         || (dates != null && !dates.isBlank());
-
-    return hasSearch ? "event/search" : "event/event";
+    // Single view for both default and filtered results to align with tests
+    return "event/event";
 }
 
 
@@ -167,7 +208,7 @@ public String listEvents(
         else if (userIdObj instanceof String s) {
             try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
         }
-        if (userId != null) {
+    if (userId != null) {
             boolean rsvped = rsvpService.isRsvp(userId, id);
             if (vm.getEvent() != null) {
                 vm.getEvent().setUserRsvped(rsvped);
@@ -175,6 +216,9 @@ public String listEvents(
         }
 
         model.addAttribute("vm", vm);
+    // Organizer flag for UI controls
+    boolean isOrg = (userId != null) && service.isOrganizerForEvent(userId, id);
+    model.addAttribute("isOrganizer", isOrg);
 
         // share text + url
         String url = ServletUriComponentsBuilder.fromRequestUri(request).build().toUriString();
@@ -190,6 +234,13 @@ public String listEvents(
         model.addAttribute("shareUrlEnc", URLEncoder.encode(url, StandardCharsets.UTF_8));
         model.addAttribute("shareTextEnc", URLEncoder.encode(shareText, StandardCharsets.UTF_8));
         model.addAttribute("searchContext", "events");
+        // Predefined tags for edit modal (organiser can only choose existing tags)
+        try {
+            var allTags = tagService.getAllForNavbar();
+            model.addAttribute("allTags", allTags != null ? allTags : java.util.List.of());
+        } catch (Exception ignore) {
+            model.addAttribute("allTags", java.util.List.of());
+        }
         return "event/detail";
     }
 
@@ -203,6 +254,87 @@ public String listEvents(
     @ResponseBody
     public List<EventSuggestDTO> suggest(@org.springframework.web.bind.annotation.RequestParam("q") String q) {
         return service.searchEvents(q, 6).stream().map(EventSuggestDTO::from).toList();
+    }
+
+    /**
+     * Organizer-only: Edit event details
+     */
+    @PostMapping("/events/{id}/edit")
+    public String editEvent(@PathVariable int id,
+                            @RequestParam String name,
+                            @RequestParam(required = false) String description,
+                            @RequestParam String date,
+                            @RequestParam String location,
+                            @RequestParam Integer capacity,
+                            @RequestParam(required = false) BigDecimal price,
+                            @RequestParam(name = "imageUrl", required = false) String imageUrl,
+                            @RequestParam(name = "tags", required = false) List<String> tags,
+                            HttpSession session,
+                            RedirectAttributes ra) {
+        Long userId = extractUserId(session);
+        if (userId == null) return "redirect:/login";
+        LocalDateTime dt = null;
+        try {
+            dt = LocalDateTime.parse(date);
+        } catch (DateTimeParseException ignore) {}
+    // Validate location (non-blank, reasonable length)
+    if (location != null) location = location.trim();
+    if (location == null || location.isBlank() || location.length() > 200) {
+            ra.addFlashAttribute("toast", "Invalid location. Please enter a location up to 200 characters.");
+            return "redirect:/events/" + id;
+        }
+        // Validate required numeric fields
+        if (capacity == null || capacity < 0) {
+            ra.addFlashAttribute("toast", "Capacity must be zero or greater.");
+            return "redirect:/events/" + id;
+        }
+        if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
+            price = BigDecimal.ZERO; // default to zero when editing
+        }
+        // Validate against Address provider
+        boolean validGeo = false;
+        try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
+        if (!validGeo) {
+            ra.addFlashAttribute("toast", "Please enter a valid place or address.");
+            return "redirect:/events/" + id;
+        }
+    boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
+    // Tags are mandatory when editing: require at least one
+    List<String> clean = (tags == null) ? java.util.List.of() : tags.stream()
+        .filter(java.util.Objects::nonNull)
+        .map(String::trim)
+        .filter(s -> !s.isEmpty())
+        .distinct()
+        .toList();
+    if (clean.isEmpty()) {
+        ra.addFlashAttribute("toast", "Please select at least one tag.");
+        return "redirect:/events/" + id;
+    }
+    // Replace tags using only predefined tags (ignore unknowns downstream)
+    service.replaceEventTags(userId, id, clean);
+        ra.addFlashAttribute("toast",
+                ok ? "Event updated successfully." : "You are not authorized to edit this event.");
+        return "redirect:/events/" + id;
+    }
+
+    /** Organizer-only: Delete event (soft) */
+    @PostMapping("/events/{id}/delete")
+    public String deleteEvent(@PathVariable int id, HttpSession session, RedirectAttributes ra) {
+        Long userId = extractUserId(session);
+        if (userId == null) return "redirect:/login";
+        boolean ok = service.deleteEvent(userId, id);
+        ra.addFlashAttribute("toast", ok ? "Event deleted." : "You are not authorized to delete this event.");
+        return ok ? "redirect:/events" : ("redirect:/events/" + id);
+    }
+
+    private static Long extractUserId(HttpSession session) {
+        Object userIdObj = session.getAttribute("userId");
+        if (userIdObj instanceof Long l) return l;
+        if (userIdObj instanceof Integer i) return i.longValue();
+        if (userIdObj instanceof String s) {
+            try { return Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
+        return null;
     }
 
 

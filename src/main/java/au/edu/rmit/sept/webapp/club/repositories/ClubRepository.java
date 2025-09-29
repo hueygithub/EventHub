@@ -225,21 +225,23 @@ public class ClubRepository {
      * @return List of clubs for the user
      */
         public List<ClubModel> findClubsForUser(long userId) {
-            String sql = """
-                SELECT c.ClubID, c.Name, c.Description, c.ImageURL
-                FROM userclub uc
-                JOIN club c ON c.ClubID = uc.ClubID
-                WHERE uc.UserID = ? and uc.Status = 'member' AND c.Status = 'active'
-                ORDER BY c.Name
-            """;
-        return jdbc.query(sql, (rs, i) -> {
-            ClubModel c = new ClubModel();
-            c.setClubId(rs.getInt("ClubID"));
-            c.setName(rs.getString("Name"));
-            c.setDescription(rs.getString("Description"));
-            c.setImageURL(rs.getString("ImageURL"));
-            return c;
-        }, userId);
+                String sql = """
+                    SELECT c.ClubID, c.Name, c.Description, c.ImageURL,
+                           (CASE WHEN uc.Status = 'organiser' THEN 1 ELSE 0 END) AS IsOrganizer
+                    FROM userclub uc
+                    JOIN club c ON c.ClubID = uc.ClubID
+                    WHERE uc.UserID = ? AND c.Status = 'active'
+                    ORDER BY IsOrganizer DESC, c.Name ASC
+                """;
+            return jdbc.query(sql, (rs, i) -> {
+                ClubModel c = new ClubModel();
+                c.setClubId(rs.getInt("ClubID"));
+                c.setName(rs.getString("Name"));
+                c.setDescription(rs.getString("Description"));
+                c.setImageURL(rs.getString("ImageURL"));
+                c.setOrganizer(rs.getInt("IsOrganizer") == 1);
+                return c;
+            }, userId);
     }
 
     /**
@@ -313,5 +315,49 @@ public class ClubRepository {
             c.setImageURL(rs.getString("ImageURL"));
             return c;
         }, userId);
+    }
+
+    /**
+     * Updates club details: Name, Description, and ImageURL.
+     * @return number of rows updated (0 if not found or not active)
+     */
+    public int updateClubDetails(int clubId, String name, String description, String imageURL) {
+        String sql = "UPDATE club SET Name = ?, Description = ?, ImageURL = ? WHERE ClubID = ? AND Status = 'active'";
+        return jdbc.update(sql, name, description, imageURL, clubId);
+    }
+
+    /**
+     * Soft-deletes a club by setting Status = 'deleted'.
+     * @return number of rows updated
+     */
+    public int softDeleteClub(int clubId) {
+        String sql = "UPDATE club SET Status = 'deleted' WHERE ClubID = ? AND Status <> 'deleted'";
+        return jdbc.update(sql, clubId);
+    }
+
+    /** Returns club name without filtering by status (can be used after deletion). */
+    public String getClubNameById(int clubId) {
+        try {
+            return jdbc.queryForObject("SELECT Name FROM club WHERE ClubID = ?", String.class, clubId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns all user IDs that currently have a row in userclub for this club
+     * (members and organisers). Used for cleanup/notifications on delete.
+     */
+    public java.util.List<Long> listMemberIdsByClub(int clubId) {
+        String sql = "SELECT UserID FROM userclub WHERE ClubID = ?";
+        return jdbc.query(sql, ps -> ps.setInt(1, clubId), (rs, i) -> {
+            Object o = rs.getObject(1);
+            return (o instanceof Number) ? ((Number) o).longValue() : null;
+        });
+    }
+
+    /** Deletes all membership rows for a given club. */
+    public int deleteAllMembershipsForClub(int clubId) {
+        return jdbc.update("DELETE FROM userclub WHERE ClubID = ?", clubId);
     }
 }

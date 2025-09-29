@@ -10,6 +10,8 @@ public class ClubModel {
     private String name;
     private String description;
     private String imageURL;
+    // Whether the current user is an organiser of this club (contextual)
+    private Boolean organizer;
 
     /**
      * Gets the club ID.
@@ -58,6 +60,10 @@ public class ClubModel {
      * @param imageURL image URL
      */
     public void setImageURL(String imageURL) { this.imageURL = imageURL; }
+
+    // Organizer flag (optional)
+    public Boolean isOrganizer() { return organizer != null && organizer; }
+    public void setOrganizer(Boolean organizer) { this.organizer = organizer; }
 
     /**
      * (Stub) Adds an attribute to the club model. Not implemented.

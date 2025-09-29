@@ -1,18 +1,9 @@
-<!-- src/main/resources/templates/admin/fragments.html -->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
   <div th:fragment="stats" id="stats">
     <div class="row mb-4 text-center">
-      <div class="col-md-3 mb-3">
-        <div class="card shadow-sm h-100" style="background:#eaf7ea;">
-          <div class="card-body">
-            <div class="mb-2 fw-semibold">Club Requests</div>
-            <div class="display-6 fw-bold" th:text="${clubRequestsCount}">0</div>
-            <i class="bi bi-people fs-3"></i>
-          </div>
-        </div>
-      </div>
+      <!-- Reported Clubs -->
       <div class="col-md-3 mb-3">
         <div class="card shadow-sm h-100" style="background:#ede6fa;">
           <div class="card-body">
@@ -22,6 +13,8 @@
           </div>
         </div>
       </div>
+
+      <!-- Reported Events -->
       <div class="col-md-3 mb-3">
         <div class="card shadow-sm h-100" style="background:#fff7e0;">
           <div class="card-body">
@@ -31,6 +24,8 @@
           </div>
         </div>
       </div>
+
+      <!-- Reported Users -->
       <div class="col-md-3 mb-3">
         <div class="card shadow-sm h-100" style="background:#ffe6e6;">
           <div class="card-body">
@@ -40,12 +35,27 @@
           </div>
         </div>
       </div>
+
+      <!-- Reported Comments -->
       <div class="col-md-3 mb-3">
         <div class="card shadow-sm h-100" style="background:#e6f0fa;">
           <div class="card-body">
             <div class="mb-2 fw-semibold">Reported Comments</div>
             <div class="display-6 fw-bold" th:text="${reportedComments}">0</div>
             <i class="bi bi-chat fs-3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Club Requests (new row, 3/4 width) -->
+    <div class="row mb-4 text-center">
+      <div class="col-md-12 mb-3">
+        <div class="card shadow-sm h-100" style="background:#eaf7ea;">
+          <div class="card-body">
+            <div class="mb-2 fw-semibold">Club Requests</div>
+            <div class="display-6 fw-bold" th:text="${clubRequestsCount}">0</div>
+            <i class="bi bi-people fs-3"></i>
           </div>
         </div>
       </div>

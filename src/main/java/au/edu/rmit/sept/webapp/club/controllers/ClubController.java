@@ -8,7 +8,10 @@ package au.edu.rmit.sept.webapp.club.controllers;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.club.services.ClubService;
 import au.edu.rmit.sept.webapp.common.services.ReportService;
+import au.edu.rmit.sept.webapp.common.services.TagService;
 import au.edu.rmit.sept.webapp.event.services.ClubEventService;
+import au.edu.rmit.sept.webapp.event.services.EventService;
+import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -25,13 +28,22 @@ public class ClubController {
     private final ClubService clubService;
     private final ReportService reportService;
     private final ClubEventService clubEventService;
+    private final EventService eventService;
+    private final TagService tagService;
+    private final LocationValidationService locationValidationService;
 
     public ClubController(ClubService clubService,
                           ReportService reportService,
-                          ClubEventService clubEventService) {
+                          ClubEventService clubEventService,
+                          EventService eventService,
+                          LocationValidationService locationValidationService,
+                          TagService tagService) {
         this.clubService = clubService;
         this.reportService = reportService;
         this.clubEventService = clubEventService;
+        this.eventService = eventService;
+        this.locationValidationService = locationValidationService;
+        this.tagService = tagService;
     }
 
     /* ----------------------------- Admin: organizer requests ----------------------------- */
@@ -185,10 +197,57 @@ public class ClubController {
     model.addAttribute("isOrganizer", isOrganizer);
 
         model.addAttribute("clubEvents", clubEventService.getUpcomingEventsForClub(id));
+        // Predefined tags for Create Event modal
+        try {
+            var allTags = tagService.getAllForNavbar();
+            model.addAttribute("allTags", allTags != null ? allTags : java.util.List.of());
+        } catch (Exception ignore) {
+            model.addAttribute("allTags", java.util.List.of());
+        }
         return "club/detail";
     }
 
     /* --------------------------------- Reporting --------------------------------- */
+
+    /**
+     * Edit club details (organisers only).
+     */
+    @PostMapping("/{id}/edit")
+    public String editClub(@PathVariable int id,
+                           @RequestParam String name,
+                           @RequestParam(required = false) String description,
+                           @RequestParam(name = "imageURL", required = false) String imageURL,
+                           HttpSession session,
+                           RedirectAttributes redirectAttributes) {
+        Long userId = getUserId(session);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        boolean updated = clubService.updateClubDetails(userId, id, name, description, imageURL);
+        redirectAttributes.addFlashAttribute("message",
+                updated ? "Club details updated." : "You are not allowed to edit this club or provided data was invalid.");
+        return "redirect:/clubs/" + id;
+    }
+
+    /**
+     * Delete club (soft delete) - organisers only.
+     */
+    @PostMapping("/{id}/delete")
+    public String deleteClub(@PathVariable int id,
+                             HttpSession session,
+                             RedirectAttributes redirectAttributes) {
+        Long userId = getUserId(session);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        boolean deleted = clubService.deleteClub(userId, id);
+        if (deleted) {
+            redirectAttributes.addFlashAttribute("message", "Club deleted.");
+            return "redirect:/clubs";
+        }
+        redirectAttributes.addFlashAttribute("message", "You are not allowed to delete this club.");
+        return "redirect:/clubs/" + id;
+    }
 
     /**
      * Report a club.
@@ -204,6 +263,84 @@ public class ClubController {
         }
         reportService.reportClub(id, userId, reason);
         redirectAttributes.addFlashAttribute("message", "Thank you for your report.");
+        return "redirect:/clubs/" + id;
+    }
+
+    /**
+     * Create an event for this club (organisers only).
+     */
+    @PostMapping("/{id}/events/create")
+    public String createEventForClub(@PathVariable int id,
+                                     @RequestParam String name,
+                                     @RequestParam(required = false) String description,
+                                     @RequestParam String date,
+                                     @RequestParam String location,
+                                     @RequestParam Integer capacity,
+                                     @RequestParam java.math.BigDecimal price,
+                                     @RequestParam(name = "imageUrl", required = false) String imageUrl,
+                                     @RequestParam(name = "tags", required = false) java.util.List<String> tags,
+                                     HttpSession session,
+                                     RedirectAttributes redirectAttributes) {
+        Long userId = getUserId(session);
+        if (userId == null) return "redirect:/login";
+        // Mandatory field checks (all except imageUrl)
+        if (name == null || name.isBlank()) {
+            redirectAttributes.addFlashAttribute("message", "Event name is required.");
+            return "redirect:/clubs/" + id;
+        }
+        if (description == null || description.isBlank()) {
+            redirectAttributes.addFlashAttribute("message", "Description is required.");
+            return "redirect:/clubs/" + id;
+        }
+        // Parse date-time from HTML datetime-local (e.g., 2025-09-28T18:30)
+        java.time.LocalDateTime dt = null;
+        try { dt = java.time.LocalDateTime.parse(date); } catch (Exception e) { dt = null; }
+        if (dt == null) {
+            redirectAttributes.addFlashAttribute("message", "Please enter a valid date and time.");
+            return "redirect:/clubs/" + id;
+        }
+        if (location != null) location = location.trim();
+        if (location == null || location.isBlank() || location.length() > 200) {
+            redirectAttributes.addFlashAttribute("message", "Location is required and must be 200 characters or fewer.");
+            return "redirect:/clubs/" + id;
+        }
+        if (capacity == null || capacity < 0) {
+            redirectAttributes.addFlashAttribute("message", "Capacity is required and must be zero or more.");
+            return "redirect:/clubs/" + id;
+        }
+        if (price == null || price.compareTo(java.math.BigDecimal.ZERO) < 0) {
+            redirectAttributes.addFlashAttribute("message", "Price is required and must be zero or more.");
+            return "redirect:/clubs/" + id;
+        }
+        // Require at least one tag
+        java.util.List<String> cleanTags = java.util.Collections.emptyList();
+        if (tags != null) {
+            cleanTags = tags.stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .distinct()
+                    .toList();
+        }
+        if (cleanTags.isEmpty()) {
+            redirectAttributes.addFlashAttribute("message", "Please select at least one tag.");
+            return "redirect:/clubs/" + id;
+        }
+
+        // Validate against address provider (Addressr via RapidAPI)
+        boolean validGeo = false;
+        try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
+        if (!validGeo) {
+            redirectAttributes.addFlashAttribute("message", "Please enter a valid place or address.");
+            return "redirect:/clubs/" + id;
+        }
+
+    Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description.trim(), dt, location, capacity, price, imageUrl, cleanTags);
+        if (eventId != null) {
+            redirectAttributes.addFlashAttribute("message", "Event created.");
+            return "redirect:/events/" + eventId;
+        }
+        redirectAttributes.addFlashAttribute("message", "You are not allowed to create events for this club or data was invalid.");
         return "redirect:/clubs/" + id;
     }
 

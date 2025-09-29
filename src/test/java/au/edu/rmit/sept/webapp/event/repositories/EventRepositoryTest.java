@@ -221,23 +221,25 @@ class EventRepositoryTest {
     @Test
     @DisplayName("save inserts a new event that can be retrieved by search")
     void save_insertsNewEvent() {
-        EventModel event = new EventModel();
-        event.setOrganiser(1); // valid existing user
-        event.setName("JUnit Save Event");
-        event.setDescription("Testing save()");
-        event.setDate(java.time.LocalDateTime.now().plusDays(5));
-        event.setLocation("Test Hall");
-        event.setCapacity(42);
-        event.setPrice(BigDecimal.valueOf(15.0));
-        event.setStatus(EventStatusModel.ACTIVE);
-        event.setImageUrl("/images/test-save.png");
+    // Use createEvent so we get the generated ID, then link to an existing active club (ClubID=1)
+    var id = eventRepository.createEvent(
+        1L,
+        "JUnit Save Event",
+        "Testing save()",
+        java.time.LocalDateTime.now().plusDays(5),
+        "Test Hall",
+        42,
+        BigDecimal.valueOf(15.0),
+        "/images/test-save.png"
+    );
+    assertThat(id).isNotNull();
+    int linked = eventRepository.linkEventToClub(1, id);
+    assertThat(linked).isEqualTo(1);
 
-        eventRepository.save(event);
-
-        // Verify via search by name (since ID isn't set)
-        List<EventModel> found = eventRepository.search("JUnit Save Event", null, null, null);
-        assertThat(found).isNotEmpty();
-        assertThat(found.get(0).getDescription()).isEqualTo("Testing save()");
+    // Verify via search by name
+    List<EventModel> found = eventRepository.search("JUnit Save Event", null, null, null);
+    assertThat(found).isNotEmpty();
+    assertThat(found.get(0).getDescription()).isEqualTo("Testing save()");
     }
 
 }

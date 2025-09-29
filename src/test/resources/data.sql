@@ -48,23 +48,23 @@ INSERT INTO `badge` (`Name`,`Description`) VALUES
 INSERT INTO `userbadge` (`UserID`,`BadgeID`) VALUES (1,1),(2,3),(3,2);
 
 -- Clubs
-INSERT INTO `club` (`Name`,`Description`) VALUES
-('Aerospace Engineering Student Association','🌟 Welcome to AESA! 🚀 The team behind RMIT’s best aerospace events, industry nights, merch & socials.'),
-('Afghan Students Association','Join us in celebrating the rich culture of Afghanistan through social events.'),
-('Africans @ RMIT','Returning after a short hiatus. Sign up to help the club bounce back.'),
-('AIESEC in RMIT','AIESEC is the world''s largest youth-led organization. Mission: achieve peace and human potential.'),
-('ALP Labor Club','Run events to make friends and fight for a progressive Australia.'),
-('Applied Chemistry & Environmental Science Society','Check out our events, merch, and memberships 🎉'),
-('Asian Association','Check out our events, merch, and memberships 🎉'),
-('Association of Chemical Engineering Students','ACEs: industry networking & casual social gatherings for Chemical Engineering students.'),
-('Astronomy Society','Stargazing, astrophotography, movie nights, BBQs, trips in Victoria.'),
-('AUJS RMIT','Your one-stop shop for all things Jewish! Free bagels every Tuesday.'),
-('Bangladeshi Association','Check out our events, merch, and memberships 🎉'),
-('Biomedical Engineering RMIT Student Society','Check out our events, merch, and memberships 🎉'),
-('Biosciences Society','Fun science-based activities, industry exposure, and networking!'),
-('Business Students Association','Empowering RMIT business students 📚 Events, industry, networking 🤝'),
-('Car Club','Follow our Instagram and join Discord for event updates!'),
-('RMIT Official Club','Official student club representing all campuses with events, networking & resources.');
+INSERT INTO `club` (`Name`,`Description`,`Status`) VALUES
+('Aerospace Engineering Student Association','🌟 Welcome to AESA! 🚀 The team behind RMIT’s best aerospace events, industry nights, merch & socials.','active'),
+('Afghan Students Association','Join us in celebrating the rich culture of Afghanistan through social events.','active'),
+('Africans @ RMIT','Returning after a short hiatus. Sign up to help the club bounce back.','active'),
+('AIESEC in RMIT','AIESEC is the world''s largest youth-led organization. Mission: achieve peace and human potential.','active'),
+('ALP Labor Club','Run events to make friends and fight for a progressive Australia.','active'),
+('Applied Chemistry & Environmental Science Society','Check out our events, merch, and memberships 🎉','active'),
+('Asian Association','Check out our events, merch, and memberships 🎉','active'),
+('Association of Chemical Engineering Students','ACEs: industry networking & casual social gatherings for Chemical Engineering students.','active'),
+('Astronomy Society','Stargazing, astrophotography, movie nights, BBQs, trips in Victoria.','active'),
+('AUJS RMIT','Your one-stop shop for all things Jewish! Free bagels every Tuesday.','active'),
+('Bangladeshi Association','Check out our events, merch, and memberships 🎉','active'),
+('Biomedical Engineering RMIT Student Society','Check out our events, merch, and memberships 🎉','active'),
+('Biosciences Society','Fun science-based activities, industry exposure, and networking!','active'),
+('Business Students Association','Empowering RMIT business students 📚 Events, industry, networking 🤝','active'),
+('Car Club','Follow our Instagram and join Discord for event updates!','active'),
+('RMIT Official Club','Official student club representing all campuses with events, networking & resources.','active');
 
 -- Users ↔ Clubs
 INSERT INTO `UserClub` (`UserID`,`ClubID`,`Status`) VALUES

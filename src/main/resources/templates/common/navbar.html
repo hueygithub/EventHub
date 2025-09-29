@@ -40,7 +40,7 @@
         </form>
 
         <!-- Live results dropdown -->
-        <div id="searchSuggest" class="search-suggest d-none"></div>
+  <div id="searchSuggest" class="search-suggest d-none" role="listbox" aria-label="Search suggestions"></div>
       </div>
 
       <!-- User navigation and menu -->
@@ -88,8 +88,25 @@
     const eventInput = document.getElementById('eventSearchInput');
     const box = document.getElementById('searchSuggest');
 
-    const show = (html) => { if (box){ box.innerHTML = html; box.classList.remove('d-none'); } };
-    const hide = () => { if (box){ box.classList.add('d-none'); } };
+    let activeIndex = -1;
+    const getItems = () => box ? Array.from(box.querySelectorAll('.suggest-item')) : [];
+    const clearActive = () => getItems().forEach(el => el.classList.remove('active'));
+    const setActive = (idx) => {
+      const items = getItems();
+      if (items.length === 0) return;
+      activeIndex = Math.max(0, Math.min(idx, items.length - 1));
+      clearActive();
+      const el = items[activeIndex];
+      if (el) { el.classList.add('active'); el.scrollIntoView({ block: 'nearest' }); }
+    };
+
+    const show = (html) => {
+      if (!box) return;
+      box.innerHTML = html;
+      box.classList.remove('d-none');
+      activeIndex = -1;
+    };
+    const hide = () => { if (box){ box.classList.add('d-none'); activeIndex = -1; } };
 
     // Club live suggest
     if (clubForm && clubInput) {
@@ -105,7 +122,7 @@
             <div class="sub">${c.description ? c.description.substring(0, 40) : ''}</div>
           </div>
         </a>`;
-      let t;
+  let t;
       clubInput.addEventListener('input', () => {
         const q = clubInput.value.trim();
         clearTimeout(t);
@@ -119,9 +136,23 @@
               show('<div class="suggest-empty">No matches</div>');
               return;
             }
-            show(data.map(tplItem).join(''));
+            const html = data.map(tplItem).join('');
+            show(html);
+            // pointer hover updates active
+            getItems().forEach((el, i) => el.addEventListener('mouseenter', () => { clearActive(); activeIndex = i; el.classList.add('active'); }));
           } catch { hide(); }
         }, 200);
+      });
+
+      // Keyboard navigation for club suggestions
+      clubInput.addEventListener('keydown', (e) => {
+        const items = getItems();
+        if (box.classList.contains('d-none') || items.length === 0) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
+        else if (e.key === 'Enter') {
+          if (activeIndex >= 0 && items[activeIndex]) { e.preventDefault(); window.location.href = items[activeIndex].getAttribute('href'); }
+        }
       });
     }
 
@@ -139,7 +170,7 @@
             <div class="sub">${e.date ?? ''}${e.location ? ' • ' + e.location : ''}</div>
           </div>
         </a>`;
-      let t;
+  let t;
       eventInput.addEventListener('input', () => {
         const q = eventInput.value.trim();
         clearTimeout(t);
@@ -153,9 +184,23 @@
               show('<div class="suggest-empty">No matches</div>');
               return;
             }
-            show(data.map(tplItem).join(''));
+            const html = data.map(tplItem).join('');
+            show(html);
+            // pointer hover updates active
+            getItems().forEach((el, i) => el.addEventListener('mouseenter', () => { clearActive(); activeIndex = i; el.classList.add('active'); }));
           } catch { hide(); }
         }, 200);
+      });
+
+      // Keyboard navigation for event suggestions
+      eventInput.addEventListener('keydown', (e) => {
+        const items = getItems();
+        if (box.classList.contains('d-none') || items.length === 0) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
+        else if (e.key === 'Enter') {
+          if (activeIndex >= 0 && items[activeIndex]) { e.preventDefault(); window.location.href = items[activeIndex].getAttribute('href'); }
+        }
       });
     }
 
@@ -164,7 +209,7 @@
       if (!box) return;
       if (!box.contains(e.target) && !clubForm?.contains(e.target) && !eventForm?.contains(e.target)) hide();
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   })();
   </script>
 </header>
