@@ -11,20 +11,15 @@ import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
+import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;     // <-- NEW
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 
@@ -38,6 +33,7 @@ public class ProfileController {
     private final RsvpService rsvpService;
     private final NotificationRepository notificationRepo;
     private final UserRepository userRepo;
+    private final AvatarCatalog avatarCatalog;                  // <-- NEW
 
     public ProfileController(EventRepository eventRepo,
                              BadgeRepository badgeRepo,
@@ -45,7 +41,8 @@ public class ProfileController {
                              TagRepository tagRepo,
                              RsvpService rsvpService,
                              NotificationRepository notificationRepo,
-                             UserRepository userRepo) {
+                             UserRepository userRepo,
+                             AvatarCatalog avatarCatalog) {     // <-- NEW
         this.eventRepo = eventRepo;
         this.badgeRepo = badgeRepo;
         this.clubRepo = clubRepo;
@@ -53,6 +50,7 @@ public class ProfileController {
         this.rsvpService = rsvpService;
         this.notificationRepo = notificationRepo;
         this.userRepo = userRepo;
+        this.avatarCatalog = avatarCatalog;                     // <-- NEW
     }
 
     // ----- Helpers -----
@@ -60,6 +58,12 @@ public class ProfileController {
         Long userId = (Long) session.getAttribute("userId");
         if (userId == null) throw new IllegalStateException("No user in session");
         return userId;
+    }
+
+    // Make preset avatars available to the modal on every render
+    @ModelAttribute("avatars")                                   // <-- NEW
+    public List<String> avatars() {
+        return avatarCatalog.all();
     }
 
     // ----- Pages -----
@@ -77,7 +81,6 @@ public class ProfileController {
 
         model.addAttribute("currentUserName", userName);
         model.addAttribute("currentUserImage", userImage);
-        //model.addAttribute("avatarIcons", avatarLibraryService.all()); 
         model.addAttribute("tab", tab);
 
         // Always fetch user tags for all tabs
@@ -157,13 +160,13 @@ public class ProfileController {
 
     // ----- Profile update (HTMX fragment return) -----
 
-    @PostMapping(value = "/profile/update", consumes = "multipart/form-data")
+    @PostMapping("/profile/update")                               // <-- no multipart
     @Transactional
     public String updateProfile(@RequestParam String name,
                                 @RequestParam(required = false) String tags,
-                                @RequestParam(required = false) MultipartFile avatar,
+                                @RequestParam(required = false) String avatar, // <-- preset avatar path
                                 HttpSession session,
-                                Model model) throws IOException {
+                                Model model) {
 
         Long userId = requireUserId(session);
 
@@ -174,37 +177,10 @@ public class ProfileController {
             session.setAttribute("userName", cleanName); // keep navbar etc. in sync
         }
 
-        // 2) Update avatar image
-        String imageUrl = (String) session.getAttribute("userImage");
-        try {
-            if (avatar != null && !avatar.isEmpty()) {
-                long maxBytes = 2L * 1024 * 1024; // 2MB
-                if (avatar.getSize() > maxBytes) {
-                    model.addAttribute("error", "Image is bigger than 2MB.");
-                } else {
-                    String ct = avatar.getContentType() == null ? "" : avatar.getContentType().toLowerCase();
-                    boolean ok = ct.startsWith("image/png") || ct.startsWith("image/jpeg") || ct.equals("image/jpg");
-                    if (!ok) {
-                        model.addAttribute("error", "Only PNG or JPG images are allowed.");
-                    } else {
-                        Path root = Paths.get("uploads").toAbsolutePath();
-                        Files.createDirectories(root);
-
-                        String ext = ct.contains("png") ? "png" : "jpg";
-                        String filename = "user-" + userId + "-" + System.currentTimeMillis() + "." + ext;
-
-                        Path dest = root.resolve(filename);
-                        avatar.transferTo(dest.toFile());
-
-                        imageUrl = "/uploads/" + filename;
-                        userRepo.updateImageUrl(userId, imageUrl);
-                        session.setAttribute("userImage", imageUrl);
-                        model.addAttribute("message", "Profile updated.");
-                    }
-                }
-            }
-        } catch (Exception ex) {
-            model.addAttribute("error", "Could not upload image. Please try a smaller PNG/JPG.");
+        // 2) Update avatar from preset library (validated)
+        if (avatar != null && avatarCatalog.isAllowed(avatar)) {
+            userRepo.updateImageUrl(userId, avatar);
+            session.setAttribute("userImage", avatar);
         }
 
         // 3) Replace tags (optional)
@@ -216,7 +192,6 @@ public class ProfileController {
                         .limit(8)
                         .toList();
 
-        // If your TagRepository exposes different names, adjust these two lines:
         tagRepo.deleteAllByUserId(userId);
         if (!tagList.isEmpty()) {
             tagRepo.insertAll(userId, tagList);
@@ -226,7 +201,6 @@ public class ProfileController {
         model.addAttribute("currentUserName", (String) session.getAttribute("userName"));
         model.addAttribute("currentUserImage", (String) session.getAttribute("userImage"));
         model.addAttribute("userTags", tagRepo.findNamesByUserId(userId));
-        // the cover fragment contains the Organizer modal, so we must provide this again:
         model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
 
         // Return ONLY the cover card fragment for hx-swap="outerHTML"

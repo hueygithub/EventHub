@@ -27,7 +27,7 @@
 
   <!-- Flash messages (auto-hide) -->
   <div class="container mt-3" style="max-width: 700px;">
-    <div th:if="${error}"   class="alert alert-danger  text-center mb-3 flash-message" th:text="${error}"></div>
+    <div th:if="${error}" class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
   </div>
 
   <div th:replace="~{common/navbar :: navbar}"></div>
@@ -135,7 +135,7 @@
         </div>
 
         <!-- inline messages inside swapped cover -->
-        <div th:if="${error}"   class="alert alert-danger  py-1 px-2 mt-2 mb-0 small" th:text="${error}"></div>
+        <div th:if="${error}" class="alert alert-danger py-1 px-2 mt-2 mb-0 small" th:text="${error}"></div>
 
       </div>
     </div>
@@ -147,12 +147,10 @@
       <form
         th:action="@{/profile/update}"
         method="post"
-        enctype="multipart/form-data"
         hx-post="/profile/update"
         hx-target="#coverCard"
         hx-swap="outerHTML"
-        hx-trigger="submit"
-        hx-encoding="multipart/form-data">
+        hx-trigger="submit">
 
         <div class="modal-header">
           <h5 class="modal-title" id="editProfileLabel">Edit profile</h5>
@@ -163,19 +161,37 @@
           <!-- CSRF -->
           <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
-          <!-- Avatar preview -->
-          <div class="d-flex align-items-center mb-3 gap-3">
-            <img id="modalAvatarPreview" class="avatar-xl"
-                 th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
-                 th:attr="data-current-src=${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
-                 alt="Current avatar">
-            <div class="flex-grow-1">
-              <label class="form-label mb-1">Profile photo</label>
-              <input type="file" class="form-control" name="avatar" id="avatarInput"
-                     accept="image/png,image/jpeg" aria-describedby="avatarError">
-              <div id="avatarError" class="invalid-feedback d-block mt-1" style="display:none;"></div>
-              <div class="form-text">PNG/JPG up to 2MB.</div>
+          <!-- Avatar selection (preset only) -->
+          <div class="mb-3">
+            <label class="form-label d-block">Profile photo</label>
+
+            <div class="d-flex align-items-center gap-3">
+              <!-- Live preview (current/selected) -->
+              <img id="modalAvatarPreview" class="avatar-xl"
+                   th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
+                   alt="Current avatar">
+
+              <!-- Mini carousel -->
+              <div class="avatar-mini-wrap position-relative flex-grow-1">
+                <div class="avatar-fade-left-mini"></div>
+                <div class="avatar-fade-right-mini"></div>
+                <button type="button" class="avatar-arrow-mini avatar-arrow-mini-left" onclick="scrollAvatarsMini(-1)" aria-label="Previous">&#8592;</button>
+                <button type="button" class="avatar-arrow-mini avatar-arrow-mini-right" onclick="scrollAvatarsMini(1)" aria-label="Next">&#8594;</button>
+
+                <div id="avatar-carousel-mini" class="avatar-carousel-mini">
+                  <div th:each="avatar,iterStat : ${avatars}"
+                       th:style="${iterStat.first} ? 'margin-left: 1.25rem;' : '' + (${iterStat.last} ? 'margin-right: 1.25rem;' : '')"
+                       style="flex: 0 0 auto;">
+                    <label class="avatar-option-mini">
+                      <input type="radio" name="avatar" th:value="${avatar}" th:checked="${avatar == currentUserImage}"/>
+                      <img th:src="${avatar}" class="avatar-img-mini"/>
+                    </label>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <div class="form-text">Choose from our preset icons (no uploads).</div>
           </div>
 
           <!-- Display name -->
@@ -376,7 +392,6 @@
       if (evt.detail.target && evt.detail.target.id === 'coverCard') {
         const cover = document.getElementById('coverCard');
         const hasError = !!cover.querySelector('.alert-danger');
-        const success  = !!cover.querySelector('.alert-success');
 
         // Sync navbar immediately from the swapped cover
         const newName = cover.querySelector('.identity .name')?.textContent?.trim();
@@ -399,91 +414,43 @@
     });
   </script>
 
-  <!-- Single validated preview script (no preview for invalid files) -->
+  <!-- Mini avatar carousel logic -->
   <script>
-  (function () {
-    const MAX  = 2 * 1024 * 1024; // 2MB
-    const modal = document.getElementById('editProfileModal');
-    const file  = document.getElementById('avatarInput');
-    const img   = document.getElementById('modalAvatarPreview');
-    const err   = document.getElementById('avatarError');
-    const save  = modal?.querySelector('.btn.btn-accent');
-    let tempUrl = null;
+    (function () {
+      const carousel = document.getElementById('avatar-carousel-mini');
+      const preview  = document.getElementById('modalAvatarPreview');
 
-    function showErr(msg){
-      if (err) { err.textContent = msg; err.style.display = 'block'; }
-    }
-    function clearErr(){
-      if (err) { err.textContent = ''; err.style.display = 'none'; }
-    }
-    function cleanup(){ if (tempUrl) { URL.revokeObjectURL(tempUrl); tempUrl = null; } }
-    function savedSrc(){
-      const coverImg = document.querySelector('#coverCard img.avatar-xl');
-      return coverImg ? coverImg.getAttribute('src') : (img?.dataset.currentSrc || img?.src);
-    }
-    function resetPreview(){ cleanup(); if (img) img.src = savedSrc(); }
-
-    // validate BEFORE previewing
-    document.addEventListener('change', function (e) {
-      if (e.target !== file) return;
-      const f = file.files && file.files[0];
-
-      // If user cleared the file, don't block other fields from saving
-      if (!f) { clearErr(); resetPreview(); return; }
-
-      const okType = /^image\/(png|jpe?g)$/i.test(f.type || '');
-      if (!okType) {
-        file.value = '';
-        file.setCustomValidity(''); 
-        resetPreview();
-        showErr('Only PNG or JPG images are allowed.');
-        return;
-      }
-      if (f.size > MAX) {
-        file.value = '';
-        file.setCustomValidity('');
-        resetPreview();
-        showErr('Image is bigger than 2MB.');
-        return;
+      // highlight + preview on change
+      function refreshSelection() {
+        document.querySelectorAll('#avatar-carousel-mini .avatar-img-mini').forEach(img => {
+          img.classList.remove('selected-avatar-mini');
+        });
+        const checked = document.querySelector('input[name="avatar"]:checked');
+        if (checked) {
+          const img = checked.nextElementSibling;
+          img.classList.add('selected-avatar-mini');
+          if (preview) preview.src = img.getAttribute('src');
+        }
       }
 
-      clearErr();
-      cleanup();
-      tempUrl = URL.createObjectURL(f);
-      if (img) img.src = tempUrl;
-    });
+      document.addEventListener('change', function(e){
+        if (e.target && e.target.name === 'avatar') {
+          refreshSelection();
+        }
+      });
 
-    // reset on open/close
-    document.addEventListener('shown.bs.modal',  e => {
-      if (e.target===modal){
-        file.value='';
-        file.setCustomValidity('');
-        clearErr();          // <- ensures no stale customValidity blocks submit
-        resetPreview();
-      }
-    });
-    document.addEventListener('hidden.bs.modal', e => {
-      if (e.target===modal){
-        file.value='';
-        file.setCustomValidity('');
-        clearErr();
-        resetPreview();
-        cleanup();
-      }
-    });
+      // initial highlight
+      refreshSelection();
 
-    // 413 safety net
-    document.body.addEventListener('htmx:responseError', function (evt) {
-      if (evt.detail.xhr && evt.detail.xhr.status === 413) {
-        file.value = '';
-        resetPreview();
-        showErr('Image is bigger than 2MB. Please choose a smaller PNG/JPG.');
-      }
-    });
-
-  })();
-</script>
-
+      // expose scroll function (one avatar width each click)
+      window.scrollAvatarsMini = function(dir){
+        if (!carousel) return;
+        const one = carousel.querySelector('.avatar-img-mini');
+        const step = (one ? (one.offsetWidth + 14) : 70);
+        carousel.scrollBy({ left: dir * step, behavior: 'smooth' });
+      };
+    })();
+  </script>
 
 </body>
 </html>
