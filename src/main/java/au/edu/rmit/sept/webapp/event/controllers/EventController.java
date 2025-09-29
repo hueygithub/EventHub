@@ -45,7 +45,9 @@ public class EventController {
     private final RsvpService rsvpService;
     private final TagService tagService;
     private final LocationValidationService locationValidationService;
-    private final NotificationRepository notificationRepository;
+    // Optional in test slice; will be null in @WebMvcTest unless provided as @MockBean
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private NotificationRepository notificationRepository;
 
 
     /**
@@ -53,12 +55,11 @@ public class EventController {
      * @param service EventService for event operations
      * @param rsvpService RsvpService for RSVP operations
      */
-    public EventController(EventService service, RsvpService rsvpService, TagService tagService, LocationValidationService locationValidationService, NotificationRepository notificationRepository) {
+    public EventController(EventService service, RsvpService rsvpService, TagService tagService, LocationValidationService locationValidationService) {
         this.service = service;
         this.rsvpService = rsvpService;
         this.tagService = tagService;
         this.locationValidationService = locationValidationService;
-        this.notificationRepository = notificationRepository;
     }
 
     /**
@@ -85,7 +86,9 @@ public class EventController {
                     String msg = (name == null || name.isBlank())
                 ? "Your RSVP was cancelled."
                 : "Your RSVP for '" + name + "' was cancelled.";
-                    notificationRepository.create("rsvp_cancelled", msg, userId);
+                    if (notificationRepository != null) {
+                        notificationRepository.create("rsvp_cancelled", msg, userId);
+                    }
             ra.addFlashAttribute("message", msg);
                 } catch (Exception ignored) { }
             }
