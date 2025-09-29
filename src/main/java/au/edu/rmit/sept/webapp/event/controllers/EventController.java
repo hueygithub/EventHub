@@ -31,6 +31,7 @@ import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 import au.edu.rmit.sept.webapp.common.services.TagService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.math.BigDecimal;
@@ -44,6 +45,7 @@ public class EventController {
     private final RsvpService rsvpService;
     private final TagService tagService;
     private final LocationValidationService locationValidationService;
+    private final NotificationRepository notificationRepository;
 
 
     /**
@@ -51,11 +53,12 @@ public class EventController {
      * @param service EventService for event operations
      * @param rsvpService RsvpService for RSVP operations
      */
-    public EventController(EventService service, RsvpService rsvpService, TagService tagService, LocationValidationService locationValidationService) {
+    public EventController(EventService service, RsvpService rsvpService, TagService tagService, LocationValidationService locationValidationService, NotificationRepository notificationRepository) {
         this.service = service;
         this.rsvpService = rsvpService;
         this.tagService = tagService;
         this.locationValidationService = locationValidationService;
+        this.notificationRepository = notificationRepository;
     }
 
     /**
@@ -74,7 +77,17 @@ public class EventController {
             try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
         }
         if (userId != null) {
-            rsvpService.cancelRsvp(userId, id);
+            boolean removed = rsvpService.cancelRsvp(userId, id);
+            if (removed) {
+                try {
+                    var vm = service.getEventDetail(id);
+                    String name = vm.getEvent() != null ? vm.getEvent().getName() : null;
+                    String msg = (name == null || name.isBlank())
+                            ? "Your RSVP was cancelled."
+                            : "Your RSVP for '" + name + "' was cancelled.";
+                    notificationRepository.create("rsvp_cancelled", msg, userId);
+                } catch (Exception ignored) { }
+            }
         }
         return "redirect:/profile?tab=overview";
     }

@@ -190,8 +190,71 @@ public class EventService {
                                       java.math.BigDecimal price,
                                       String imageUrl) {
         if (!repository.isOrganizerForEvent(userId, eventId)) return false;
+        // Capture old state for diff notifications
+        var beforeOpt = repository.findById(eventId);
+        var before = beforeOpt.orElse(null);
         int updated = repository.updateEventDetails(eventId, name, description, date, location, capacity, price, imageUrl);
-        return updated > 0;
+        if (updated <= 0) return false;
+
+        // Diff and notify RSVP'd users
+        try {
+            String eventName = repository.getEventNameById(eventId);
+            java.util.List<Long> rsvpUsers = repository.listRsvpUserIdsByEvent(eventId);
+            java.util.function.Consumer<String> notifyAll = (msg) -> {
+                for (Long uid : rsvpUsers) if (uid != null && uid != userId) notificationRepository.create("event_updated", msg, uid);
+            };
+
+            // Specific changes
+            if (before != null) {
+                // Reschedule (date change)
+                java.time.LocalDateTime oldDate = before.getDate();
+                if ((oldDate == null && date != null) || (oldDate != null && !oldDate.equals(date))) {
+                    String when = date != null ? date.format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM yyyy h:mm a")) : "";
+                    String msg = (eventName == null || eventName.isBlank())
+                            ? "An event you RSVPed to has been rescheduled to " + when + "."
+                            : "'" + eventName + "' has been rescheduled to " + when + ".";
+                    for (Long uid : rsvpUsers) if (uid != null && uid != userId) notificationRepository.create("event_rescheduled", msg, uid);
+                }
+                // Price change
+                java.math.BigDecimal oldPrice = before.getPrice();
+                boolean priceChanged = (oldPrice == null && price != null) || (oldPrice != null && (price == null || oldPrice.compareTo(price) != 0));
+                if (priceChanged) {
+                    String from = oldPrice == null ? "free" : (oldPrice.compareTo(java.math.BigDecimal.ZERO) == 0 ? "free" : "$" + oldPrice);
+                    String to   = (price == null || price.compareTo(java.math.BigDecimal.ZERO) == 0) ? "free" : "$" + price;
+                    String msg = (eventName == null || eventName.isBlank())
+                            ? ("Ticket price changed from " + from + " to " + to + ".")
+                            : ("Price for '" + eventName + "' changed from " + from + " to " + to + ".");
+                    for (Long uid : rsvpUsers) if (uid != null && uid != userId) notificationRepository.create("price_changed", msg, uid);
+                }
+                // Generic details update (name/location/description)
+                boolean basicChanged = false;
+                if (before.getName() != null ? !before.getName().equals(name) : name != null) basicChanged = true;
+                if (before.getLocation() != null ? !before.getLocation().equals(location) : location != null) basicChanged = true;
+                if (before.getDescription() != null ? !before.getDescription().equals(description) : description != null) basicChanged = true;
+                if (basicChanged) {
+                    String msg = (eventName == null || eventName.isBlank())
+                            ? "An event you RSVPed to was updated."
+                            : "'" + eventName + "' details were updated.";
+                    notifyAll.accept(msg);
+                }
+
+                // Capacity cross-zero change notifications to organiser
+                Integer oldCap = before.getCapacity();
+                boolean soldOut = (oldCap != null && oldCap > 0) && (capacity != null && capacity == 0);
+                boolean released = (oldCap != null && oldCap == 0) && (capacity != null && capacity > 0);
+                if (soldOut || released) {
+                    Long organiserId = repository.getOrganiserIdByEventId(eventId);
+                    if (organiserId != null) {
+                        String msg = (eventName == null || eventName.isBlank()) ?
+                                (soldOut ? "Your event is sold out." : "Seats have been released.") :
+                                (soldOut ? ("'" + eventName + "' is sold out.") : ("Seats released for '" + eventName + "'."));
+                        notificationRepository.create(soldOut ? "capacity_sold_out" : "capacity_released", msg, organiserId);
+                    }
+                }
+            }
+        } catch (Exception ignored) { }
+
+        return true;
     }
 
     /** Update event tags (full replace). Only organisers of owning club(s) can edit. */
@@ -256,6 +319,43 @@ public class EventService {
     /** Returns the primary club associated with an event (or null). */
     public ClubModel getPrimaryClubForEvent(int eventId) {
         return repository.findPrimaryClubByEventId(eventId);
+    }
+
+    /** Returns organiser userId for an event (nullable). */
+    public Long getOrganiserIdByEventId(int eventId) { return repository.getOrganiserIdByEventId(eventId); }
+
+    /** Notify club members and users with matching tags about a new event. */
+    @Transactional
+    public void notifyNewEvent(int eventId, int clubId, java.util.List<String> tags) {
+        String name = repository.getEventNameById(eventId);
+        String clubName = clubRepository.getClubNameById(clubId);
+        String baseMsg = (name == null || name.isBlank()) ? "A new event was posted." : ("New event '" + name + "' was posted.");
+        // Club members (exclude organiser if present)
+        try {
+            java.util.List<Long> memberIds = clubRepository.listMemberIdsByClub(clubId);
+            Long organiserId = getOrganiserIdByEventId(eventId);
+            String msg = (clubName == null || clubName.isBlank()) ? baseMsg : (baseMsg + " From club '" + clubName + "'.");
+            for (Long uid : memberIds) {
+                if (uid != null && (organiserId == null || !uid.equals(organiserId))) {
+                    notificationRepository.create("new_event", msg, uid);
+                }
+            }
+        } catch (Exception ignored) { }
+        // Users with matching tags
+        try {
+            java.util.List<String> clean = (tags == null) ? java.util.List.of() : tags.stream()
+                .filter(java.util.Objects::nonNull).map(String::trim).filter(s -> !s.isEmpty()).map(String::toLowerCase).distinct().toList();
+            if (!clean.isEmpty()) {
+                var tagUsers = repository.listUserIdsWithAnyTags(clean);
+                Long organiserId = getOrganiserIdByEventId(eventId);
+                String msg = baseMsg;
+                for (Long uid : tagUsers) {
+                    if (uid != null && (organiserId == null || !uid.equals(organiserId))) {
+                        notificationRepository.create("new_event_tag", msg, uid);
+                    }
+                }
+            }
+        } catch (Exception ignored) { }
     }
 
 

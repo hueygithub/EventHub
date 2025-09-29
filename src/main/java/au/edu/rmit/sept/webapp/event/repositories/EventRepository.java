@@ -646,6 +646,50 @@ public class EventRepository {
         }
     }
 
+    /** Returns organiser userId for an event, or null if not found. */
+    public Long getOrganiserIdByEventId(int eventId) {
+        try {
+            return jdbc.queryForObject("SELECT Organiser FROM event WHERE EventID = ?", Long.class, eventId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Returns user IDs that have any of the provided tag names. */
+    public java.util.List<Long> listUserIdsWithAnyTags(java.util.List<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) return java.util.List.of();
+        String placeholders = String.join(",", java.util.Collections.nCopies(tagNames.size(), "?"));
+        String sql = ("""
+            SELECT DISTINCT ut.UserID
+            FROM usertag ut
+            JOIN tag t ON t.TagID = ut.TagID
+            WHERE LOWER(t.Name) IN (%s)
+        """.formatted(placeholders));
+        java.util.List<Object> params = new java.util.ArrayList<>();
+        for (String n : tagNames) params.add(n == null ? null : n.toLowerCase());
+        return jdbc.query(sql, params.toArray(), (rs, i) -> {
+            Object o = rs.getObject(1);
+            return (o instanceof Number) ? ((Number) o).longValue() : null;
+        });
+    }
+
+    /** Returns events starting within the next given hours (id and name). */
+    public java.util.List<java.util.Map<String,Object>> findEventsStartingSoon(int hoursAhead) {
+        String sql = """
+            SELECT EventID, Name
+            FROM event
+            WHERE Status = 'active'
+              AND Date >= NOW()
+              AND Date < DATEADD('HOUR', ?, NOW())
+        """;
+        return jdbc.query(sql, ps -> ps.setInt(1, hoursAhead), (rs, i) -> {
+            java.util.Map<String,Object> m = new java.util.HashMap<>();
+            m.put("eventId", rs.getInt("EventID"));
+            m.put("name", rs.getString("Name"));
+            return m;
+        });
+    }
+
 
 }
 

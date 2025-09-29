@@ -8,6 +8,7 @@ package au.edu.rmit.sept.webapp.common.controllers;
 
 import au.edu.rmit.sept.webapp.common.services.PaymentService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
@@ -37,6 +38,7 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final RsvpService rsvpService;
     private final EventService eventService;
+    private final NotificationRepository notificationRepository;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
@@ -48,10 +50,11 @@ public class PaymentController {
      * @param rsvpService Service for RSVP management
      * @param eventService Service for event management
      */
-    public PaymentController(PaymentService paymentService, RsvpService rsvpService, EventService eventService) {
+    public PaymentController(PaymentService paymentService, RsvpService rsvpService, EventService eventService, NotificationRepository notificationRepository) {
         this.paymentService = paymentService;
         this.rsvpService = rsvpService;
         this.eventService = eventService;
+        this.notificationRepository = notificationRepository;
     }
 
 
@@ -124,11 +127,18 @@ public class PaymentController {
                 return new RedirectView("/events/tickets?payment=fail&reason=capacity");
             }
             long userId = (long) (uid instanceof Integer ? (Integer) uid : (Long) uid);
-            for (int i = 0; i < quantity; i++) {
-                rsvpService.ensureRsvp(userId, eventId);
-            }
+            for (int i = 0; i < quantity; i++) rsvpService.ensureRsvp(userId, eventId);
             // Decrement event capacity
             eventService.decrementCapacity(eventId, quantity);
+
+            // Notify the user of RSVP confirmation/payment success
+            try {
+                String eventName = eventService.getEventDetail(eventId).getEvent().getName();
+                String msg = (eventName == null || eventName.isBlank())
+                        ? "Your tickets were confirmed."
+                        : "Your tickets for '" + eventName + "' were confirmed.";
+                notificationRepository.create("rsvp_confirmed", msg, userId);
+            } catch (Exception ignored) { }
         }
         return new RedirectView("/events/tickets?payment=success&quantity=" + quantity);
     }

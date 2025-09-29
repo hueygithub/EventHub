@@ -113,6 +113,15 @@ public class ClubService {
         clubRepository.addUserToClubWithStatus(userId, clubId, "pendingorganiser");
     }
 
+    /** Notify the requester that their club is pending admin approval. */
+    public void notifyClubSubmission(Long userId, int clubId) {
+        String clubName = clubRepository.getClubNameById(clubId);
+        String msg = (clubName == null || clubName.isBlank())
+                ? "Your club submission is pending approval."
+                : "Your club '" + clubName + "' is pending approval.";
+        notificationRepository.create("club_pending", msg, userId);
+    }
+
     /* ------------------------------------ Membership ------------------------------------ */
 
     /** Unenrol user from club. */

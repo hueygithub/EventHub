@@ -97,6 +97,7 @@ public class ClubController {
         }
         int clubId = clubService.createClubPending(name, description);
         clubService.addUserAsPendingOrganiser(userId, clubId);
+    try { clubService.notifyClubSubmission(userId, clubId); } catch (Exception ignored) {}
         redirectAttributes.addFlashAttribute("message", "Club created and request sent for organizer approval.");
         return "redirect:/profile?tab=overview";
     }
@@ -338,6 +339,8 @@ public class ClubController {
     Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description.trim(), dt, location, capacity, price, imageUrl, cleanTags);
         if (eventId != null) {
             redirectAttributes.addFlashAttribute("message", "Event created.");
+            // best-effort notifications to members and interested users
+            try { eventService.notifyNewEvent(eventId, id, cleanTags); } catch (Exception ignored) {}
             return "redirect:/events/" + eventId;
         }
         redirectAttributes.addFlashAttribute("message", "You are not allowed to create events for this club or data was invalid.");
