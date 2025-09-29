@@ -219,6 +219,9 @@ public class ClubService {
         // Remove all memberships
         try { clubRepository.deleteAllMembershipsForClub(clubId); } catch (Exception ignored) { }
 
+    // Remove organiser badge for this club from all users (and the badge if unused)
+    try { clubRepository.removeOrganizerBadgeForClub(clubId); } catch (Exception ignored) { }
+
         // Notify affected users
         if (userIds != null && !userIds.isEmpty()) {
             String msg = clubName == null

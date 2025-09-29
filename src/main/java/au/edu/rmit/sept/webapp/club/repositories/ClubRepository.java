@@ -335,6 +335,33 @@ public class ClubRepository {
         return jdbc.update(sql, clubId);
     }
 
+    /**
+     * Removes the organiser badge ("Organiser of <ClubName>") for this club from all users.
+     * If no users remain with the badge, deletes the badge record as well.
+     * Best-effort: silently continues on errors.
+     */
+    public void removeOrganizerBadgeForClub(int clubId) {
+        try {
+            String clubName = getClubNameById(clubId);
+            if (clubName == null || clubName.isBlank()) return;
+            String badgeName = "Organiser of " + clubName;
+            Long badgeId = null;
+            try {
+                badgeId = jdbc.queryForObject("SELECT BadgeID FROM badge WHERE Name = ?", Long.class, badgeName);
+            } catch (Exception ignoredFind) { /* badge not found */ }
+            if (badgeId == null) return;
+            // Remove from all users
+            try { jdbc.update("DELETE FROM userbadge WHERE BadgeID = ?", badgeId); } catch (Exception ignoredDel) { }
+            // If unused, remove the badge itself
+            try {
+                Integer cnt = jdbc.queryForObject("SELECT COUNT(*) FROM userbadge WHERE BadgeID = ?", Integer.class, badgeId);
+                if (cnt != null && cnt == 0) {
+                    jdbc.update("DELETE FROM badge WHERE BadgeID = ?", badgeId);
+                }
+            } catch (Exception ignoredCnt) { }
+        } catch (Exception ignored) { /* best-effort */ }
+    }
+
     /** Returns club name without filtering by status (can be used after deletion). */
     public String getClubNameById(int clubId) {
         try {
