@@ -335,3 +335,21 @@
 #tagPicker .pill { transition: transform .05s ease, background-color .15s ease; cursor: pointer;}
 #tagPicker .pill:hover { transform: translateY(-1px); }
 #tagPicker #tpAll { padding-top: .25rem; padding-bottom: .25rem; }
+
+/* Match landing 'about' hover style for pink buttons on profile */
+.profile-cover .btn-accent:hover,
+.cover-actions .btn-accent:hover {
+  background: #fff;
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(239,151,151,.20);
+  filter: none; /* cancel the default .btn-accent brightness tweak */
+}
+
+/* Extra–small button */
+.btn-xs{
+  padding: .18rem .55rem;   /* tighter */
+  font-size: .82rem;        /* smaller text */
+  line-height: 1.1;
+  border-radius: .5rem;     /* a bit less round */
+}
