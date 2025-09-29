@@ -390,9 +390,9 @@
               <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
               <span th:text="${n.message}">Message</span>
             </div>
-            <form th:action="@{/profile/notifications/{id}/ack(id=${n.notificationId})}" method="post" class="d-inline">
+            <form th:action="@{/profile/notifications/{id}/delete(id=${n.notificationId})}" method="post" class="d-inline">
               <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-              <button type="submit" class="btn btn-sm btn-outline-success" title="Acknowledge and reload overview">Acknowledge</button>
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete notification">Delete</button>
             </form>
           </li>
         </ul>

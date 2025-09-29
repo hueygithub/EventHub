@@ -66,4 +66,15 @@ public class NotificationRepository {
         );
         return rows;
     }
+
+    /**
+     * Permanently deletes a single notification for the specified user.
+     * Returns the number of rows affected (0 if none).
+     */
+    public int delete(long userId, int notificationId) {
+        return jdbc.update(
+                "DELETE FROM notification WHERE NotificationID = ? AND UserID = ?",
+                notificationId, userId
+        );
+    }
 }

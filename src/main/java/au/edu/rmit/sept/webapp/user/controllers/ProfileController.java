@@ -141,10 +141,10 @@ public class ProfileController {
             if (hxRequest != null) {
                 return ResponseEntity.noContent()
                         .header("HX-Trigger", "notifications-updated")
-                        .header("HX-Redirect", "/profile?tab=overview")
+                        .header("HX-Redirect", "/profile?tab=notifications")
                         .build();
             }
-            return "redirect:/profile?tab=overview";
+            return "redirect:/profile?tab=notifications";
         }
         if (hxRequest != null) {
             return ResponseEntity.status(404)
@@ -160,6 +160,32 @@ public class ProfileController {
         Long userId = (Long) session.getAttribute("userId");
         if (userId == null) return "0";
         return String.valueOf(notificationRepo.countByUser(userId));
+    }
+
+    @PostMapping("/profile/notifications/{id}/delete")
+    public Object deleteNotification(@PathVariable("id") int notificationId,
+                                     HttpSession session,
+                                     @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        int deleted = notificationRepo.delete(userId, notificationId);
+        if (deleted > 0) {
+            if (hxRequest != null) {
+                return ResponseEntity.noContent()
+                        .header("HX-Trigger", "notifications-updated")
+                        .header("HX-Redirect", "/profile?tab=notifications")
+                        .build();
+            }
+            return "redirect:/profile?tab=notifications";
+        }
+        if (hxRequest != null) {
+            return ResponseEntity.status(404)
+                    .header("HX-Trigger", "notifications-updated")
+                    .body("Not Found");
+        }
+        return "redirect:/profile?tab=notifications";
     }
 
     // ----- Profile update (HTMX fragment return) -----
