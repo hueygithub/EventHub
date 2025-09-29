@@ -31,13 +31,15 @@
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required />
           </div>
-          <a href="/forgot-password" class="forgot-password">forgot password?</a>
+          <div class="forgot-password-container">
+            <a href="/forgot-password" class="forgot-password">forgot password?</a>
+          </div>
           <button type="submit" class="login-button">Login</button>
         </form>
         <!-- Error message -->
         <div th:if="${error}" style="color:red;">[[${error}]]</div>
         <div class="create-account-link">
-          <span>|</span> <a href="/signup">or create an account</a> <span>|</span>
+          <label> <span>|</span> <a href="/signup">create an account</a> <span>|</span> </label>
         </div>
         </div>
       </div>

@@ -15,7 +15,7 @@
                 <h1>Create your account</h1>
                 <form th:action="@{/signup}" method="post">
                     <div class="input-group">
-                        <label>Choose an avatar</label>
+                        <label class="choose-avatar-instruction">Choose an avatar</label>
                         <div style="position:relative;">
                           <div class="avatar-scroll-left"></div>
                           <div class="avatar-scroll-right"></div>
@@ -57,7 +57,7 @@
                 </form>
                 <div th:if="${error}" style="color:red;">[[${error}]]</div>
                 <div class="create-account-link">
-                    <span>|</span> <a href="/login">Already have an account? Login</a> <span>|</span>
+                    <label> <span>|</span> <a href="/login">Already have an account? Login</a> <span>|</span> </label>
                 </div>
             </div>
         </div>
@@ -83,11 +83,21 @@
               this.nextElementSibling.style.border = '2px solid #44678E';
             }
           });
-          // Initial highlight
-          if (radio.checked) {
-            radio.nextElementSibling.style.border = '2px solid #44678E';
-          }
         });
+
+        // If none is preselected, select the first avatar by default to prompt a choice
+        const anyChecked = Array.from(radios).some(r => r.checked);
+        if (!anyChecked && radios.length > 0) {
+          radios[0].checked = true;
+          const img = radios[0].nextElementSibling;
+          if (img) img.style.border = '2px solid #44678E';
+        } else {
+          // Ensure the preselected one is highlighted
+          const selected = Array.from(radios).find(r => r.checked);
+          if (selected && selected.nextElementSibling) {
+            selected.nextElementSibling.style.border = '2px solid #44678E';
+          }
+        }
       });
 
       // Scroll one avatar per click
