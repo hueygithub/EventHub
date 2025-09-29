@@ -289,7 +289,8 @@ public String listEvents(
             return "redirect:/events/" + id;
         }
         if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
-            price = BigDecimal.ZERO; // default to zero when editing
+            ra.addFlashAttribute("toast", "Price is required and must be zero or more.");
+            return "redirect:/events/" + id;
         }
         // Validate against Address provider
         boolean validGeo = false;

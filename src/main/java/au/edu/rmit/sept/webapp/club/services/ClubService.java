@@ -72,7 +72,14 @@ public class ClubService {
                 }
             }
         } catch (Exception ignored) { }
-        // (Optional) could notify approval later if desired
+    // Notify the user their organiser request was approved
+    try {
+        String clubName = clubRepository.getClubNameById(clubId);
+        String message = (clubName == null || clubName.isBlank())
+            ? "Your organiser request was approved."
+            : "You have been approved as an organiser for '" + clubName + "'.";
+        notificationRepository.create("organiser_approved", message, userId);
+    } catch (Exception ignored) { }
     }
 
     /** Reject: delete pending row; if nothing deleted, fall back to 'member'. */
