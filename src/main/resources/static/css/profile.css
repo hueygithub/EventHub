@@ -330,3 +330,8 @@
 @media (min-width: 576px) {
   #editProfileModal .modal-dialog { max-width: 560px; } /* tune if you like */
 }
+
+#tagPicker .tag-pill { line-height: 1; cursor: pointer; }
+#tagPicker .pill { transition: transform .05s ease, background-color .15s ease; cursor: pointer;}
+#tagPicker .pill:hover { transform: translateY(-1px); }
+#tagPicker #tpAll { padding-top: .25rem; padding-bottom: .25rem; }

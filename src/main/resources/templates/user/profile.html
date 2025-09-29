@@ -201,14 +201,41 @@
           </div>
 
           <!-- Tags -->
-          <div class="mb-2">
+          <div class="mb-3" id="tagPicker">
             <label class="form-label">Interests / tags</label>
-            <input type="text" class="form-control" name="tags"
-                   th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"
-                   placeholder="e.g. Tech, Business, Volunteering">
-            <div class="form-text">Comma-separated. Max ~8.</div>
+
+            <!-- Search/filter -->
+            <input type="text" class="form-control mb-2" id="tpSearch"
+                  placeholder="Search tags… (max 8 selected)">
+
+            <!-- Selected preview -->
+            <div id="tpSelected" class="d-flex flex-wrap gap-2 mb-2"></div>
+
+            <!-- All tag options -->
+            <div id="tpAll" class="d-flex flex-wrap gap-2"
+                style="max-height:180px;overflow:auto;padding-right:.25rem;">
+              <label class="form-check form-check-inline tag-pill"
+                    th:each="t : ${allTags}"
+                    th:data-name="${t.name}">
+                <input class="form-check-input d-none tp-checkbox" type="checkbox"
+                      th:value="${t.name}"
+                      th:checked="${userTags != null} ? ${userTags.contains(t.name)} : false">
+                <span class="pill tag-sage user-select-none px-3 py-1 rounded-5 border">
+                  <span th:text="${t.name}">Tag</span>
+                </span>
+              </label>
+            </div>
+
+            <!-- Hidden value for backend (comma-separated) -->
+            <input type="hidden" name="tags" id="tpHidden"
+                  th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"/>
+
+            <div class="form-text">
+              Pick from existing tags. You can select up to 8.
+              <span class="ms-1" id="tpHint"></span>
+            </div>
           </div>
-        </div>
+          </div>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -466,6 +493,101 @@
       };
     })();
   </script>
+
+ <script>
+(function () {
+  const root = document.getElementById('tagPicker');
+  if (!root) return;
+
+  const MAX = 8;
+  const wrap = root.querySelector('#tpAll');
+  const hidden = root.querySelector('#tpHidden');
+  const selectedRow = root.querySelector('#tpSelected');
+  const search = root.querySelector('#tpSearch');
+  const hint = root.querySelector('#tpHint');
+
+  // Unselected base colours: only mint & sage (no purple)
+  const baseClasses = ['tag-mint','tag-sage'];
+
+  function baseClassFor(name){
+    let h = 0;
+    for (let i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) >>> 0;
+    return baseClasses[h % baseClasses.length];
+  }
+
+  // Assign a stable base class to each chip
+  wrap.querySelectorAll('label.tag-pill').forEach(lbl => {
+    const chip = lbl.querySelector('.pill');
+    const name = (lbl.dataset.name || '').trim();
+    const base = baseClassFor(name);
+    chip.dataset.base = base;
+    chip.classList.add(base);
+  });
+
+  function getChecked() {
+    return Array.from(wrap.querySelectorAll('.tp-checkbox:checked'))
+                .map(cb => cb.value.trim());
+  }
+
+  function renderSelected() {
+    selectedRow.innerHTML = '';
+    getChecked().forEach(v => {
+      const pill = document.createElement('span');
+      pill.className = 'pill tag-accent px-3 py-1 rounded-5 border d-inline-flex align-items-center';
+      pill.textContent = v;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'btn btn-sm btn-link p-0 ms-2 text-decoration-none';
+      x.innerHTML = '&times;';
+      x.addEventListener('click', () => {
+        const cb = wrap.querySelector(`.tp-checkbox[value="${v}"]`);
+        if (cb) { cb.checked = false; update(); }
+      });
+      pill.appendChild(x);
+      selectedRow.appendChild(pill);
+    });
+  }
+
+  function updateHidden() { hidden.value = getChecked().join(', '); }
+
+  function enforceMax() {
+    const count = getChecked().length;
+    wrap.querySelectorAll('.tp-checkbox').forEach(cb => {
+      if (!cb.checked) cb.disabled = (count >= MAX);
+    });
+    hint.textContent = `(${count}/${MAX} selected)`;
+  }
+
+  function updateStyles() {
+    wrap.querySelectorAll('.tp-checkbox').forEach(cb => {
+      const chip = cb.closest('label').querySelector('.pill');
+      const base = chip.dataset.base;
+      chip.classList.remove('tag-lav','tag-mint','tag-sage');
+      // ✅ selected -> purple (lavender); unselected -> mint/sage
+      chip.classList.add(cb.checked ? 'tag-lav' : base);
+    });
+  }
+
+  function update() { updateHidden(); renderSelected(); enforceMax(); updateStyles(); }
+
+  // Use native checkbox toggle; just respond to change
+  wrap.addEventListener('change', (e) => {
+    if (e.target && e.target.classList.contains('tp-checkbox')) update();
+  });
+
+  // Live search
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    wrap.querySelectorAll('label.tag-pill').forEach(lbl => {
+      const name = (lbl.dataset.name || '').toLowerCase();
+      lbl.style.display = name.includes(q) ? '' : 'none';
+    });
+  });
+
+  update();
+})();
+</script>
+
 
 </body>
 </html>

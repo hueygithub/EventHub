@@ -14,6 +14,8 @@ import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
 import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;     // <-- NEW
 
 import jakarta.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +35,8 @@ public class ProfileController {
     private final RsvpService rsvpService;
     private final NotificationRepository notificationRepo;
     private final UserRepository userRepo;
-    private final AvatarCatalog avatarCatalog;                  // <-- NEW
+    private final AvatarCatalog avatarCatalog;
+    @Autowired private TagRepository tagRepository;
 
     public ProfileController(EventRepository eventRepo,
                              BadgeRepository badgeRepo,
@@ -81,6 +84,7 @@ public class ProfileController {
 
         model.addAttribute("currentUserName", userName);
         model.addAttribute("currentUserImage", userImage);
+        model.addAttribute("allTags", tagRepository.findAll());
         model.addAttribute("tab", tab);
 
         // Always fetch user tags for all tabs
