@@ -213,6 +213,13 @@ public class ClubController {
     boolean isOrganizer = (userId != null) && clubService.isUserOrganizerOfClub(userId, id);
     model.addAttribute("isOrganizer", isOrganizer);
 
+        // Add member count for display in UI
+        try {
+            model.addAttribute("memberCount", clubService.countMembers(id));
+        } catch (Exception ignored) {
+            model.addAttribute("memberCount", 0);
+        }
+
         model.addAttribute("clubEvents", clubEventService.getUpcomingEventsForClub(id));
         // Predefined tags for Create Event modal
         try {
@@ -365,7 +372,7 @@ public class ClubController {
             }
         } catch (Exception ignored) { }
 
-        Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description.trim(), dt, location, capacity, price, null, imgBytes, imgCt, imgFn, cleanTags);
+    Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description.trim(), dt, location, capacity, price, imgBytes, imgCt, imgFn, cleanTags);
         if (eventId != null) {
             redirectAttributes.addFlashAttribute("message", "Event created.");
             // best-effort notifications to members and interested users

@@ -146,10 +146,10 @@
         <div class="col-lg-4">
           <div class="card shadow-sm mb-3" th:if="${vm.club != null}">
             <div class="card-body">
-              <div class="d-flex align-items-center mb-3">
+              <a class="d-flex align-items-center mb-3 text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
                 <img
                   th:src="${vm.club != null} ? @{'/clubs/' + ${vm.club.clubId} + '/image'} : @{/images/club-placeholder.jpg}"
-                             th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+                  th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
                   class="rounded-circle me-3"
                   width="56"
                   height="56"
@@ -160,7 +160,7 @@
                   <div class="fw-semibold" th:text="${vm.club != null ? vm.club.name : 'Unknown Club'}">Club Name</div>
                   <div class="small text-muted" th:text="${vm.club != null ? vm.club.description : 'Student Organisation'}">Club Description</div>
                 </div>
-              </div>
+              </a>
 
               <div class="d-grid gap-2 mb-3" th:if="${!isOrganizer}">
                 <!-- Un-RSVP button for logged-in users who RSVPed -->
@@ -198,11 +198,6 @@
                     Get Free Ticket
                   </a>
                 </th:block>
-                <a th:if="${vm.club != null}"
-                   class="btn btn-outline-secondary"
-                   th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
-                   Contact Host
-                </a>
               <!-- Logged-in: open the report modal -->
               <button th:if="${!isOrganizer and session.userId != null}"
                       type="button"
@@ -219,14 +214,6 @@
                 Report Event
               </a>
 
-              </div>
-
-              <div>
-                <div class="small text-muted mb-1">1,240 Members</div>
-                <p class="small mb-0">
-                  We host meetups and campus activities across the semester.
-                  Everyone is welcome—no experience needed.
-                </p>
               </div>
 
               <!-- Organizer controls -->

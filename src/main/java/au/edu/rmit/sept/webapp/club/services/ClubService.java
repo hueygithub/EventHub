@@ -151,6 +151,16 @@ public class ClubService {
         return true;
     }
 
+    /** Return total number of members for this club (all statuses). */
+    @Transactional(readOnly = true)
+    public int countMembers(int clubId) {
+        try {
+            return eventRepository.countMembersForClub(clubId);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     /* ------------------------------------- Queries ------------------------------------- */
 
     public List<ClubModel> getAllClubs() {

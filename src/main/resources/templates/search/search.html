@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Use conditional titles to avoid complex ternary parsing issues -->
+  <title th:if="${#strings.isEmpty(q)}">Search</title>
+  <title th:unless="${#strings.isEmpty(q)}" th:text="|Search: ${q}|">Search</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+  <link rel="stylesheet" th:href="@{/css/nav.css}" />
+  <!-- Reuse existing styles for event and club cards -->
+  <link rel="stylesheet" th:href="@{/css/event.css}" />
+  <link rel="stylesheet" th:href="@{/css/all-clubs.css}" />
+  <link rel="stylesheet" th:href="@{/css/search.css}" />
+  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
+  <style>
+    .section-header { display:flex; align-items:center; justify-content:space-between; }
+    /* Search page-only tweaks to align club card size with event cards */
+    .search-clubs .row { row-gap: 1.5rem; }
+    .search-clubs .club-card { height: 100%; }
+    /* Make club card image behave like event image (16/9) */
+    .search-clubs .club-card-image { position: static; }
+    .search-clubs .club-card-image img {
+      position: static;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+  </head>
+<body class="bg-light">
+  <div th:replace="~{common/navbar :: navbar}"></div>
+
+  <main class="container my-4">
+  <section class="mb-5" th:if="${events != null and !#lists.isEmpty(events)}">
+      <div class="section-header mb-2">
+        <h5 class="mb-0">Events</h5>
+      </div>
+    <!-- Filters bar (reused from events page, submits to /search) -->
+    <section class="mb-3">
+      <div class="filters-bar">
+        <form th:action="@{/search}" method="get" id="resultsFilterForm">
+          <!-- keep the current keyword whenever filters change -->
+          <input type="hidden" name="q" th:value="${q}"/>
+          <!-- hidden inputs that carry the chosen values -->
+          <input type="hidden" name="category" id="hidCategory" th:value="${category}">
+          <input type="hidden" name="price"    id="hidPrice"    th:value="${price}">
+          <input type="hidden" name="dates"    id="hidDates"    th:value="${dates}">
+
+          <!-- top row: result meta + reset -->
+          <div class="filters-top d-flex justify-content-between align-items-center mb-2">
+            <div class="filters-meta small text-muted">
+              <span th:if="${q != null and !#strings.isEmpty(q)}">Results for “<span th:text="${q}">query</span>”. </span>
+              <span th:text="${events != null} ? ${#lists.size(events)} + ' event(s)' : '0 event(s)'" />
+            </div>
+            <a class="link-secondary small" th:href="@{/search(q=${q})}">Reset filters</a>
+          </div>
+
+          <!-- pill triggers -->
+          <div class="filters-grid d-flex gap-2 flex-wrap">
+            <!-- Category -->
+            <div class="dropdown">
+              <button class="btn btn-filter dropdown-toggle"
+                      type="button" id="btnCategory" data-bs-toggle="dropdown" aria-expanded="false"
+                      th:classappend="${(category == null) or (category == '')} ? ' placeholder' : ''"
+                      th:text="${(category != null and !category.isEmpty()) ? category : 'Category'}">
+                Category
+              </button>
+              <ul class="dropdown-menu filter-menu" aria-labelledby="btnCategory">
+                <li th:each="c : ${categories}">
+                  <a class="dropdown-item" href="#"
+                     th:data-value="${c}" data-name="category" th:text="${c}"
+                     th:classappend="${category} == ${c} ? ' active'"></a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Price -->
+            <div class="dropdown">
+              <button class="btn btn-filter dropdown-toggle"
+                      type="button" id="btnPrice" data-bs-toggle="dropdown" aria-expanded="false"
+                      th:classappend="${(price == null) or (price == '')} ? ' placeholder' : ''"
+                      th:text="${(price != null and !price.isEmpty()) ? price : 'Price'}">
+                Price
+              </button>
+              <ul class="dropdown-menu filter-menu" aria-labelledby="btnPrice">
+                <li><a class="dropdown-item" href="#" data-name="price" data-value="free"
+                       th:classappend="${price} == 'free' ? ' active'">Free</a></li>
+                <li><a class="dropdown-item" href="#" data-name="price" data-value="paid"
+                       th:classappend="${price} == 'paid' ? ' active'">Paid</a></li>
+              </ul>
+            </div>
+
+            <!-- Date -->
+            <div class="dropdown">
+              <button class="btn btn-filter dropdown-toggle"
+                      type="button" id="btnDates" data-bs-toggle="dropdown" aria-expanded="false"
+                      th:classappend="${(dates == null) or (dates == '')} ? ' placeholder' : ''"
+                      th:text="${(dates != null and !dates.isEmpty()) ? dates : 'Date'}">
+                Date
+              </button>
+              <ul class="dropdown-menu filter-menu" aria-labelledby="btnDates">
+                <li><a class="dropdown-item" href="#" data-name="dates" data-value="today"
+                       th:classappend="${dates} == 'today' ? ' active'">Today</a></li>
+                <li><a class="dropdown-item" href="#" data-name="dates" data-value="week"
+                       th:classappend="${dates} == 'week' ? ' active'">This week</a></li>
+                <li><a class="dropdown-item" href="#" data-name="dates" data-value="month"
+                       th:classappend="${dates} == 'month' ? ' active'">This month</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- active filter chips -->
+          <div class="chips mt-2 d-flex gap-2 flex-wrap">
+            <a class="chip" th:if="${category != null and !category.isEmpty()}"
+               th:href="@{/search(q=${q}, category='', price=${price}, dates=${dates})}">
+              <span>Category: <b th:text="${category}"></b></span><span class="x">×</span>
+            </a>
+            <a class="chip" th:if="${price != null and !price.isEmpty()}"
+               th:href="@{/search(q=${q}, category=${category}, price='', dates=${dates})}">
+              <span>Price: <b th:text="${price}"></b></span><span class="x">×</span>
+            </a>
+            <a class="chip" th:if="${dates != null and !dates.isEmpty()}"
+               th:href="@{/search(q=${q}, category=${category}, price=${price}, dates='')}">
+              <span>Date: <b th:text="${dates}"></b></span><span class="x">×</span>
+            </a>
+          </div>
+        </form>
+      </div>
+    </section>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        <div class="col" th:each="event : ${events}">
+          <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
+            <div class="card event-card h-100 shadow-sm position-relative">
+              <span th:if="${organisedEventIds != null and organisedEventIds.contains(event.eventId)}"
+                    class="position-absolute top-0 start-0 m-2 badge bg-primary-subtle text-primary border small">
+                Organizer
+              </span>
+              <img class="card-img-top event-img"
+                   th:src="@{'/events/' + ${event.eventId} + '/image'}"
+                   th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                   alt="event image" referrerpolicy="no-referrer">
+              <div class="card-body">
+                <h5 class="card-title mb-1" th:text="${event.name}">Event title</h5>
+                <div class="small text-muted">
+                  <span th:text="${event.location}">Location</span><br>
+                  <span th:text="${#temporals.format(event.date, 'EEEE, d MMMM yyyy')}">Friday, 12 September 2025</span>
+                </div>
+              </div>
+              <div class="card-footer bg-white border-0 d-flex align-items-center"
+                   th:with="club=${(eventClubs != null and event != null and event.eventId != null) ? eventClubs[event.eventId] : null}">
+                <img class="club-avatar me-2"
+                     th:src="${club != null} ? @{'/clubs/' + ${club.clubId} + '/image'} : @{/images/club-placeholder.jpg}"
+                     th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+                     alt="club">
+                <span class="small fw-semibold"
+                      th:text="${club != null and !#strings.isEmpty(club.name) ? club.name : 'RMIT Club'}">RMIT Club</span>
+                <span class="ms-auto fw-semibold"
+                      th:text="${(event.price == null or event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(event.price, 0, 'COMMA', 2, 'POINT')}">
+                  Free
+                </span>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clubs section (full-width grid, same as clubs page) -->
+  <section class="mb-4 search-clubs" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
+      <div class="section-header mb-2">
+        <h5 class="mb-0">Clubs</h5>
+      </div>
+      <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        <div class="col" th:each="club : ${clubs}">
+          <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
+            <div class="club-card card h-100 shadow-sm">
+              <div class="club-card-image">
+                <img class="card-img-top"
+                     th:src="@{'/clubs/' + ${club.clubId} + '/image'}"
+                     alt="club image" referrerpolicy="no-referrer"
+                     th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder-colour.png}'|">
+              </div>
+              <div class="club-card-body card-body">
+                <h5 class="club-card-title card-title" th:text="${club.name}">Club Name</h5>
+                <p class="club-card-text card-text" th:text="${club.description}">Club description</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Combined empty state when neither events nor clubs matched -->
+    <div th:if="${(events == null or #lists.isEmpty(events)) and (clubs == null or #lists.isEmpty(clubs))}"
+         class="text-center py-5 my-4 border rounded-3 bg-white">
+      <h5 class="mb-2">No results found</h5>
+      <p class="text-muted mb-0" th:if="${q != null and !#strings.isEmpty(q)}" th:text="|No results for '${q}'.|">No results.</p>
+      <p class="text-muted mb-0" th:unless="${q != null and !#strings.isEmpty(q)}">No events or clubs matched.</p>
+    </div>
+  </main>
+
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <script>
+    (function(){
+      const form = document.getElementById('resultsFilterForm');
+      if (!form) return;
+      function setVal(name, value, label){
+        const hid = document.getElementById('hid' + name.charAt(0).toUpperCase() + name.slice(1));
+        const btn = document.getElementById('btn' + name.charAt(0).toUpperCase() + name.slice(1));
+        if (hid) hid.value = value || '';
+        if (btn) {
+          btn.textContent = label;
+          btn.classList.toggle('placeholder', !value);
+        }
+        form.requestSubmit ? form.requestSubmit() : form.submit();
+      }
+      document.querySelectorAll('.filter-menu .dropdown-item').forEach(it => {
+        it.addEventListener('click', (e) => {
+          e.preventDefault();
+          const name = it.getAttribute('data-name');
+          const value = it.getAttribute('data-value') || '';
+          const label = it.textContent.trim();
+          setVal(name, value, label);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

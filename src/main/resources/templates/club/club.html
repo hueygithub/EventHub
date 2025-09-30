@@ -29,10 +29,10 @@
   <!-- Your clubs section (only show if user has clubs) -->
   <div th:if="${yourClubs != null and !yourClubs.isEmpty()}">
     <h2>Your Clubs</h2>
-    <div class="row">
-      <div class="col-md-3 mb-4" th:each="club : ${yourClubs}">
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      <div class="col" th:each="club : ${yourClubs}">
         <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
-      <div class="club-card card position-relative">
+      <div class="club-card card h-100 shadow-sm position-relative">
             <div class="club-card-image">
         <img class="card-img-top" th:src="@{'/clubs/' + ${club.clubId} + '/image'}" alt="club image" referrerpolicy="no-referrer"
           th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder-colour.png}'|">
@@ -50,10 +50,10 @@
 
   <!-- All clubs section -->
   <h2 class="mt-5">All Clubs</h2>
-  <div class="row">
-    <div class="col-md-3 mb-4" th:each="club : ${clubs}">
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+    <div class="col" th:each="club : ${clubs}">
       <a class="text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${club.clubId})}">
-        <div class="club-card card">
+        <div class="club-card card h-100 shadow-sm">
           <div class="club-card-image">
         <img class="card-img-top" th:src="@{'/clubs/' + ${club.clubId} + '/image'}" alt="club image" referrerpolicy="no-referrer"
           th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder-colour.png}'|">

@@ -107,6 +107,23 @@ public class EventRepository {
     }
 
     /**
+     * Legacy overload kept for backward compatibility with tests that still pass an imageUrl.
+     * The imageUrl parameter is ignored as images are now stored as binary on the event record.
+     */
+    @Deprecated
+    public Integer createEvent(long organiserUserId,
+                               String name,
+                               String description,
+                               LocalDateTime date,
+                               String location,
+                               int capacity,
+                               BigDecimal price,
+                               String imageUrl) {
+        // Delegate to the current implementation (imageUrl no longer stored)
+        return createEvent(organiserUserId, name, description, date, location, Integer.valueOf(capacity), price);
+    }
+
+    /**
      * Links an event to a club in the clubevent table.
      */
     public int linkEventToClub(int clubId, int eventId) {

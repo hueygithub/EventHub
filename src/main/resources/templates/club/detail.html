@@ -34,6 +34,10 @@
     </div>
     <div class="col-md-8">
       <h2 class="display-5 fw-bold mb-1" th:text="${club.name}">Club Name</h2>
+      <div class="text-muted mb-2" th:if="${memberCount != null}">
+        <span th:text="${memberCount}">0</span>
+        <span th:text="${memberCount == 1 ? 'member' : 'members'}">members</span>
+      </div>
       <p class="lead text-muted mb-3" th:text="${club.description}">Club description...</p>
       <div class="mb-2">
         <!-- Organizer: only show Edit/Delete and Create Event -->
