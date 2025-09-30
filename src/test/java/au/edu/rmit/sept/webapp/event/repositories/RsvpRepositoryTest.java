@@ -38,9 +38,9 @@ class RsvpRepositoryTest {
 
     // Insert a new event (organiser is the user we just created)
     jdbc.update("""
-        INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL)
-        VALUES (?, ?, ?, CURRENT_DATE + 1, ?, ?, ?, 'active', ?)
-    """, userId, "Test Event", "Description", "Campus", 100, 0, "https://example.com/image.jpg");
+        INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status)
+        VALUES (?, ?, ?, CURRENT_DATE + 1, ?, ?, ?, 'active')
+    """, userId, "Test Event", "Description", "Campus", 100, 0);
 
     eventId = jdbc.queryForObject(
         "SELECT EventID FROM event WHERE Name = ?",

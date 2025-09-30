@@ -300,7 +300,7 @@
           <div class="card-grid" th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
             <a th:each="e : ${currentEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
               <article class="event-card">
-                <img class="thumb" th:src="${e.imageUrl}" alt=""
+                <img class="thumb" th:src="@{'/events/' + ${e.eventId} + '/image'}" alt=""
                      th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
                 <div class="meta">
                   <div class="d-flex align-items-center gap-2">
@@ -331,7 +331,8 @@
         <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
           <a th:each="e : ${pastEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
             <article class="event-card">
-              <img class="thumb" th:src="${e.imageUrl}" alt="">
+        <img class="thumb" th:src="@{'/events/' + ${e.eventId} + '/image'}" alt=""
+          th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
               <div class="meta">
                   <div class="d-flex align-items-center gap-2">
                   <h3 class="mb-0" th:text="${e.name}">Event Name</h3>
@@ -355,7 +356,7 @@
           <div class="card-grid" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
             <a th:each="c : ${clubs}" th:href="@{/clubs/{id}(id=${c.clubId})}" style="text-decoration:none;color:inherit;">
               <article class="event-card">
-                <img class="thumb" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"
+                <img class="thumb" th:src="@{'/clubs/' + ${c.clubId} + '/image'}" alt="Club logo"
                      th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|">
                 <div class="meta">
                   <div class="d-flex align-items-center gap-2">

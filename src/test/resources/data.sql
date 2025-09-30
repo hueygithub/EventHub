@@ -74,19 +74,19 @@ INSERT INTO `UserClub` (`UserID`,`ClubID`,`Status`) VALUES
 
 -- Events
 INSERT INTO `Event`
-(`Organiser`,`Name`,`Description`,`Date`,`Location`,`Capacity`,`Price`,`Status`,`ImageURL`) VALUES
-(1,'RUSU End of Semester Party','Celebrate the end of semester with live music and food.','2025-09-12 19:00:00','Alumni Courtyard, Melbourne',400,0.00,'active','https://images.pexels.com/photos/5156622/pexels-photo-5156622.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(1,'Trivia Night','Campus-wide trivia with prizes for top teams.','2025-09-18 18:30:00','Building 80, Level 2',120,5.00,'active','https://images.pexels.com/photos/8111352/pexels-photo-8111352.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(1,'Hackathon Kickoff','24-hour student hackathon. Teams welcome.','2025-10-03 18:00:00','Innovation Hub',200,0.00,'active','https://images.pexels.com/photos/5324853/pexels-photo-5324853.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(3,'Cultural Food Fest','Taste dishes from student clubs around the world.','2025-10-10 12:00:00','Main Lawn',800,2.00,'active','https://images.pexels.com/photos/28459396/pexels-photo-28459396.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(5,'Outdoor Movie Night','Bring a blanket. Popcorn provided.','2025-10-17 19:30:00','Sports Field',500,0.00,'active','https://images.pexels.com/photos/26368151/pexels-photo-26368151.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(2,'Balibo (2009) – Special Screening + In-Conversation','Film screening with post-viewing discussion.','2025-09-03 18:00:00','Campus Theatre',100,0.00,'active','https://images.pexels.com/photos/277455/pexels-photo-277455.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(3,'Sustainable Fashion: Same Same, But Different','First-year fashion students remanufacture stock into sustainable garments.','2025-09-08 14:00:00','Design Studio, City',50,0.00,'active','https://images.pexels.com/photos/2983464/pexels-photo-2983464.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(3,'DIY Skincare Workshop','Make your own natural sugar or coffee scrubs.','2025-09-09 10:00:00','Sustainability Space, City',30,0.00,'active','https://images.pexels.com/photos/4145153/pexels-photo-4145153.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(4,'RMIT Games Day (Monthly)','Gaming tournament event by RMIT & Kanga Esports.','2025-10-05 12:00:00','Gaming Hub, City',100,0.00,'active','https://images.pexels.com/photos/4778611/pexels-photo-4778611.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(2,'RMIT Study Expo','Campus tour & career guidance expo for students.','2025-10-14 16:30:00','Megaflex, Building 8',200,0.00,'active','https://images.pexels.com/photos/3183197/pexels-photo-3183197.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(5,'City North Shared Futures Festival','Art installations, workshops, music, mixed-reality and more.','2025-10-03 17:00:00','Cardigan St, City North',500,0.00,'active','https://images.pexels.com/photos/1261728/pexels-photo-1261728.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
-(6,'Melbourne Fringe Opening Night Gala','Fringe festival opening showcase & performances.','2025-09-30 19:30:00','The Capitol, Melbourne',300,32.00,'active','https://images.pexels.com/photos/1549208/pexels-photo-1549208.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop');
+(`Organiser`,`Name`,`Description`,`Date`,`Location`,`Capacity`,`Price`,`Status`) VALUES
+(1,'RUSU End of Semester Party','Celebrate the end of semester with live music and food.','2025-09-12 19:00:00','Alumni Courtyard, Melbourne',400,0.00,'active'),
+(1,'Trivia Night','Campus-wide trivia with prizes for top teams.','2025-09-18 18:30:00','Building 80, Level 2',120,5.00,'active'),
+(1,'Hackathon Kickoff','24-hour student hackathon. Teams welcome.','2025-10-03 18:00:00','Innovation Hub',200,0.00,'active'),
+(3,'Cultural Food Fest','Taste dishes from student clubs around the world.','2025-10-10 12:00:00','Main Lawn',800,2.00,'active'),
+(5,'Outdoor Movie Night','Bring a blanket. Popcorn provided.','2025-10-17 19:30:00','Sports Field',500,0.00,'active'),
+(2,'Balibo (2009) – Special Screening + In-Conversation','Film screening with post-viewing discussion.','2025-09-03 18:00:00','Campus Theatre',100,0.00,'active'),
+(3,'Sustainable Fashion: Same Same, But Different','First-year fashion students remanufacture stock into sustainable garments.','2025-09-08 14:00:00','Design Studio, City',50,0.00,'active'),
+(3,'DIY Skincare Workshop','Make your own natural sugar or coffee scrubs.','2025-09-09 10:00:00','Sustainability Space, City',30,0.00,'active'),
+(4,'RMIT Games Day (Monthly)','Gaming tournament event by RMIT & Kanga Esports.','2025-10-05 12:00:00','Gaming Hub, City',100,0.00,'active'),
+(2,'RMIT Study Expo','Campus tour & career guidance expo for students.','2025-10-14 16:30:00','Megaflex, Building 8',200,0.00,'active'),
+(5,'City North Shared Futures Festival','Art installations, workshops, music, mixed-reality and more.','2025-10-03 17:00:00','Cardigan St, City North',500,0.00,'active'),
+(6,'Melbourne Fringe Opening Night Gala','Fringe festival opening showcase & performances.','2025-09-30 19:30:00','The Capitol, Melbourne',300,32.00,'active');
 
 -- Clubs ↔ Events
 INSERT INTO `ClubEvent` (`ClubID`,`EventID`) VALUES

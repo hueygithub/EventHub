@@ -178,11 +178,11 @@ public class ClubService {
     /* ------------------------------------- Updates ------------------------------------- */
 
     /**
-     * Update club details (name, description, imageURL) if user is organiser.
+     * Update club details (name, description) if user is organiser.
      * @return true if updated, false otherwise
      */
     @Transactional
-    public boolean updateClubDetails(Long userId, int clubId, String name, String description, String imageURL) {
+    public boolean updateClubDetails(Long userId, int clubId, String name, String description) {
         if (userId == null) return false;
         // Authorize: must be organiser of this club
         if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
@@ -191,9 +191,7 @@ public class ClubService {
         String nm = name == null ? null : name.trim();
         if (nm == null || nm.isEmpty()) return false;
         String desc = description == null ? null : description.trim();
-        String img = imageURL == null ? null : imageURL.trim();
-
-        int rows = clubRepository.updateClubDetails(clubId, nm, desc, img);
+        int rows = clubRepository.updateClubDetails(clubId, nm, desc);
         return rows > 0;
     }
 
@@ -235,5 +233,19 @@ public class ClubService {
         }
 
         return true;
+    }
+
+    /* --------------------------------- Images --------------------------------- */
+    /** Store club image bytes and metadata. */
+    @Transactional
+    public void setClubImage(int clubId, byte[] data, String contentType, String filename) {
+        if (data == null || data.length == 0) return;
+        clubRepository.setClubImage(clubId, data, contentType, filename);
+    }
+
+    /** Fetch club image for streaming. */
+    @Transactional(readOnly = true)
+    public au.edu.rmit.sept.webapp.club.repositories.ClubRepository.ClubImage fetchClubImage(int clubId) {
+        return clubRepository.fetchClubImage(clubId);
     }
 }

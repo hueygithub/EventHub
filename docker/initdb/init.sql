@@ -46,7 +46,10 @@ CREATE TABLE club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
     Description TEXT,
-    ImageURL VARCHAR(512) NULL,
+    -- Single stored image (optional)
+    ImageData LONGBLOB NULL,
+    ImageContentType VARCHAR(100) NULL,
+    ImageFilename VARCHAR(255) NULL,
     Status ENUM('active','pending','deleted') DEFAULT 'active'
 ) ENGINE=InnoDB;
 
@@ -72,7 +75,9 @@ CREATE TABLE event (
     Capacity INT,
     Price DECIMAL(10,2) DEFAULT 0.00,
     Status ENUM('active','cancelled','deleted') DEFAULT 'active',
-    ImageURL VARCHAR(512) NULL,
+    ImageData LONGBLOB NULL,
+    ImageContentType VARCHAR(100) NULL,
+    ImageFilename VARCHAR(255) NULL,
     FOREIGN KEY (Organiser) REFERENCES users(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -94,7 +99,6 @@ CREATE TABLE rsvp (
 ) ENGINE=InnoDB;
 
 -- ----------------------
--- Tag system
 -- ----------------------
 CREATE TABLE tag (
     TagID INT AUTO_INCREMENT PRIMARY KEY,

@@ -130,7 +130,7 @@
       const tplItem = (c) => `
         <a class="suggest-item" href="/clubs/${c.clubId}">
           <div class="thumb">
-            <img src="${c.imageURL || '/images/club-placeholder.jpg'}"
+            <img src="/clubs/${c.clubId}/image"
                  alt="club" referrerpolicy="no-referrer"
                  onerror="this.onerror=null; this.src='/images/club-placeholder.jpg';"/>
           </div>
@@ -178,7 +178,7 @@
       const tplItem = (e) => `
         <a class="suggest-item" href="/events/${e.id}">
           <div class="thumb">
-            <img src="${e.imageUrl || '/images/event-placeholder.jpg'}"
+            <img src="/events/${e.id}/image"
                  alt="event" referrerpolicy="no-referrer"
                  onerror="this.onerror=null; this.src='/images/event-placeholder.jpg';"/>
           </div>

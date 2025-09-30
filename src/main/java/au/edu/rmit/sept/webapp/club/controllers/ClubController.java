@@ -18,6 +18,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.core.io.ByteArrayResource;
 
 import java.util.List;
 
@@ -89,6 +93,7 @@ public class ClubController {
     @PostMapping("/create")
     public String createClub(@RequestParam String name,
                              @RequestParam(required = false) String description,
+                             @RequestParam(name = "image", required = false) MultipartFile image,
                              HttpSession session,
                              RedirectAttributes redirectAttributes) {
         Long userId = getUserId(session);
@@ -96,6 +101,17 @@ public class ClubController {
             return "redirect:/login";
         }
         int clubId = clubService.createClubPending(name, description);
+        // Optional single image upload
+        try {
+            if (image != null && !image.isEmpty()) {
+                String ct = image.getContentType();
+                if (ct != null && ct.toLowerCase().startsWith("image/")) {
+                    clubService.setClubImage(clubId, image.getBytes(), ct, image.getOriginalFilename());
+                } else {
+                    redirectAttributes.addFlashAttribute("message", "Unsupported file type. Please upload an image.");
+                }
+            }
+        } catch (Exception ignored) { /* best-effort; keep creating */ }
         clubService.addUserAsPendingOrganiser(userId, clubId);
     try { clubService.notifyClubSubmission(userId, clubId); } catch (Exception ignored) {}
         redirectAttributes.addFlashAttribute("message", "Club created and request sent for organizer approval.");
@@ -217,14 +233,13 @@ public class ClubController {
     public String editClub(@PathVariable int id,
                            @RequestParam String name,
                            @RequestParam(required = false) String description,
-                           @RequestParam(name = "imageURL", required = false) String imageURL,
                            HttpSession session,
                            RedirectAttributes redirectAttributes) {
         Long userId = getUserId(session);
         if (userId == null) {
             return "redirect:/login";
         }
-        boolean updated = clubService.updateClubDetails(userId, id, name, description, imageURL);
+    boolean updated = clubService.updateClubDetails(userId, id, name, description);
         redirectAttributes.addFlashAttribute("message",
                 updated ? "Club details updated." : "You are not allowed to edit this club or provided data was invalid.");
         return "redirect:/clubs/" + id;
@@ -278,13 +293,12 @@ public class ClubController {
                                      @RequestParam String location,
                                      @RequestParam Integer capacity,
                                      @RequestParam java.math.BigDecimal price,
-                                     @RequestParam(name = "imageUrl", required = false) String imageUrl,
+                                     @RequestParam(name = "image", required = false) MultipartFile image,
                                      @RequestParam(name = "tags", required = false) java.util.List<String> tags,
                                      HttpSession session,
                                      RedirectAttributes redirectAttributes) {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
-        // Mandatory field checks (all except imageUrl)
         if (name == null || name.isBlank()) {
             redirectAttributes.addFlashAttribute("message", "Event name is required.");
             return "redirect:/clubs/" + id;
@@ -336,7 +350,22 @@ public class ClubController {
             return "redirect:/clubs/" + id;
         }
 
-    Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description.trim(), dt, location, capacity, price, imageUrl, cleanTags);
+        byte[] imgBytes = null; String imgCt = null; String imgFn = null;
+        try {
+            if (image != null && !image.isEmpty()) {
+                String ct = image.getContentType();
+                if (ct != null && ct.toLowerCase().startsWith("image/")) {
+                    imgBytes = image.getBytes();
+                    imgCt = ct;
+                    imgFn = image.getOriginalFilename();
+                } else {
+                    redirectAttributes.addFlashAttribute("message", "Unsupported file type. Please upload an image.");
+                    return "redirect:/clubs/" + id;
+                }
+            }
+        } catch (Exception ignored) { }
+
+        Integer eventId = eventService.createEventForClub(userId, id, name.trim(), description.trim(), dt, location, capacity, price, null, imgBytes, imgCt, imgFn, cleanTags);
         if (eventId != null) {
             redirectAttributes.addFlashAttribute("message", "Event created.");
             // best-effort notifications to members and interested users
@@ -345,6 +374,20 @@ public class ClubController {
         }
         redirectAttributes.addFlashAttribute("message", "You are not allowed to create events for this club or data was invalid.");
         return "redirect:/clubs/" + id;
+    }
+
+    /** Streams the club image from DB, if present. */
+    @GetMapping("/{id}/image")
+    public ResponseEntity<?> getClubImage(@PathVariable int id) {
+        var img = clubService.fetchClubImage(id);
+        if (img == null || img.data() == null || img.data().length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+        ByteArrayResource body = new ByteArrayResource(img.data());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, img.contentType() != null ? img.contentType() : "application/octet-stream")
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
+                .body(body);
     }
 
     /* --------------------------------- Helpers --------------------------------- */

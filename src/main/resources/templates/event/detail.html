@@ -26,13 +26,10 @@
   <main class="container my-4">
   <!-- Hero image section -->
       <div class="ratio ratio-21x9 rounded-3 overflow-hidden shadow-sm mb-3">
-        <img
-          th:src="${#strings.isEmpty(vm.event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${vm.event.imageUrl}"
-          th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
-          alt="cover"
-          class="w-100 h-100 object-cover"
-          referrerpolicy="no-referrer"
-        />
+  <img class="w-100 h-100 object-cover"
+  th:src="@{'/events/' + ${vm.event.eventId} + '/image'}"
+       th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+       alt="event hero" />
       </div>
 
   <!-- Tags section -->
@@ -58,10 +55,7 @@
               >Date</span
             >
             <span class="mx-2">•</span>
-            <span
-              ><span class="me-1">📍</span
-              ><span th:text="${vm.event.location}">Location</span></span
-            >
+            <span th:text="${vm.event.location}">Location</span></span>
             <span class="mx-2">•</span>
             <span
               th:text="${(vm.event.price == null or vm.event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(vm.event.price, 0, 'COMMA', 2, 'POINT')}"
@@ -118,7 +112,7 @@
                 <div class="card h-100 shadow-sm">
                   <div class="ratio ratio-16x9">
                     <img
-                      th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+                      th:src="@{'/events/' + ${e.eventId} + '/image'}"
                       th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                       class="w-100 h-100 object-cover"
                       alt="event"
@@ -154,7 +148,8 @@
             <div class="card-body">
               <div class="d-flex align-items-center mb-3">
                 <img
-                  th:src="${vm.club != null and vm.club.imageURL != null and !#strings.isEmpty(vm.club.imageURL)} ? ${vm.club.imageURL} : @{/images/club-placeholder.jpg}"
+                  th:src="${vm.club != null} ? @{'/clubs/' + ${vm.club.clubId} + '/image'} : @{/images/club-placeholder.jpg}"
+                             th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
                   class="rounded-circle me-3"
                   width="56"
                   height="56"
@@ -375,10 +370,7 @@
                 <label class="form-label">Price (AUD) <span class="text-danger">*</span></label>
                 <input type="number" name="price" step="0.01" min="0" class="form-control" required th:value="${vm.event.price}" />
               </div>
-              <div class="col-12">
-                <label class="form-label">Image URL</label>
-                <input type="url" name="imageUrl" class="form-control" th:value="${vm.event.imageUrl}" />
-              </div>
+              <!-- Image editing via upload is not available here; image is served from DB -->
               <div class="col-12">
                 <label class="form-label">Tags <span class="text-danger">*</span></label>
                 <div class="d-flex flex-wrap gap-2" th:with="existing=${vm.tags != null ? vm.tags : {}}">
