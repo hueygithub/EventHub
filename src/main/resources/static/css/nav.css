@@ -12,7 +12,6 @@
 .searchbar-button { display: grid; place-items: center; height: 100%; width: 48px; border: none; border-left: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
 
 .navbar { padding-left: 0; padding-right: 0; }
-.nav-gap { margin-bottom: 1.5rem; }
 
 .user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #eee; }
 

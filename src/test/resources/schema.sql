@@ -42,7 +42,9 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageURL` VARCHAR(512),
+    `ImageData` BLOB,
+    `ImageContentType` VARCHAR(100),
+    `ImageFilename` VARCHAR(255),
     `Status` VARCHAR(20) DEFAULT 'active'
 );
 
@@ -70,7 +72,9 @@ CREATE TABLE IF NOT EXISTS `event` (
     `Price` DECIMAL(10,2) DEFAULT 0.00,
     `Status` VARCHAR(20) DEFAULT 'active',
     CHECK (`Status` IN ('active','cancelled','deleted')),
-    `ImageURL` VARCHAR(512),
+    `ImageData` BLOB,
+    `ImageContentType` VARCHAR(100),
+    `ImageFilename` VARCHAR(255),
     FOREIGN KEY (`Organiser`) REFERENCES `users`(`UserID`) ON DELETE CASCADE
 );
 
@@ -210,7 +214,10 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageURL` VARCHAR(512),
+    
+    `ImageData` BLOB,
+    `ImageContentType` VARCHAR(100),
+    `ImageFilename` VARCHAR(255),
     `Status` VARCHAR(20) DEFAULT 'active'
 );
 
@@ -238,7 +245,10 @@ CREATE TABLE IF NOT EXISTS `event` (
     `Price` DECIMAL(10,2) DEFAULT 0.00,
     `Status` VARCHAR(20) DEFAULT 'active',
     CHECK (`Status` IN ('active','cancelled','deleted')),
-    `ImageURL` VARCHAR(512),
+    
+    `ImageData` BLOB,
+    `ImageContentType` VARCHAR(100),
+    `ImageFilename` VARCHAR(255),
     FOREIGN KEY (`Organiser`) REFERENCES `users`(`UserID`) ON DELETE CASCADE
 );
 

@@ -26,6 +26,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.core.io.ByteArrayResource;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
@@ -317,7 +321,7 @@ public String listEvents(
             ra.addFlashAttribute("message", "Please enter a valid place or address.");
             return "redirect:/events/" + id;
         }
-    boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price, imageUrl);
+    boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price);
     // Tags are mandatory when editing: require at least one
     List<String> clean = (tags == null) ? java.util.List.of() : tags.stream()
         .filter(java.util.Objects::nonNull)
@@ -383,6 +387,33 @@ public String listEvents(
         model.addAttribute("upcomingEvents", upcomingEvents);
         model.addAttribute("pastEvents", pastEvents);
         return "event/tickets";
+    }
+
+    /** Streams the event image from DB, if present. */
+    @GetMapping("/events/{id}/image")
+    public ResponseEntity<?> getEventImage(@PathVariable int id) {
+        var img = service.fetchEventImage(id);
+        if (img == null || img.data() == null || img.data().length == 0) {
+            return ResponseEntity.notFound().build();
+        }
+        ByteArrayResource body = new ByteArrayResource(img.data());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, img.contentType() != null ? img.contentType() : "application/octet-stream")
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
+                .body(body);
+    }
+
+    /** Organizer-only: Download attendee list as CSV. */
+    @GetMapping(value = "/events/{id}/attendees.csv")
+    public ResponseEntity<?> downloadAttendeesCsv(@PathVariable int id, HttpSession session) {
+        Long userId = extractUserId(session);
+        byte[] csv = service.exportAttendeesCsv(userId, id);
+        if (csv == null) return ResponseEntity.status(403).build();
+        String filename = "event-" + id + "-attendees.csv";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+                .body(csv);
     }
 
     @GetMapping("/gallery")

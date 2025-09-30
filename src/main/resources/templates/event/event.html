@@ -24,7 +24,7 @@
            th:each="e, iter : ${highlighted}">
         <a class="d-block text-decoration-none text-reset" th:href="@{/events/{id}(id=${e.eventId})}">
           <img class="d-block w-100 hero-img"
-               th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+              th:src="@{'/events/' + ${e.eventId} + '/image'}"
                th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                alt="highlighted event" referrerpolicy="no-referrer">
 
@@ -80,7 +80,7 @@
             </span>
     <!-- Image -->
   <img class="card-img-top event-img"
-      th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${event.imageUrl}"
+      th:src="@{'/events/' + ${event.eventId} + '/image'}"
       th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
       alt="event image" referrerpolicy="no-referrer">
 
@@ -97,8 +97,8 @@
 
       <!-- Footer -->
   <div class="card-footer bg-white border-0 d-flex align-items-center" th:with="club=${(eventClubs != null and event != null and event.eventId != null) ? eventClubs[event.eventId] : null}">
-        <img class="club-avatar me-2"
-             th:src="${club != null and club.imageURL != null and !#strings.isEmpty(club.imageURL)} ? ${club.imageURL} : @{/images/club-placeholder.jpg}"
+  <img class="club-avatar me-2"
+       th:src="${club != null} ? @{'/clubs/' + ${club.clubId} + '/image'} : @{/images/club-placeholder.jpg}"
              th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
              alt="club">
         <span class="small fw-semibold"

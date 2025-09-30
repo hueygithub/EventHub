@@ -89,10 +89,10 @@
             </span>
 
             <!-- Image -->
-            <img class="card-img-top event-img"
-                th:src="${#strings.isEmpty(event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${event.imageUrl}"
-                th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
-                alt="event image" referrerpolicy="no-referrer">
+      <img class="card-img-top event-img"
+        th:src="@{'/events/' + ${event.eventId} + '/image'}"
+        th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+        alt="event image" referrerpolicy="no-referrer">
 
             <!-- Body -->
             <div class="card-body">
@@ -106,7 +106,7 @@
       <!-- Footer -->
   <div class="card-footer bg-white border-0 d-flex align-items-center" th:with="club=${(eventClubs != null and event != null and event.eventId != null) ? eventClubs[event.eventId] : null}">
        <img class="club-avatar me-2"
-         th:src="${club != null and club.imageURL != null and !#strings.isEmpty(club.imageURL)} ? ${club.imageURL} : @{/images/club-placeholder.jpg}"
+         th:src="${club != null and club.clubId != null} ? @{'/clubs/' + ${club.clubId} + '/image'} : @{/images/club-placeholder.jpg}"
          th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
          alt="club">
        <span class="small fw-semibold" th:text="${club != null and !#strings.isEmpty(club.name) ? club.name : 'RMIT Club'}">RMIT Club</span>

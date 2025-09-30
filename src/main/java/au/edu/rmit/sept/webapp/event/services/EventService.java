@@ -14,14 +14,13 @@ import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.event.support.EventNotFoundException;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Arrays;
+ 
 
 @Service
 public class EventService {
@@ -170,7 +169,7 @@ public class EventService {
     /**
      * Checks whether the user is an organiser for any club that owns this event.
      */
-    @Transactional(readOnly = true)
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public boolean isOrganizerForEvent(long userId, int eventId) {
         return repository.isOrganizerForEvent(userId, eventId);
     }
@@ -179,7 +178,7 @@ public class EventService {
      * Updates an event's editable fields. Only organisers of the owning club(s) can edit.
      * Returns true if updated, false if not permitted or not found.
      */
-    @Transactional
+    @org.springframework.transaction.annotation.Transactional
     public boolean updateEventDetails(long userId,
                                       int eventId,
                                       String name,
@@ -187,13 +186,12 @@ public class EventService {
                                       LocalDateTime date,
                                       String location,
                                       Integer capacity,
-                                      java.math.BigDecimal price,
-                                      String imageUrl) {
+                                      java.math.BigDecimal price) {
         if (!repository.isOrganizerForEvent(userId, eventId)) return false;
         // Capture old state for diff notifications
         var beforeOpt = repository.findById(eventId);
         var before = beforeOpt.orElse(null);
-        int updated = repository.updateEventDetails(eventId, name, description, date, location, capacity, price, imageUrl);
+    int updated = repository.updateEventDetails(eventId, name, description, date, location, capacity, price);
         if (updated <= 0) return false;
 
         // Diff and notify RSVP'd users
@@ -258,7 +256,7 @@ public class EventService {
     }
 
     /** Update event tags (full replace). Only organisers of owning club(s) can edit. */
-    @Transactional
+    @org.springframework.transaction.annotation.Transactional
     public boolean replaceEventTags(long userId, int eventId, List<String> tags) {
         if (!repository.isOrganizerForEvent(userId, eventId)) return false;
         repository.replaceEventTags(eventId, tags);
@@ -269,7 +267,7 @@ public class EventService {
      * Deletes (soft) an event. Notifies all RSVPed users that the event was removed.
      * Returns true if deleted, false if not permitted or not found.
      */
-    @Transactional
+    @org.springframework.transaction.annotation.Transactional
     public boolean deleteEvent(long userId, int eventId) {
         if (!repository.isOrganizerForEvent(userId, eventId)) return false;
         // gather info before delete
@@ -325,7 +323,7 @@ public class EventService {
     public Long getOrganiserIdByEventId(int eventId) { return repository.getOrganiserIdByEventId(eventId); }
 
     /** Notify club members and users with matching tags about a new event. */
-    @Transactional
+    @org.springframework.transaction.annotation.Transactional
     public void notifyNewEvent(int eventId, int clubId, java.util.List<String> tags) {
         String name = repository.getEventNameById(eventId);
         String clubName = clubRepository.getClubNameById(clubId);
@@ -376,8 +374,9 @@ public class EventService {
     /**
      * Creates a new event for a club if the user is an organiser of that club.
      * Returns the new EventID, or null if not authorized or input invalid.
+     * Supports direct binary image upload stored in DB.
      */
-    @Transactional
+    @org.springframework.transaction.annotation.Transactional
     public Integer createEventForClub(Long userId,
                                       int clubId,
                                       String name,
@@ -386,7 +385,9 @@ public class EventService {
                                       String location,
                                       Integer capacity,
                                       java.math.BigDecimal price,
-                                      String imageUrl,
+                                      byte[] imageData,
+                                      String imageContentType,
+                                      String imageFilename,
                                       java.util.List<String> tags) {
         if (userId == null) return null;
         // Authorize
@@ -412,10 +413,50 @@ public class EventService {
         .toList();
     if (tagIds.isEmpty()) return null;
         // Create event and link to club
-        Integer eventId = repository.createEvent(userId, nm, description, date, loc, capacity, price, imageUrl);
+    Integer eventId = repository.createEvent(userId, nm, description, date, loc, capacity, price);
         if (eventId == null) return null;
-    repository.linkEventToClub(clubId, eventId);
+        // If binary image was uploaded, store in DB
+        if (imageData != null && imageData.length > 0) {
+            try { repository.setEventImage(eventId, imageData, imageContentType, imageFilename); } catch (Exception ignored) {}
+        }
+        repository.linkEventToClub(clubId, eventId);
     repository.replaceEventTags(eventId, cleanTags);
         return eventId;
+    }
+
+    /* --------------------------------- Images --------------------------------- */
+    @org.springframework.transaction.annotation.Transactional
+    public void setEventImage(int eventId, byte[] data, String contentType, String filename) {
+        if (data == null || data.length == 0) return;
+        repository.setEventImage(eventId, data, contentType, filename);
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public au.edu.rmit.sept.webapp.event.repositories.EventRepository.EventImage fetchEventImage(int eventId) {
+        return repository.fetchEventImage(eventId);
+    }
+
+    /** Builds a CSV of attendees (Name,Email,Quantity) if user is organizer; returns null if unauthorized. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public byte[] exportAttendeesCsv(Long userId, int eventId) {
+        if (userId == null || !repository.isOrganizerForEvent(userId, eventId)) return null;
+        var rows = repository.listAttendeesByEvent(eventId);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Name,Email,Quantity\n");
+        for (var r : rows) {
+            // Basic CSV escaping for commas/quotes
+            String name = csv(r.name());
+            String email = csv(r.email());
+            String qty = r.quantity() == null ? "" : r.quantity().toString();
+            sb.append(name).append(',').append(email).append(',').append(qty).append('\n');
+        }
+        return sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static String csv(String s) {
+        if (s == null) return "";
+        boolean needsQuotes = s.contains(",") || s.contains("\"") || s.contains("\n");
+        String t = s.replace("\"", "\"\"");
+        return needsQuotes ? ('"' + t + '"') : t;
     }
 }

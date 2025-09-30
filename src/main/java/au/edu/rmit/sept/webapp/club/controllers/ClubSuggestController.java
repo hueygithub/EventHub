@@ -26,7 +26,6 @@ public class ClubSuggestController {
     /**
      * Suggests clubs based on a search query (for autocomplete).
      * @param q The search query string
-     * @return List of club suggestions as maps (id, name, description, imageURL)
      */
     @GetMapping(value = "/api/clubs/suggest", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<Map<String, Object>> suggestClubs(@RequestParam("q") String q) {

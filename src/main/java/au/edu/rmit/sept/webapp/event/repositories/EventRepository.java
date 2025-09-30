@@ -63,8 +63,8 @@ public class EventRepository {
      * @param event EventModel to save
      */
     public void save(EventModel event) {
-    String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL) " +
-             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status) " +
+             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         jdbc.update(sql,
             event.getOrganiser(),
             event.getName(),
@@ -73,8 +73,7 @@ public class EventRepository {
             event.getLocation(),
             event.getCapacity(),
             event.getPrice(),
-            event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active",
-            event.getImageUrl()
+            event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active"
         );
     }
 
@@ -87,9 +86,8 @@ public class EventRepository {
                                LocalDateTime date,
                                String location,
                                Integer capacity,
-                               BigDecimal price,
-                               String imageUrl) {
-        String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status, ImageURL) VALUES (?,?,?,?,?,?,?,?,?)";
+                               BigDecimal price) {
+        String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status) VALUES (?,?,?,?,?,?,?,?)";
         KeyHolder keyHolder = new GeneratedKeyHolder();
         PreparedStatementCreator psc = con -> {
             var ps = con.prepareStatement(sql, new String[]{"EventID"});
@@ -101,12 +99,28 @@ public class EventRepository {
             if (capacity == null) ps.setObject(6, null); else ps.setInt(6, capacity);
             if (price == null) ps.setObject(7, null); else ps.setBigDecimal(7, price);
             ps.setString(8, "active");
-            ps.setString(9, imageUrl);
             return ps;
         };
         jdbc.update(psc, keyHolder);
         Number key = keyHolder.getKey();
         return key != null ? key.intValue() : null;
+    }
+
+    /**
+     * Legacy overload kept for backward compatibility with tests that still pass an imageUrl.
+     * The imageUrl parameter is ignored as images are now stored as binary on the event record.
+     */
+    @Deprecated
+    public Integer createEvent(long organiserUserId,
+                               String name,
+                               String description,
+                               LocalDateTime date,
+                               String location,
+                               int capacity,
+                               BigDecimal price,
+                               String imageUrl) {
+        // Delegate to the current implementation (imageUrl no longer stored)
+        return createEvent(organiserUserId, name, description, date, location, Integer.valueOf(capacity), price);
     }
 
     /**
@@ -124,7 +138,7 @@ public class EventRepository {
     public List<EventModel> findAllVisible() {
      String sql = """
          SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
+             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
          FROM `event` e
                  WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
                      AND EXISTS (
@@ -149,7 +163,7 @@ public class EventRepository {
     public List<EventModel> search(String q, String category, String price, String dates) {
                 StringBuilder sql = new StringBuilder("""
          SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
+             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
          FROM `event` e
                  WHERE e.`Status` = 'active'
                      AND EXISTS (
@@ -160,25 +174,26 @@ public class EventRepository {
          """);
         List<Object> params = new ArrayList<>();
 
-        // dates (default: future)
+    // dates (default: upcoming/future)
     if (dates != null && !dates.isBlank()) {
-            switch (dates.toLowerCase()) {
-                case "today" -> sql.append(
-            " AND e.`Date` >= CURDATE() " +
-            "AND e.`Date` < DATEADD('DAY', 1, CURDATE()) "
-                );
-                case "week" -> sql.append(
-            " AND e.`Date` >= CURDATE() " +
-            "AND e.`Date` < DATEADD('DAY', 7, CURDATE()) "
-                );
-                case "month" -> sql.append(
-                    " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
-                );
-                default -> sql.append(" AND e.`Date` >= NOW() ");
-            }
-        } else {
-            sql.append(" AND e.`Date` >= NOW() ");
+        switch (dates.toLowerCase()) {
+        case "today" -> sql.append(
+            " AND e.`Date` >= NOW() " +
+            " AND e.`Date` < TIMESTAMPADD(DAY, 1, CURRENT_DATE) "
+        );
+        case "week" -> sql.append(
+            " AND e.`Date` >= NOW() " +
+            " AND e.`Date` < TIMESTAMPADD(DAY, 7, CURRENT_DATE) "
+        );
+        case "month" -> sql.append(
+            " AND e.`Date` >= NOW() " +
+            " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
+        );
+        default -> sql.append(" AND e.`Date` >= NOW() ");
         }
+    } else {
+        sql.append(" AND e.`Date` >= NOW() ");
+    }
 
 
                 // q over name/desc/location + tag LIKE (align with searchTopN)
@@ -236,7 +251,7 @@ public class EventRepository {
     public Optional<EventModel> findById(int id) {
      String sql = """
          SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-             `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
+             `Location`,`Capacity`,`Price`,`Status`
          FROM `event` WHERE `EventID`=?
          """;
         return jdbc.query(sql, rowMapper, id).stream().findFirst();
@@ -302,7 +317,7 @@ public class EventRepository {
      */
     public ClubModel findPrimaryClubByEventId(int eventId) {
         String sql = """
-            SELECT c.ClubID, c.Name, c.Description, c.ImageURL
+            SELECT c.ClubID, c.Name, c.Description
             FROM club c
             JOIN clubevent ce ON ce.ClubID = c.ClubID
             WHERE ce.EventID = ?
@@ -313,7 +328,6 @@ public class EventRepository {
             c.setClubId(rs.getInt("ClubID"));
             c.setName(rs.getString("Name"));
             c.setDescription(rs.getString("Description"));
-            c.setImageURL(rs.getString("ImageURL"));
             return c;
         }, eventId);
         return clubs.isEmpty() ? null : clubs.get(0);
@@ -366,7 +380,7 @@ public class EventRepository {
     public List<EventModel> findMoreEvents(int excludeEventId, int limit) {
      String sql = """
          SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-             `Location`,`Capacity`,`Price`,`Status`,`ImageURL`
+             `Location`,`Capacity`,`Price`,`Status`
          FROM `event`
                  WHERE `EventID` <> ? AND `Status` = 'active' AND `Date` >= NOW()
                      AND EXISTS (
@@ -387,9 +401,9 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findHighlightedByUser(int userId, int limit) {
-                String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`,
+         String sql = """
+         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
                COUNT(*) AS score
         FROM `event` e
         JOIN `eventtag` et ON et.`EventID` = e.`EventID`
@@ -415,7 +429,7 @@ public class EventRepository {
     public List<EventModel> findUpcoming(int limit) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
+               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
         FROM `event` e
                 WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
                     AND EXISTS (
@@ -439,10 +453,9 @@ public class EventRepository {
     if (q == null || q.isBlank()) return List.of();
 
     String like = "%" + q.toLowerCase() + "%";
-        String sql = """
+    String sql = """
                 SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-                             e.`ImageURL` AS ImageURL
+                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
                 FROM `event` e
                 WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
                     AND EXISTS (
@@ -474,11 +487,10 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findTrending(int limit) {
-        String sql = """
+    String sql = """
             SELECT
                 e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-                e.`ImageURL` AS ImageUrl
+        e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
             FROM `event` e
             LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
                         WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
@@ -505,10 +517,10 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findUpcomingForUser(long userId) {
-        String sql = """
-                SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL,
-                             r.`Quantity` AS Quantity
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+                 r.`Quantity` AS Quantity
                 FROM `rsvp` r
                 JOIN `event` e ON e.`EventID` = r.`EventID`
                 WHERE r.`UserID` = ?
@@ -529,10 +541,10 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findPastForUser(long userId) {
-        String sql = """
-                SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL` AS ImageURL,
-                             r.`Quantity` AS Quantity
+    String sql = """
+        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+                 r.`Quantity` AS Quantity
                 FROM `rsvp` r
                 JOIN `event` e ON e.`EventID` = r.`EventID`
                 WHERE r.`UserID` = ?
@@ -555,7 +567,7 @@ public class EventRepository {
     public List<EventModel> findUpcomingEventsForClub(int clubId) {
     String sql = """
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`, e.`ImageURL`
+                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
         FROM `event` e
         JOIN `clubevent` ce ON ce.`EventID` = e.`EventID`
         JOIN `club` c ON c.`ClubID` = ce.`ClubID` AND c.`Status` = 'active'
@@ -600,14 +612,13 @@ public class EventRepository {
                                   LocalDateTime date,
                                   String location,
                                   Integer capacity,
-                                  BigDecimal price,
-                                  String imageUrl) {
+                                  BigDecimal price) {
         String sql = """
             UPDATE event
-            SET Name = ?, Description = ?, Date = ?, Location = ?, Capacity = ?, Price = ?, ImageURL = ?
+            SET Name = ?, Description = ?, Date = ?, Location = ?, Capacity = ?, Price = ?
             WHERE EventID = ? AND Status <> 'deleted'
         """;
-        return jdbc.update(sql, name, description, date, location, capacity, price, imageUrl, eventId);
+        return jdbc.update(sql, name, description, date, location, capacity, price, eventId);
     }
 
     /**
@@ -680,7 +691,7 @@ public class EventRepository {
             FROM event
             WHERE Status = 'active'
               AND Date >= NOW()
-              AND Date < DATEADD('HOUR', ?, NOW())
+              AND Date < DATE_ADD(NOW(), INTERVAL ? HOUR)
         """;
         return jdbc.query(sql, ps -> ps.setInt(1, hoursAhead), (rs, i) -> {
             java.util.Map<String,Object> m = new java.util.HashMap<>();
@@ -688,6 +699,51 @@ public class EventRepository {
             m.put("name", rs.getString("Name"));
             return m;
         });
+    }
+
+    /** Stores the event image bytes and metadata into the event table. */
+    public int setEventImage(int eventId, byte[] data, String contentType, String filename) {
+        String sql = "UPDATE event SET ImageData = ?, ImageContentType = ?, ImageFilename = ? WHERE EventID = ?";
+        return jdbc.update(sql, data, contentType, filename, eventId);
+    }
+
+    /** Returns image bytes and content type for an event, or null if none. */
+    public EventImage fetchEventImage(int eventId) {
+        String sql = "SELECT ImageData, ImageContentType, ImageFilename FROM event WHERE EventID = ?";
+        return jdbc.query(sql, ps -> ps.setInt(1, eventId), rs -> {
+            if (rs.next()) {
+                byte[] data = rs.getBytes("ImageData");
+                String ct = rs.getString("ImageContentType");
+                String fn = rs.getString("ImageFilename");
+                if (data == null || data.length == 0) return null;
+                return new EventImage(data, ct, fn);
+            }
+            return null;
+        });
+    }
+
+    /** Simple DTO holder for image streaming */
+    public record EventImage(byte[] data, String contentType, String filename) {}
+
+    /* --------------------------- Attendees (CSV export) --------------------------- */
+
+    /** Simple row for attendee export */
+    public record AttendeeRow(String name, String email, Integer quantity) {}
+
+    /** Returns attendee rows (name, email, quantity) for an event. */
+    public java.util.List<AttendeeRow> listAttendeesByEvent(int eventId) {
+        String sql = """
+            SELECT u.Name AS Name, u.Email AS Email, r.Quantity AS Quantity
+            FROM rsvp r
+            JOIN users u ON u.UserID = r.UserID
+            WHERE r.EventID = ?
+            ORDER BY u.Name ASC
+        """;
+        return jdbc.query(sql, (rs, i) -> new AttendeeRow(
+            rs.getString("Name"),
+            rs.getString("Email"),
+            Integer.valueOf(rs.getInt("Quantity"))
+        ), eventId);
     }
 
 
