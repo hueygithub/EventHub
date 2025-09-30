@@ -725,6 +725,27 @@ public class EventRepository {
     /** Simple DTO holder for image streaming */
     public record EventImage(byte[] data, String contentType, String filename) {}
 
+    /* --------------------------- Attendees (CSV export) --------------------------- */
+
+    /** Simple row for attendee export */
+    public record AttendeeRow(String name, String email, Integer quantity) {}
+
+    /** Returns attendee rows (name, email, quantity) for an event. */
+    public java.util.List<AttendeeRow> listAttendeesByEvent(int eventId) {
+        String sql = """
+            SELECT u.Name AS Name, u.Email AS Email, r.Quantity AS Quantity
+            FROM rsvp r
+            JOIN users u ON u.UserID = r.UserID
+            WHERE r.EventID = ?
+            ORDER BY u.Name ASC
+        """;
+        return jdbc.query(sql, (rs, i) -> new AttendeeRow(
+            rs.getString("Name"),
+            rs.getString("Email"),
+            Integer.valueOf(rs.getInt("Quantity"))
+        ), eventId);
+    }
+
 
 }
 

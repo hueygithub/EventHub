@@ -435,4 +435,28 @@ public class EventService {
     public au.edu.rmit.sept.webapp.event.repositories.EventRepository.EventImage fetchEventImage(int eventId) {
         return repository.fetchEventImage(eventId);
     }
+
+    /** Builds a CSV of attendees (Name,Email,Quantity) if user is organizer; returns null if unauthorized. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public byte[] exportAttendeesCsv(Long userId, int eventId) {
+        if (userId == null || !repository.isOrganizerForEvent(userId, eventId)) return null;
+        var rows = repository.listAttendeesByEvent(eventId);
+        StringBuilder sb = new StringBuilder();
+        sb.append("Name,Email,Quantity\n");
+        for (var r : rows) {
+            // Basic CSV escaping for commas/quotes
+            String name = csv(r.name());
+            String email = csv(r.email());
+            String qty = r.quantity() == null ? "" : r.quantity().toString();
+            sb.append(name).append(',').append(email).append(',').append(qty).append('\n');
+        }
+        return sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    private static String csv(String s) {
+        if (s == null) return "";
+        boolean needsQuotes = s.contains(",") || s.contains("\"") || s.contains("\n");
+        String t = s.replace("\"", "\"\"");
+        return needsQuotes ? ('"' + t + '"') : t;
+    }
 }

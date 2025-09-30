@@ -220,6 +220,7 @@
               <div class="d-grid gap-2 mt-3" th:if="${isOrganizer}">
                 <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEventModal">Edit Event</button>
                 <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteEventModal">Delete Event</button>
+                <a class="btn btn-outline-secondary" th:href="@{'/events/' + ${vm.event.eventId} + '/attendees.csv'}">Download Attendees (CSV)</a>
               </div>
 
               <!-- Share via DM -->

@@ -399,4 +399,17 @@ public String listEvents(
                 .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
                 .body(body);
     }
+
+    /** Organizer-only: Download attendee list as CSV. */
+    @GetMapping(value = "/events/{id}/attendees.csv")
+    public ResponseEntity<?> downloadAttendeesCsv(@PathVariable int id, HttpSession session) {
+        Long userId = extractUserId(session);
+        byte[] csv = service.exportAttendeesCsv(userId, id);
+        if (csv == null) return ResponseEntity.status(403).build();
+        String filename = "event-" + id + "-attendees.csv";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+                .body(csv);
+    }
 }
