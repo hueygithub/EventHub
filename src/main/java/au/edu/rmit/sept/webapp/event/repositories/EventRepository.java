@@ -179,11 +179,11 @@ public class EventRepository {
         switch (dates.toLowerCase()) {
         case "today" -> sql.append(
             " AND e.`Date` >= NOW() " +
-            " AND e.`Date` < DATE_ADD(CURDATE(), INTERVAL 1 DAY) "
+            " AND e.`Date` < TIMESTAMPADD(DAY, 1, CURRENT_DATE) "
         );
         case "week" -> sql.append(
             " AND e.`Date` >= NOW() " +
-            " AND e.`Date` < DATE_ADD(CURDATE(), INTERVAL 7 DAY) "
+            " AND e.`Date` < TIMESTAMPADD(DAY, 7, CURRENT_DATE) "
         );
         case "month" -> sql.append(
             " AND e.`Date` >= NOW() " +
