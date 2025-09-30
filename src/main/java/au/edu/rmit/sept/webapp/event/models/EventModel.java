@@ -22,8 +22,7 @@ public class EventModel {
     private Integer capacity;
     private BigDecimal price;
     private EventStatusModel status;
-    private String imageUrl;
-    private String image; // legacy, fallback to imageUrl if null
+    // Images are stored as BLOB and served via /events/{id}/image
 
     // Indicates if the current user has RSVPed to this event (for profile page context)
     private Boolean userRsvped;
@@ -175,31 +174,7 @@ public class EventModel {
      */
     public void setStatus(EventStatusModel status) { this.status = status; }
 
-    /**
-     * Gets the event image URL.
-     * @return Image URL string
-     */
-    public String getImageUrl() { return imageUrl; }
-
-    /**
-     * Sets the event image URL.
-     * @param imageUrl Image URL string
-     */
-    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
-
-    /**
-     * For Thymeleaf compatibility: getImage() returns image if set, else imageUrl.
-     * @return Image string (legacy or imageUrl)
-     */
-    public String getImage() {
-        return (image != null && !image.isBlank()) ? image : imageUrl;
-    }
-
-    /**
-     * Sets the event image (legacy field).
-     * @param image Image string
-     */
-    public void setImage(String image) { this.image = image; }
+    // No URL/image string on the model anymore; use endpoint paths in views/DTOs
 
     /**
      * Gets whether the current user has RSVPed to this event.

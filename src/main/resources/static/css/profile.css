@@ -222,3 +222,134 @@
     color: #6b7280;
     line-height: 1.2;
   }
+
+  /* Modal polish */
+#editProfileModal .modal-content { border-radius: 16px; box-shadow: 0 22px 60px rgba(24,38,62,.18); }
+#editProfileModal .form-text { color:#6b7280; }
+
+/* --- Mini avatar picker (modal) --- */
+.avatar-mini-wrap { position: relative; }
+
+.avatar-carousel-mini {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.875rem;           /* a bit tighter than signup */
+  padding: 0.25rem 0;
+  scroll-behavior: smooth;
+}
+
+.avatar-option-mini {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-option-mini input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.avatar-img-mini {
+  width: 56px;             /* smaller than signup (64px) */
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  transition: border .2s, box-shadow .2s, transform .2s;
+  background: #fff;
+}
+
+.avatar-img-mini:hover { border: 2px solid #44678E; }
+
+.selected-avatar-mini {
+  border: 4px solid #44678E !important;
+  box-shadow: 0 0 10px 2px #44678E55;
+  transform: scale(1.08);
+}
+
+/* subtle gradient fades on edges */
+.avatar-fade-left-mini,
+.avatar-fade-right-mini {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 2;
+}
+.avatar-fade-left-mini  { left: 0;  background: linear-gradient(to right, #fff 80%, transparent 100%); }
+.avatar-fade-right-mini { right: 0; background: linear-gradient(to left,  #fff 80%, transparent 100%); }
+
+/* arrows */
+.avatar-arrow-mini {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  color: #44678e99;
+  z-index: 3;
+  cursor: pointer;
+  user-select: none;
+  opacity: .8;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.avatar-arrow-mini-left  { left: -10px; }
+.avatar-arrow-mini-right { right: -10px; }
+
+/* Modal polish (kept) */
+#editProfileModal .modal-content { border-radius: 16px; box-shadow: 0 22px 60px rgba(24,38,62,.18); }
+#editProfileModal .form-text { color:#6b7280; }
+
+/* --- Mini avatar picker: make it scroll within the modal --- */
+.avatar-mini-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;                 /* <- critical: clip the long strip */
+}
+
+.avatar-carousel-mini {
+  display: flex;
+  gap: 0.875rem;
+  padding: 0.25rem 0;
+  overflow-x: auto;                 /* horizontal scroll inside */
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  -ms-overflow-style: none;         /* hide scrollbar (IE/Edge) */
+  scrollbar-width: none;            /* hide scrollbar (Firefox) */
+}
+.avatar-carousel-mini::-webkit-scrollbar { display: none; } /* hide scrollbar (WebKit) */
+
+/* keep arrows inside the modal edges */
+.avatar-arrow-mini-left  { left: 6px; }
+.avatar-arrow-mini-right { right: 6px; }
+
+/* optional: prevent super-wide modal from stretching the rail too much */
+@media (min-width: 576px) {
+  #editProfileModal .modal-dialog { max-width: 560px; } /* tune if you like */
+}
+
+#tagPicker .tag-pill { line-height: 1; cursor: pointer; }
+#tagPicker .pill { transition: transform .05s ease, background-color .15s ease; cursor: pointer;}
+#tagPicker .pill:hover { transform: translateY(-1px); }
+#tagPicker #tpAll { padding-top: .25rem; padding-bottom: .25rem; }
+
+/* Match landing 'about' hover style for pink buttons on profile */
+.profile-cover .btn-accent:hover,
+.cover-actions .btn-accent:hover {
+  background: #fff;
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(239,151,151,.20);
+  filter: none; /* cancel the default .btn-accent brightness tweak */
+}
+
+/* Extra–small button */
+.btn-xs{
+  padding: .18rem .55rem;   /* tighter */
+  font-size: .82rem;        /* smaller text */
+  line-height: 1.1;
+  border-radius: .5rem;     /* a bit less round */
+}

@@ -9,7 +9,8 @@ public class ClubModel {
     private int clubId;
     private String name;
     private String description;
-    private String imageURL;
+    // Whether the current user is an organiser of this club (contextual)
+    private Boolean organizer;
 
     /**
      * Gets the club ID.
@@ -47,17 +48,11 @@ public class ClubModel {
      */
     public void setDescription(String description) { this.description = description; }
 
-    /**
-     * Gets the club image URL.
-     * @return image URL
-     */
-    public String getImageURL() { return imageURL; }
+    // Image is served via /clubs/{id}/image; no URL persisted in model.
 
-    /**
-     * Sets the club image URL.
-     * @param imageURL image URL
-     */
-    public void setImageURL(String imageURL) { this.imageURL = imageURL; }
+    // Organizer flag (optional)
+    public Boolean isOrganizer() { return organizer != null && organizer; }
+    public void setOrganizer(Boolean organizer) { this.organizer = organizer; }
 
     /**
      * (Stub) Adds an attribute to the club model. Not implemented.

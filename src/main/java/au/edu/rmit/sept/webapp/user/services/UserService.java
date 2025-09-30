@@ -6,6 +6,8 @@ import au.edu.rmit.sept.webapp.user.models.UserModel;
 import au.edu.rmit.sept.webapp.user.repositories.AdminRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
+import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;
+
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ public class UserService {
 
     @Autowired private UserRepository userRepository;
     @Autowired private AdminRepository adminRepository;
+    @Autowired private AvatarCatalog avatarCatalog;
 
     // Optional: if not present, we'll fallback to JDBC
     @Autowired(required = false)
@@ -99,5 +102,26 @@ public class UserService {
         for (Long tagId : tagIds) {
             jdbcTemplate.update(sql, userId, tagId);
         }
+    }
+
+    /* ===================== AVATARS  ===================== */
+    public UserModel updateProfile(long userId, String name, String tagsCsvIgnored, String avatarWebPath) {
+        UserModel user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+
+        // name
+        if (name != null && !name.isBlank()) {
+            user.setName(name.trim());                 // <- matches your UserModel
+        }
+
+        // avatar (validate against preset list)
+        if (avatarWebPath != null && avatarCatalog.isAllowed(avatarWebPath)) {
+            user.setImageURL(avatarWebPath);           // <- matches your UserModel
+        }
+
+        // NOTE: tagsCsvIgnored intentionally not used (no tags field in UserModel).
+        // If/when you share your tag storage, we’ll wire it here.
+
+        return userRepository.save(user);
     }
 }

@@ -5,6 +5,8 @@ import au.edu.rmit.sept.webapp.club.models.PendingOrganizerRequest;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
+import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
+import au.edu.rmit.sept.webapp.event.repositories.RsvpRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,13 +19,19 @@ public class ClubService {
     private final ClubRepository clubRepository;
     private final UserClubRepository userClubRepository;
     private final NotificationRepository notificationRepository; // added
+    private final EventRepository eventRepository;
+    private final RsvpRepository rsvpRepository;
 
     public ClubService(ClubRepository clubRepository,
                        UserClubRepository userClubRepository,
-                       NotificationRepository notificationRepository) { // added param
+                       NotificationRepository notificationRepository,
+                       EventRepository eventRepository,
+                       RsvpRepository rsvpRepository) { // added params
         this.clubRepository = clubRepository;
         this.userClubRepository = userClubRepository;
         this.notificationRepository = notificationRepository; // assign
+        this.eventRepository = eventRepository;
+        this.rsvpRepository = rsvpRepository;
     }
 
     /* ------------------------- Pending organiser requests ------------------------- */
@@ -47,7 +55,31 @@ public class ClubService {
         clubRepository.addUserToClubWithStatus(userId, clubId, "organiser");
         clubRepository.updateClubStatusIfPending(clubId, "active");
         clubRepository.awardOrganizerBadge(userId, clubId);
-        // (Optional) could notify approval later if desired
+        // Remove any RSVPs this user has for events of this club
+        try {
+            var eventIds = eventRepository.findEventIdsByClub(clubId);
+            for (Integer eid : eventIds) {
+                if (eid != null) {
+                    boolean removed = rsvpRepository.delete(userId, eid);
+                    if (removed) {
+                        String eventName = null;
+                        try { eventName = eventRepository.getEventNameById(eid); } catch (Exception ignored2) {}
+                        String msg = (eventName == null || eventName.isBlank())
+                                ? "Your tickets were removed because you became an organizer of the club that owns this event."
+                                : "Your tickets for '" + eventName + "' were removed because you became an organizer of the club that owns this event.";
+                        notificationRepository.create("tickets_removed", msg, userId);
+                    }
+                }
+            }
+        } catch (Exception ignored) { }
+    // Notify the user their organiser request was approved
+    try {
+        String clubName = clubRepository.getClubNameById(clubId);
+        String message = (clubName == null || clubName.isBlank())
+            ? "Your organiser request was approved."
+            : "You have been approved as an organiser for '" + clubName + "'.";
+        notificationRepository.create("organiser_approved", message, userId);
+    } catch (Exception ignored) { }
     }
 
     /** Reject: delete pending row; if nothing deleted, fall back to 'member'. */
@@ -81,6 +113,15 @@ public class ClubService {
         clubRepository.addUserToClubWithStatus(userId, clubId, "pendingorganiser");
     }
 
+    /** Notify the requester that their club is pending admin approval. */
+    public void notifyClubSubmission(Long userId, int clubId) {
+        String clubName = clubRepository.getClubNameById(clubId);
+        String msg = (clubName == null || clubName.isBlank())
+                ? "Your club submission is pending approval."
+                : "Your club '" + clubName + "' is pending approval.";
+        notificationRepository.create("club_pending", msg, userId);
+    }
+
     /* ------------------------------------ Membership ------------------------------------ */
 
     /** Unenrol user from club. */
@@ -110,6 +151,16 @@ public class ClubService {
         return true;
     }
 
+    /** Return total number of members for this club (all statuses). */
+    @Transactional(readOnly = true)
+    public int countMembers(int clubId) {
+        try {
+            return eventRepository.countMembersForClub(clubId);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     /* ------------------------------------- Queries ------------------------------------- */
 
     public List<ClubModel> getAllClubs() {
@@ -124,6 +175,11 @@ public class ClubService {
         return clubRepository.search(q, category);
     }
 
+    /** Search clubs excluding any that the given user already joined or organizes. */
+    public List<ClubModel> searchClubsExcludingUser(String q, String category, long userId) {
+        return clubRepository.searchExcludingUser(q, category, userId);
+    }
+
     /** For autocomplete UIs (you already return Map<String,Object> here). */
     public List<Map<String, Object>> suggestClubs(String q) {
         return clubRepository.suggestClubs(q);
@@ -132,5 +188,79 @@ public class ClubService {
     public List<ClubModel> getClubsForUser(Long userId) {
         if (userId == null) return List.of();
         return clubRepository.findClubsForUser(userId);
+    }
+
+    /* ------------------------------------- Updates ------------------------------------- */
+
+    /**
+     * Update club details (name, description) if user is organiser.
+     * @return true if updated, false otherwise
+     */
+    @Transactional
+    public boolean updateClubDetails(Long userId, int clubId, String name, String description) {
+        if (userId == null) return false;
+        // Authorize: must be organiser of this club
+        if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
+
+        // Basic validation/normalization
+        String nm = name == null ? null : name.trim();
+        if (nm == null || nm.isEmpty()) return false;
+        String desc = description == null ? null : description.trim();
+        int rows = clubRepository.updateClubDetails(clubId, nm, desc);
+        return rows > 0;
+    }
+
+    /**
+     * Delete a club (soft delete) if user is organiser.
+     * @return true if deleted, false otherwise
+     */
+    @Transactional
+    public boolean deleteClub(Long userId, int clubId) {
+        if (userId == null) return false;
+        if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
+        // Soft delete the club
+        int changed = clubRepository.softDeleteClub(clubId);
+        if (changed <= 0) return false;
+
+        // Gather club name for nicer messages (best-effort)
+    String clubName = clubRepository.getClubNameById(clubId);
+
+        // Collect all users who were members/organisers BEFORE removing memberships
+        java.util.List<Long> userIds = java.util.Collections.emptyList();
+        try { userIds = clubRepository.listMemberIdsByClub(clubId); } catch (Exception ignored) { }
+
+        // Remove all memberships
+        try { clubRepository.deleteAllMembershipsForClub(clubId); } catch (Exception ignored) { }
+
+    // Remove organiser badge for this club from all users (and the badge if unused)
+    try { clubRepository.removeOrganizerBadgeForClub(clubId); } catch (Exception ignored) { }
+
+        // Notify affected users
+        if (userIds != null && !userIds.isEmpty()) {
+            String msg = clubName == null
+                ? "A club you were a member of was deleted and you were removed."
+                : "The club '" + clubName + "' was deleted and you were removed from it.";
+            for (Long uid : userIds) {
+                if (uid != null) {
+                    notificationRepository.create("club_deleted", msg, uid);
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /* --------------------------------- Images --------------------------------- */
+    /** Store club image bytes and metadata. */
+    @Transactional
+    public void setClubImage(int clubId, byte[] data, String contentType, String filename) {
+        if (data == null || data.length == 0) return;
+        clubRepository.setClubImage(clubId, data, contentType, filename);
+    }
+
+    /** Fetch club image for streaming. */
+    @Transactional(readOnly = true)
+    public au.edu.rmit.sept.webapp.club.repositories.ClubRepository.ClubImage fetchClubImage(int clubId) {
+        return clubRepository.fetchClubImage(clubId);
     }
 }

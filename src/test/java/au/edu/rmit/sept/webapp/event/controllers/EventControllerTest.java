@@ -6,6 +6,7 @@ import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
 import au.edu.rmit.sept.webapp.common.services.TagService;
+import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,10 @@ class EventControllerTest {
     // Needed for NavbarModelAdvice (we don't need to stub any methods)
     @MockBean
     private TagService tagService;
+
+        // Needed due to new constructor dependency in EventController
+        @MockBean
+        private LocationValidationService locationValidationService;
 
     @Test
     @DisplayName("Landing page renders trending events")
