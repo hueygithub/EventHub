@@ -138,6 +138,38 @@ public class ClubRepository {
         }, params.toArray());
     }
 
+    /**
+     * Search active clubs excluding any that the given user has already joined or organizes.
+     * If q is provided, filter by name/description like the standard search.
+     */
+    public List<ClubModel> searchExcludingUser(String q, String category, long userId) {
+        StringBuilder sql = new StringBuilder("""
+            SELECT c.ClubID, c.Name, c.Description
+            FROM club c
+            WHERE c.Status = 'active'
+              AND NOT EXISTS (
+                  SELECT 1 FROM userclub uc
+                  WHERE uc.ClubID = c.ClubID AND uc.UserID = ?
+              )
+        """);
+        List<Object> params = new ArrayList<>();
+        params.add(userId);
+        if (q != null && !q.isBlank()) {
+            sql.append(" AND (LOWER(c.Name) LIKE ? OR LOWER(c.Description) LIKE ?)");
+            String like = "%" + q.toLowerCase() + "%";
+            params.add(like);
+            params.add(like);
+        }
+        sql.append(" ORDER BY c.Name ASC");
+        return jdbc.query(sql.toString(), (rs, i) -> {
+            ClubModel c = new ClubModel();
+            c.setClubId(rs.getInt("ClubID"));
+            c.setName(rs.getString("Name"));
+            c.setDescription(rs.getString("Description"));
+            return c;
+        }, params.toArray());
+    }
+
     public List<Map<String, Object>> suggestClubs(String q) {
         String sql = """
             SELECT ClubID, Name, Description

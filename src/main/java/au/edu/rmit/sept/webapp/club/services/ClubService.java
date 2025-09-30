@@ -175,6 +175,11 @@ public class ClubService {
         return clubRepository.search(q, category);
     }
 
+    /** Search clubs excluding any that the given user already joined or organizes. */
+    public List<ClubModel> searchClubsExcludingUser(String q, String category, long userId) {
+        return clubRepository.searchExcludingUser(q, category, userId);
+    }
+
     /** For autocomplete UIs (you already return Map<String,Object> here). */
     public List<Map<String, Object>> suggestClubs(String q) {
         return clubRepository.suggestClubs(q);

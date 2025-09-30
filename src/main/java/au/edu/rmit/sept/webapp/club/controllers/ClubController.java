@@ -182,7 +182,9 @@ public class ClubController {
                             HttpSession session) {
         Long userId = getUserId(session);
 
-        List<ClubModel> allClubs = clubService.searchClubs(q, category);
+    List<ClubModel> allClubs = (userId == null)
+        ? clubService.searchClubs(q, category)
+        : clubService.searchClubsExcludingUser(q, category, userId);
         model.addAttribute("clubs", allClubs);
 
         if (userId != null) {
