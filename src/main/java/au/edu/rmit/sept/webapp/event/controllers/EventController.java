@@ -6,16 +6,17 @@
  * Maps to /events endpoints and provides API for event suggestions.
  */
 package au.edu.rmit.sept.webapp.event.controllers;
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.http.MediaType;
-import au.edu.rmit.sept.webapp.event.models.EventModel;
-import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,20 +24,20 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
-import au.edu.rmit.sept.webapp.event.services.EventService;
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 import au.edu.rmit.sept.webapp.common.services.TagService;
+import au.edu.rmit.sept.webapp.event.models.EventModel;
+import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
+import au.edu.rmit.sept.webapp.event.models.GalleryComment;
+import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 
 @Controller
 public class EventController {
@@ -382,5 +383,39 @@ public String listEvents(
         model.addAttribute("upcomingEvents", upcomingEvents);
         model.addAttribute("pastEvents", pastEvents);
         return "event/tickets";
+    }
+
+    @GetMapping("/gallery")
+    public String showGallery(Model model, HttpSession session) {
+
+        // Event info
+        String eventName = "Professional Baking Workshop";
+        String eventDate = "Friday, 12 September 2025";
+
+        // Add to model
+        model.addAttribute("eventName", eventName);
+        model.addAttribute("eventDate", eventDate);
+
+        List<String> imageFiles = List.of(
+        "cooking_1.jpg",
+        "cooking_2.jpg",
+        "cooking_3.jpg",
+        "cooking_4.jpg",
+        "cooking_11.jpg",
+        "cooking_12.jpg",
+        "cooking_13.jpg"
+        );
+
+        // Dummy comments
+        List<GalleryComment> comments = List.of(
+            new GalleryComment("clown.png", "Alice Wonderland", "Loved this event!", 3),
+            new GalleryComment("deer.png", "Bob James", "Had a great time", 4),
+            new GalleryComment("bear.png", "Charlie Brown", "Looking forward to next year", 5)
+        );
+
+        model.addAttribute("images", imageFiles);
+        model.addAttribute("comments", comments);
+
+        return "event/gallery"; // gallery.html in templates
     }
 }
