@@ -173,7 +173,10 @@
         if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
         else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
         else if (e.key === 'Enter') {
-          if (activeIndex >= 0 && items[activeIndex]) { e.preventDefault(); window.location.href = items[activeIndex].getAttribute('href'); }
+          // Do not navigate to highlighted suggestion on Enter.
+          // Let the form submit normally to perform a general search.
+          hide();
+          // Intentionally no preventDefault here.
         }
       });
     }
