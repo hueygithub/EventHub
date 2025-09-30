@@ -47,18 +47,18 @@
             <p>You have no upcoming event tickets.</p>
           </div>
           <div th:each="event : ${upcomingEvents}" class="ticket-card">
-      <img th:src="${event.image}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
+      <img th:src="@{'/events/' + ${event.eventId} + '/image'}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
       <div class="ticket-info">
         <!-- Ticket details: name, date, type, quantity, location -->
         <a th:href="@{'/events/' + ${event.eventId}}" style="text-decoration: none; color: inherit;">
           <h3 th:text="${event.name}" class="ticket-title"></h3>
         </a>
-        <p class="ticket-datetime" th:text="${event.dateTime}"></p>
+        <p class="ticket-datetime" th:text="${#temporals.format(event.date, 'EEE, d MMM yyyy h:mm a')}"></p>
         <div class="ticket-type-line" style="display: flex; align-items: center; gap: 0.5rem;">
           <img src="/images/event-icons/ticket-icon.png" alt="Ticket Icon" class="icon" />
-          <p class="ticket-type" th:text="${event.ticketType}" style="margin: 0;"></p>
+          <p class="ticket-type" th:text="${event.ticketType} ?: 'General Admission'" style="margin: 0;"></p>
           <span class="ticket-count" style="margin-left: 0.5rem; font-weight: bold;">
-            <span th:text="'x' + ${event.quantity}"></span> tickets
+            <span th:text="'x' + (${event.quantity} ?: 1)"></span> tickets
           </span>
         </div>
         <div class="ticket-location">
@@ -70,7 +70,7 @@
       </div>
       <div class="ticket-qr">
         <!-- QR code for ticket -->
-        <img th:src="${event.qrCode}" alt="QR Code" onerror="this.onerror=null;this.src='/images/qr_code.svg'"/>
+        <img th:src="@{/images/qr_code.svg}" alt="QR Code"/>
       </div>
           </div>
         </div>
@@ -81,18 +81,18 @@
             <p>You have no past event tickets.</p>
           </div>
           <div th:each="event : ${pastEvents}" class="ticket-card">
-      <img th:src="${event.image}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
+      <img th:src="@{'/events/' + ${event.eventId} + '/image'}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
       <div class="ticket-info">
         <!-- Ticket details: name, date, type, quantity, location -->
         <a th:href="@{'/events/' + ${event.eventId}}" style="text-decoration: none; color: inherit;">
           <h3 th:text="${event.name}" class="ticket-title"></h3>
         </a>
-        <p class="ticket-datetime" th:text="${event.dateTime}"></p>
+        <p class="ticket-datetime" th:text="${#temporals.format(event.date, 'EEE, d MMM yyyy h:mm a')}"></p>
         <div class="ticket-type-line" style="display: flex; align-items: center; gap: 0.5rem;">
           <img src="/images/event-icons/ticket-icon.png" alt="Ticket Icon" class="icon" />
-          <p class="ticket-type" th:text="${event.ticketType}" style="margin: 0;"></p>
+          <p class="ticket-type" th:text="${event.ticketType} ?: 'General Admission'" style="margin: 0;"></p>
           <span class="ticket-count" style="margin-left: 0.5rem; font-weight: bold;">
-            <span th:text="'x' + ${event.quantity}"></span> tickets
+            <span th:text="'x' + (${event.quantity} ?: 1)"></span> tickets
           </span>
         </div>
         <div class="ticket-location">
