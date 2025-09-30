@@ -37,6 +37,9 @@ public class SearchController {
         model.addAttribute("events", events);
         model.addAttribute("clubs", clubs);
         model.addAttribute("searchContext", "mixed");
+        // New flag: did the initial search (without filters) have events?
+        boolean hasInitialEvents = !eventService.searchEvents(q, null, null, null).isEmpty();
+        model.addAttribute("hadEventsInitially", hasInitialEvents);
         return "search/search";
     }
 }

@@ -34,7 +34,7 @@
   <div th:replace="~{common/navbar :: navbar}"></div>
 
   <main class="container my-4">
-  <section class="mb-5" th:if="${events != null and !#lists.isEmpty(events)}">
+  <section class="mb-5" th:if="${hadEventsInitially} or (${events != null and !#lists.isEmpty(events)})">
       <div class="section-header mb-2">
         <h5 class="mb-0">Events</h5>
       </div>
@@ -130,7 +130,11 @@
         </form>
       </div>
     </section>
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+  <div th:if="${events == null or #lists.isEmpty(events)}" class="alert alert-light border d-flex align-items-center" role="alert">
+      <div class="me-2">No events match your filters.</div>
+      <a class="small" th:href="@{/search(q=${q})}">Clear filters</a>
+    </div>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4" th:if="${events != null and !#lists.isEmpty(events)}">
         <div class="col" th:each="event : ${events}">
           <a class="text-decoration-none text-reset" th:href="@{/events/{id}(id=${event.eventId})}">
             <div class="card event-card h-100 shadow-sm position-relative">
@@ -194,7 +198,7 @@
     </section>
 
     <!-- Combined empty state when neither events nor clubs matched -->
-    <div th:if="${(events == null or #lists.isEmpty(events)) and (clubs == null or #lists.isEmpty(clubs))}"
+    <div th:if="${!hadEventsInitially and (events == null or #lists.isEmpty(events)) and (clubs == null or #lists.isEmpty(clubs))}"
          class="text-center py-5 my-4 border rounded-3 bg-white">
       <h5 class="mb-2">No results found</h5>
       <p class="text-muted mb-0" th:if="${q != null and !#strings.isEmpty(q)}" th:text="|No results for '${q}'.|">No results.</p>
