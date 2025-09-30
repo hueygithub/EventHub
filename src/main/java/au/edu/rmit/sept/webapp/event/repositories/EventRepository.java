@@ -174,25 +174,26 @@ public class EventRepository {
          """);
         List<Object> params = new ArrayList<>();
 
-        // dates (default: future)
+    // dates (default: upcoming/future)
     if (dates != null && !dates.isBlank()) {
-            switch (dates.toLowerCase()) {
-                case "today" -> sql.append(
-            " AND e.`Date` >= CURDATE() " +
-            "AND e.`Date` < DATEADD('DAY', 1, CURDATE()) "
-                );
-                case "week" -> sql.append(
-            " AND e.`Date` >= CURDATE() " +
-            "AND e.`Date` < DATEADD('DAY', 7, CURDATE()) "
-                );
-                case "month" -> sql.append(
-                    " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
-                );
-                default -> sql.append(" AND e.`Date` >= NOW() ");
-            }
-        } else {
-            sql.append(" AND e.`Date` >= NOW() ");
+        switch (dates.toLowerCase()) {
+        case "today" -> sql.append(
+            " AND e.`Date` >= NOW() " +
+            " AND e.`Date` < DATE_ADD(CURDATE(), INTERVAL 1 DAY) "
+        );
+        case "week" -> sql.append(
+            " AND e.`Date` >= NOW() " +
+            " AND e.`Date` < DATE_ADD(CURDATE(), INTERVAL 7 DAY) "
+        );
+        case "month" -> sql.append(
+            " AND e.`Date` >= NOW() " +
+            " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
+        );
+        default -> sql.append(" AND e.`Date` >= NOW() ");
         }
+    } else {
+        sql.append(" AND e.`Date` >= NOW() ");
+    }
 
 
                 // q over name/desc/location + tag LIKE (align with searchTopN)
@@ -690,7 +691,7 @@ public class EventRepository {
             FROM event
             WHERE Status = 'active'
               AND Date >= NOW()
-              AND Date < DATEADD('HOUR', ?, NOW())
+              AND Date < DATE_ADD(NOW(), INTERVAL ? HOUR)
         """;
         return jdbc.query(sql, ps -> ps.setInt(1, hoursAhead), (rs, i) -> {
             java.util.Map<String,Object> m = new java.util.HashMap<>();
