@@ -2,7 +2,7 @@
 
 .club_page {
     position: static;
-    background: #f8fafc;
+    background: var(--bg-soft);
     padding: 40px 0 0 0;
     border-radius: 11px;
     text-align: center;
@@ -58,7 +58,7 @@
     font-size: 16px;
     font-weight: 500;
     transition: all 0.18s;
-    box-shadow: 0 2px 8px 0 rgba(60,72,88,0.04);
+    box-shadow: var(--shadow-sm);
 }
 .button:hover, .btn:hover {
     background: #e0e7ef;

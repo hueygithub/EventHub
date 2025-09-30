@@ -43,6 +43,10 @@
 .landing .btn,
 .landing small { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 
+/* scale body text slightly for parity with the rest of the app */
+.landing p { font-size: 1.05rem; }
+.landing .lead { font-size: 1.15rem; }
+
 
 /* Hero Section */
 .hero{

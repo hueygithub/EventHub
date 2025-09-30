@@ -36,7 +36,7 @@
   <main class="container my-4">
   <section class="mb-5" th:if="${hadEventsInitially} or (${events != null and !#lists.isEmpty(events)})">
       <div class="section-header mb-2">
-        <h5 class="mb-0">Events</h5>
+        <h2 class="mb-0">Events</h2>
       </div>
     <!-- Filters bar (reused from events page, submits to /search) -->
     <section class="mb-3">
@@ -175,7 +175,7 @@
     <!-- Clubs section (full-width grid, same as clubs page) -->
   <section class="mb-4 search-clubs" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
       <div class="section-header mb-2">
-        <h5 class="mb-0">Clubs</h5>
+        <h2 class="mb-0">Clubs</h2>
       </div>
       <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
         <div class="col" th:each="club : ${clubs}">

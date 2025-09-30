@@ -1,33 +1,37 @@
-.brand-mid { font-size: 1.75rem; line-height: 1.1; white-space: nowrap; }
+/* Global tokens come from theme.css */
+
+.brand-mid { font-size: 1.9rem; line-height: 1.1; white-space: nowrap; }
 
 /* --- search bar --- */
 .searchbar {
   display: flex; align-items: center; gap: 0;
-  border: 1px solid #d0d5dd; border-radius: 9999px; overflow: hidden;
-  height: 44px;
+  border: 1px solid var(--border-color); border-radius: var(--radius-pill); overflow: hidden;
+  height: 48px;
   flex: 0 1 clamp(320px, 40vw, 560px);
   width: auto;
 }
-.searchbar-input { flex: 1 1 auto; border: none; outline: 0; padding: 0 14px 0 16px; height: 100%; font-size: .95rem; }
-.searchbar-button { display: grid; place-items: center; height: 100%; width: 48px; border: none; border-left: 1px solid #d0d5dd; background: #fff; cursor: pointer; }
+.searchbar-input { flex: 1 1 auto; border: none; outline: 0; padding: 0 16px 0 18px; height: 100%; font-size: 1rem; }
+.searchbar-button { display: grid; place-items: center; height: 100%; width: 52px; border: none; border-left: 1px solid var(--border-color); background: #fff; cursor: pointer; }
 
 .navbar { padding-left: 0; padding-right: 0; }
-.nav-gap { margin-bottom: 1.5rem; }
+.navbar.sticky-top { z-index: 1030; backdrop-filter: saturate(180%) blur(4px); }
+.navbar.sticky-top.bg-white { background-color: rgba(255,255,255,0.96) !important; }
+.nav-gap { margin-bottom: 0; }
 
-.user-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #eee; }
+.user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; background: #eee; }
 
 .searchbar-wrap { position: relative; max-width: 720px; flex: 1 1 auto; }
 .search-suggest {
   position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-  background: #fff; border: 1px solid #d0d5dd; border-radius: 12px;
-  box-shadow: 0 6px 24px rgba(16,24,40,.08);
+  background: #fff; border: 1px solid var(--border-color); border-radius: 12px;
+  box-shadow: var(--shadow-md);
   max-height: 360px; overflow: auto; z-index: 1050;
 }
 .suggest-item {
   display: grid; grid-template-columns: 56px 1fr; gap: 10px;
   align-items: center; padding: 10px 12px; text-decoration: none; color: inherit;
 }
-.suggest-item:hover { background: #f8fafc; }
+.suggest-item:hover { background: var(--bg-soft); }
 .suggest-item.active { background: #eef2ff; }
 .suggest-item .thumb {
   width: 56px; height: 40px; border-radius: 8px; overflow: hidden; background: #eef2f6;
@@ -35,8 +39,8 @@
 }
 .suggest-item .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .suggest-item .title { font-weight: 600; line-height: 1.2; }
-.suggest-item .sub { font-size: .85rem; color: #6b7280; }
-.suggest-empty { padding: 10px 12px; color: #6b7280; font-size: .9rem; }
+.suggest-item .sub { font-size: .9rem; color: #6b7280; }
+.suggest-empty { padding: 10px 12px; color: #6b7280; font-size: .95rem; }
 
 /* --- Fix loading cursor on search controls --- */
 .searchbar, .searchbar * { cursor: auto; }          /* reset anything inherited */
@@ -53,7 +57,7 @@
   transition: background 0.15s;
 }
 .profile-trigger:hover, .profile-trigger:focus {
-  background: #f5f2fa;
+  background: var(--hover-bg);
   text-decoration: none;
 }
 
@@ -73,7 +77,7 @@
   transition: background 0.12s;
 }
 .profile-menu .dropdown-item:hover,
-.profile-menu .dropdown-item:focus { background: #f5f2fa; }
+.profile-menu .dropdown-item:focus { background: var(--hover-bg); }
 .profile-menu .text-danger { color: #ef9797 !important; }
 .profile-menu .dropdown-item.text-danger,
 .profile-menu .dropdown-item.text-danger:active {
@@ -81,18 +85,19 @@
   background: #fff !important;
 }
 .profile-menu .dropdown-item.text-danger:hover,
-.profile-menu .dropdown-item.text-danger:focus { background: #f5f2fa !important; }
+.profile-menu .dropdown-item.text-danger:focus { background: var(--hover-bg) !important; }
 .dropdown-caret { font-size: 0.8em; color: #888; }
 
 /* === NEW: unify hover for top-nav links (“Tickets”, “Clubs”) with profile hover === */
 .navbar-nav .nav-item:not(.dropdown) .nav-link {
   border-radius: 999px;
-  padding: 6px 10px;                /* small pill padding */
+  padding: 8px 12px;                /* slightly larger pill */
+  font-size: 1.05rem;               /* bump text a touch */
   transition: background 0.15s;
 }
 .navbar-nav .nav-item:not(.dropdown) .nav-link:hover,
 .navbar-nav .nav-item:not(.dropdown) .nav-link:focus {
-  background: #f5f2fa;              /* same lavenderish hover as profile */
+  background: var(--hover-bg);              /* same lavenderish hover as profile */
   text-decoration: none;
 }
 

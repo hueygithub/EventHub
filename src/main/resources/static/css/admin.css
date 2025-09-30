@@ -1,13 +1,9 @@
 /* Admin Dashboard custom styles */
 
-:root {
-  --bg: #f8f9fa;
-  --card-shadow: 0 6px 12px rgba(0,0,0,0.1);
-  --radius: 1rem;
-}
+/* Use global theme tokens from theme.css */
 
 body {
-  background: var(--bg);
+  background: var(--bg-soft);
 }
 
 .dashboard-container {
@@ -16,13 +12,13 @@ body {
 }
 
 .card {
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--card-shadow);
+  box-shadow: var(--shadow-md);
 }
 
 h3.section-title {
@@ -34,7 +30,7 @@ h3.section-title {
 /* Table */
 .table {
   background: #fff;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 

@@ -30,6 +30,7 @@
 
 /* the white glyph inside the circle */
 .share-glyph {
+  box-shadow: var(--shadow-sm);
   width: 28px;
   height: 28px;
   background: #fff;

@@ -11,6 +11,7 @@ body, html {
     color: #4D4D4D;
     text-align: center;
   overflow-x: hidden; /* prevent horizontal scroll from shadows/arrows */
+  background: transparent !important; /* override theme page white so bg image shows edge-to-edge */
 }
 
 h1, label {
@@ -29,8 +30,9 @@ h1, label {
     background-size: cover;
     background-position: center;
   background-repeat: no-repeat;
-    /* filter: brightness(50%); Dims the image for readability */
-    z-index: -1;
+  /* filter: brightness(50%); Dims the image for readability */
+  z-index: 0;                 /* sit behind content but above root */
+  pointer-events: none;       /* keep inputs clickable */
 }
 
 .shadow-wrapper {
@@ -73,15 +75,15 @@ h1, label {
 }
 
 h1 {
-    font-size: 2rem;
-    font-weight: normal;
-    text-align: center;
+  font-size: 2.25rem;
+  font-weight: normal;
+  text-align: center;
 }
 
 .input-group {
-    text-align: left;
-    margin-bottom: 1.5rem;
-    font-size: 1rem;
+  text-align: left;
+  margin-bottom: 1.5rem;
+  font-size: 1.05rem;
 }
 
 label {
@@ -95,13 +97,14 @@ label {
 input[type="text"],
 input[type="email"],
 input[type="password"] {
-    width: 100%;
-    padding: 10px;
-    border-radius: 5px;
-    border: 1px solid #ccc;
-    background-color: #fff;
-    color: #212121;
-    box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  color: #212121;
+  box-sizing: border-box;
+  font-size: 1.05rem;
 }
 
 .forgot-password, 
@@ -125,7 +128,7 @@ input[type="password"] {
 .login-button {
     width: 100%;
     padding: 12px;
-    background-color: #44678E;
+  background-color: var(--brand-primary, #44678E);
     color: #fff;
     border: none;
     border-radius: 5px;
@@ -140,11 +143,11 @@ input[type="password"] {
 }
 
 .login-button:hover {
-    background-color: #324b67;
+  background-color: var(--brand-primary-700, #324b67);
 }
 
 .create-account-link {
-    font-size: 1.1rem;
+  font-size: 1.15rem;
     margin-top: 1rem;
     margin-bottom: 0.5rem;
 }
@@ -179,13 +182,13 @@ input[type="password"] {
   /* display: inline-block; */
   font-size: 1.1rem;
   font-family: 'Jersey 10', system-ui, -apple-system, "Segoe UI", Roboto;
-  color: #7da1cb; 
+  color: var(--brand-primary); 
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .breadcrumb-link:hover {
-  color: #627e9f; /* slightly darker on hover */
+  color: var(--brand-primary-700); /* slightly darker on hover */
   text-decoration: underline;
 }
 

@@ -44,22 +44,22 @@
         <div th:if="${isOrganizer}">
           <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editClubModal">Edit Club</button>
           <button type="button" class="btn btn-outline-danger me-2" data-bs-toggle="modal" data-bs-target="#deleteClubModal">Delete Club</button>
-          <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createEventModal">Create Event</button>
+          <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createEventModal">Create Event</button>
         </div>
         <!-- Non-organizer logged-in: join/leave + report -->
         <div th:if="${userId != null and !isOrganizer}">
           <form th:if="${!isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
-            <button type="submit" class="btn btn-success me-2">Join Club</button>
+            <button type="submit" class="btn btn-primary me-2">Join Club</button>
           </form>
           <form th:if="${isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/unenroll'}" method="post" style="display:inline;">
-            <button type="submit" class="btn btn-outline-danger me-2">Leave Club</button>
+            <button type="submit" class="btn btn-outline-primary me-2">Leave Club</button>
           </form>
-          <button type="button" class="btn btn-outline-warning me-2" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
+          <button type="button" class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
         </div>
         <!-- Logged out: CTA to login for join/report -->
         <div th:if="${userId == null}">
-          <a class="btn btn-success me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
-          <a class="btn btn-outline-warning me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
+          <a class="btn btn-primary me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+          <a class="btn btn-outline-primary me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
         </div>
       </div>
     </div>
@@ -132,7 +132,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-warning">Submit Report</button>
+          <button type="submit" class="btn btn-primary">Submit Report</button>
         </div>
       </form>
     </div>

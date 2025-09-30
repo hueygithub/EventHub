@@ -314,7 +314,7 @@
                 <div th:if="${e.userRsvped and !(session.userId != null and e.organiser != null and e.organiser == session.userId)}" class="d-flex justify-content-end mt-2">
                   <form th:action="@{/events/{id}/unrsvp(id=${e.eventId})}" method="post" class="w-100">
                     <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Un-RSVP</button>
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-bottom border-0 mt-2">Un-RSVP</button>
                   </form>
                 </div>
               </article>
@@ -369,7 +369,7 @@
          th:action="@{/clubs/{id}/unenroll(id=${c.clubId})}" method="post" class="w-100">
           <input type="hidden" th:if="${_csrf != null}"
             th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-          <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Leave</button>
+          <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-bottom border-0 mt-2">Leave</button>
         </form>
                 </div>
               </article>
