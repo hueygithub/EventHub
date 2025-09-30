@@ -190,9 +190,9 @@ class UserServiceTest {
     void saveUserPreferences_insertsTags() {
         userService.saveUserPreferences(1L, List.of(10L, 20L));
 
-        verify(jdbcTemplate, times(1)).update("DELETE FROM UserTag WHERE UserID = ?", 1L);
-        verify(jdbcTemplate, times(1)).update("INSERT INTO UserTag (UserID, TagID) VALUES (?, ?)", 1L, 10L);
-        verify(jdbcTemplate, times(1)).update("INSERT INTO UserTag (UserID, TagID) VALUES (?, ?)", 1L, 20L);
+        verify(jdbcTemplate, times(1)).update("DELETE FROM usertag WHERE UserID = ?", 1L);
+        verify(jdbcTemplate, times(1)).update("INSERT INTO usertag (UserID, TagID) VALUES (?, ?)", 1L, 10L);
+        verify(jdbcTemplate, times(1)).update("INSERT INTO usertag (UserID, TagID) VALUES (?, ?)", 1L, 20L);
     }
 
     @Test
@@ -200,8 +200,8 @@ class UserServiceTest {
         userService.saveUserPreferences(1L, List.of());
 
         verify(jdbcTemplate, times(1))
-                .update(eq("DELETE FROM UserTag WHERE UserID = ?"), eq(1L));
+                .update(eq("DELETE FROM usertag WHERE UserID = ?"), eq(1L));
         verify(jdbcTemplate, never())
-                .update(eq("INSERT INTO UserTag (UserID, TagID) VALUES (?, ?)"), any(), any());
+                .update(eq("INSERT INTO usertag (UserID, TagID) VALUES (?, ?)"), any(), any());
     }
 }

@@ -47,7 +47,7 @@ class UserClubRepositoryTest {
     void save_newUserClub_persistsSuccessfully() {
         UserClubId id = new UserClubId();
         id.setUserId(10L);
-        id.setClubId(3L);
+        id.setClubId(3);
 
         UserClubModel newMembership = new UserClubModel();
         newMembership.setId(id);
