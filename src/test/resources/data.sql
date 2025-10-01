@@ -67,13 +67,13 @@ INSERT INTO `club` (`Name`,`Description`) VALUES
 ('RMIT Official Club','Official student club representing all campuses with events, networking & resources.');
 
 -- Users ↔ Clubs
-INSERT INTO `UserClub` (`UserID`,`ClubID`,`Status`) VALUES
+INSERT INTO `userclub` (`UserID`,`ClubID`,`Status`) VALUES
 (1,1,'organiser'),(2,1,'member'),(3,2,'organiser'),(4,2,'member'),(5,3,'organiser'),(6,3,'member'),
 (7,1,'member'),(7,2,'member'),(8,2,'member'),(9,3,'organiser'),(10,1,'member'),
 (1,16,'member'),(2,16,'member'),(3,16,'member'),(4,16,'member'),(5,16,'member');
 
 -- Events
-INSERT INTO `Event`
+INSERT INTO `event`
 (`Organiser`,`Name`,`Description`,`Date`,`Location`,`Capacity`,`Price`,`Status`,`ImageURL`) VALUES
 (1,'RUSU End of Semester Party','Celebrate the end of semester with live music and food.','2025-09-12 19:00:00','Alumni Courtyard, Melbourne',400,0.00,'active','https://images.pexels.com/photos/5156622/pexels-photo-5156622.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
 (1,'Trivia Night','Campus-wide trivia with prizes for top teams.','2025-09-18 18:30:00','Building 80, Level 2',120,5.00,'active','https://images.pexels.com/photos/8111352/pexels-photo-8111352.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop'),
@@ -89,11 +89,11 @@ INSERT INTO `Event`
 (6,'Melbourne Fringe Opening Night Gala','Fringe festival opening showcase & performances.','2025-09-30 19:30:00','The Capitol, Melbourne',300,32.00,'active','https://images.pexels.com/photos/1549208/pexels-photo-1549208.jpeg?auto=compress&cs=tinysrgb&w=1200&h=675&fit=crop');
 
 -- Clubs ↔ Events
-INSERT INTO `ClubEvent` (`ClubID`,`EventID`) VALUES
+INSERT INTO `clubevent` (`ClubID`,`EventID`) VALUES
 (1,1),(1,3),(2,4),(3,5),(1,2),(16,6),(16,7),(16,8),(16,9),(16,10),(16,11),(16,12);
 
 -- RSVPs
-INSERT INTO `RSVP` (`UserID`,`EventID`) VALUES
+INSERT INTO `rsvp` (`UserID`,`EventID`) VALUES
 (2,1),(3,1),(4,2),(1,3),(5,4),(6,5),(1,6),(3,6),(2,7),(5,7),(4,8),(6,9),(1,9),(3,10),(5,10),(2,11),(6,11),(4,12),(1,12),
 (7,1),(7,2),(7,9),(7,10),
 (8,4),(8,7),(8,11),
@@ -101,11 +101,11 @@ INSERT INTO `RSVP` (`UserID`,`EventID`) VALUES
 (10,2),(10,9),(10,12);
 
 -- Tags
-INSERT INTO `Tag` (`Name`) VALUES
+INSERT INTO `tag` (`Name`) VALUES
 ('Music'),('Tech'),('Food'),('Sports'),('Culture'),('Film'),('Social'),('Academic'),('Gaming'),('Business'),('Volunteering'),('Outdoors'),('Arts'),('Politics');
 
 -- Event ↔ Tags
-INSERT INTO `EventTag` (`EventID`,`TagID`) VALUES
+INSERT INTO `eventtag` (`EventID`,`TagID`) VALUES
 (1,1),(1,5),
 (2,1),
 (3,2),
@@ -120,7 +120,7 @@ INSERT INTO `EventTag` (`EventID`,`TagID`) VALUES
 (12,13),(12,5);
 
 -- Users ↔ Tags
-INSERT INTO `UserTag` (`UserID`,`TagID`) VALUES
+INSERT INTO `userTag` (`UserID`,`TagID`) VALUES
 (1,2),(1,6),
 (2,1),
 (3,3),
@@ -133,7 +133,7 @@ INSERT INTO `UserTag` (`UserID`,`TagID`) VALUES
 (10,4),(10,7),(10,12);
 
 -- Feedback
-INSERT INTO `Feedback` (`EventID`,`UserID`,`Rating`,`Comment`) VALUES
+INSERT INTO `feedback` (`EventID`,`UserID`,`Rating`,`Comment`) VALUES
 (1,2,5,'Amazing vibes and great music!'),
 (2,4,4,'Fun questions. Could use more snacks.'),
 (3,1,5,'Loved the energy and teamwork.'),
@@ -141,18 +141,18 @@ INSERT INTO `Feedback` (`EventID`,`UserID`,`Rating`,`Comment`) VALUES
 (5,6,5,'Great movie and setup.');
 
 -- Images
-INSERT INTO `Image` (`EventID`,`Image`,`Status`) VALUES
+INSERT INTO `image` (`EventID`,`Image`,`Status`) VALUES
 (1,NULL,'visible'),
 (3,NULL,'visible'),
 (5,NULL,'visible');
 
 -- Reports
-INSERT INTO `Report` (`UserID`,`AdminID`,`EventID`,`CommentID`,`ImageID`,`Reason`,`Status`) VALUES
+INSERT INTO `report` (`UserID`,`AdminID`,`EventID`,`CommentID`,`ImageID`,`Reason`,`Status`) VALUES
 (3,1,1,1,1,'Inappropriate comment spotted','pending'),
 (6,2,2,2,2,'Possible misleading info','approved');
 
 -- Notifications
-INSERT INTO `Notification` (`Type`,`Message`,`UserID`) VALUES
+INSERT INTO `notification` (`Type`,`Message`,`UserID`) VALUES
 ('reminder','Your event starts in 24 hours',2),
 ('update','New comment on your event',1),
 ('promo','New events added this week!',3);
