@@ -1,0 +1,68 @@
+/* Admin Dashboard custom styles */
+
+:root {
+  --bg: #f8f9fa;
+  --card-shadow: 0 6px 12px rgba(0,0,0,0.1);
+  --radius: 1rem;
+}
+
+body {
+  background: var(--bg);
+}
+
+.dashboard-container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.card {
+  border-radius: var(--radius);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-shadow);
+}
+
+h3.section-title {
+  text-align: center;
+  margin: 2rem 0 1rem;
+  font-weight: 600;
+}
+
+/* Table */
+.table {
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+table th, table td {
+  text-align: center;
+  vertical-align: middle;
+}
+
+/* Navbar */
+.navbar-brand {
+  font-weight: 700;
+}
+
+.navbar .btn-outline-danger {
+  font-size: 0.9rem;
+}
+
+/* Utility spacing for the stats row on small screens */
+@media (max-width: 576px) {
+  .display-6 { font-size: 1.75rem; }
+}
+
+/* Tabs: keep text black (override Bootstrap blue) */
+.nav-tabs .nav-link {
+  color: #000 !important;
+}
+.nav-tabs .nav-link.active,
+.nav-tabs .nav-link:hover,
+.nav-tabs .nav-link:focus {
+  color: #000 !important;
+}

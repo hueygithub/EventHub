@@ -8,7 +8,7 @@
 
   <title th:text="(${currentUserName} ?: 'User') + ' • Profile — Eventhub'">Profile — Eventhub</title>
 
-  <!-- Jersey font (same as landing) -->
+  <!-- Jersey font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
@@ -18,24 +18,34 @@
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/landing.css}">
   <link rel="stylesheet" th:href="@{/css/profile.css}">
+
+  <!-- CSRF meta (for HTMX) -->
+  <meta th:if="${_csrf != null}" th:name="_csrf" th:content="${_csrf.token}"/>
+  <meta th:if="${_csrf != null}" th:name="_csrf_header" th:content="${_csrf.headerName}"/>
 </head>
-<body class="bg-white">
+<body class="bg-white profile-page">
+
+  <!-- Flash messages (auto-hide) -->
+  <div class="container mt-3" style="max-width: 700px;">
+    <div th:if="${error}" class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
+  </div>
 
   <div th:replace="~{common/navbar :: navbar}"></div>
 
   <!-- Cover -->
   <section class="profile-cover">
-    <div class="container">
-      <div class="cover-card">
+    <div class="profile-container">
+      <div class="cover-card" id="coverCard" th:fragment="coverCard">
 
-        <img class="avatar-xl"
+        <img id="coverAvatar" class="avatar-xl"
              th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
+             th:attr="onerror=|this.onerror=null;this.src='@{/images/user-placeholder.png}'|"
              alt="Profile picture"/>
 
         <div class="identity">
           <h1 class="name" th:text="${currentUserName} ?: 'User'">User Name</h1>
 
-          <!-- Preference tags (pastel pills) -->
+          <!-- Preference tags -->
           <div class="pills" th:if="${userTags != null and !#lists.isEmpty(userTags)}">
             <span class="pill"
                   th:each="t,iter : ${userTags}"
@@ -46,29 +56,224 @@
         </div>
 
         <div class="cover-actions">
-          <a class="btn btn-accent btn-sm d-inline-flex align-items-center" th:href="@{/settings}">
+          <a class="btn btn-accent btn-sm d-inline-flex align-items-center"
+             href="#"
+             data-bs-toggle="modal" data-bs-target="#editProfileModal">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                  class="bi bi-pencil" viewBox="0 0 16 16" aria-hidden="true">
               <path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708L5.207 14.5H2v-3.207L12.146.146zM11.207 2 3 10.207V13h2.793L14 4.793 11.207 2z"/>
             </svg>
             <span class="ms-1">Edit profile</span>
           </a>
+          <button type="button" class="btn btn-outline-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#organizerModal">
+            Become an Organizer
+          </button>
+
+          <!-- Organizer Modal (unchanged content) -->
+          <div class="modal fade" id="organizerModal" tabindex="-1" aria-labelledby="organizerModalLabel" aria-hidden="true">
+            <div class="modal-dialog"><div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="organizerModalLabel">Become an Organizer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p>Choose an option:</p>
+                <div class="accordion mb-3" id="organizerAccordion">
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingCreateClub">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseCreateClub" aria-expanded="false" aria-controls="collapseCreateClub">
+                        Create New Club
+                      </button>
+                    </h2>
+                    <div id="collapseCreateClub" class="accordion-collapse collapse" aria-labelledby="headingCreateClub" data-bs-parent="#organizerAccordion">
+                      <div class="accordion-body">
+                        <form th:action="@{/clubs/create}" method="post" enctype="multipart/form-data">
+                          <div class="mb-2">
+                            <label for="clubName" class="form-label">Club Name</label>
+                            <input type="text" class="form-control" id="clubName" name="name" required>
+                          </div>
+                          <div class="mb-2">
+                            <label for="clubDesc" class="form-label">Description</label>
+                            <textarea class="form-control" id="clubDesc" name="description" rows="2"></textarea>
+                          </div>
+                          <div class="mb-2">
+                            <label for="clubImage" class="form-label">Club Photo (optional)</label>
+                            <input type="file" class="form-control" id="clubImage" name="image" accept="image/*">
+                          </div>
+                          <button type="submit" class="btn btn-success w-100">Submit for Approval</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingExistingClub">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseExistingClub" aria-expanded="false" aria-controls="collapseExistingClub">
+                        Become Organizer of Existing Club
+                      </button>
+                    </h2>
+                    <div id="collapseExistingClub" class="accordion-collapse collapse" aria-labelledby="headingExistingClub" data-bs-parent="#organizerAccordion">
+                      <div class="accordion-body">
+                        <form th:action="@{/clubs/request-organizer}" method="post">
+                          <div class="mb-2">
+                            <label for="clubSelect" class="form-label">Select Club</label>
+                            <select class="form-select" id="clubSelect" name="clubId" required>
+                              <option th:each="c : ${allClubs}" th:value="${c.clubId}" th:text="${c.name}"></option>
+                            </select>
+                          </div>
+                          <button type="submit" class="btn btn-success w-100">Request Organizer Role</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="alert alert-info mt-3" role="alert">
+                  Your request will be sent to an admin for approval.
+                </div>
+              </div>
+            </div></div>
+          </div>
         </div>
+
+        <!-- inline messages inside swapped cover -->
+        <div th:if="${error}" class="alert alert-danger py-1 px-2 mt-2 mb-0 small" th:text="${error}"></div>
+
       </div>
     </div>
   </section>
 
+  <!-- Edit Profile Modal -->
+  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <form
+        th:action="@{/profile/update}"
+        method="post"
+        hx-post="/profile/update"
+        hx-target="#coverCard"
+        hx-swap="outerHTML"
+        hx-trigger="submit">
+
+        <div class="modal-header">
+          <h5 class="modal-title" id="editProfileLabel">Edit profile</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <!-- CSRF -->
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+          <!-- Avatar selection (preset only) -->
+          <div class="mb-3">
+            <label class="form-label d-block">Profile photo</label>
+
+            <div class="d-flex align-items-center gap-3">
+              <!-- Live preview (current/selected) -->
+              <img id="modalAvatarPreview" class="avatar-xl"
+                   th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
+                   alt="Current avatar">
+
+              <!-- Mini carousel -->
+              <div class="avatar-mini-wrap position-relative flex-grow-1">
+                <div class="avatar-fade-left-mini"></div>
+                <div class="avatar-fade-right-mini"></div>
+                <button type="button" class="avatar-arrow-mini avatar-arrow-mini-left" onclick="scrollAvatarsMini(-1)" aria-label="Previous">&#8592;</button>
+                <button type="button" class="avatar-arrow-mini avatar-arrow-mini-right" onclick="scrollAvatarsMini(1)" aria-label="Next">&#8594;</button>
+
+                <div id="avatar-carousel-mini" class="avatar-carousel-mini">
+                  <div th:each="avatar,iterStat : ${avatars}"
+                       th:style="${iterStat.first} ? 'margin-left: 1.25rem;' : '' + (${iterStat.last} ? 'margin-right: 1.25rem;' : '')"
+                       style="flex: 0 0 auto;">
+                    <label class="avatar-option-mini">
+                      <input type="radio" name="avatar" th:value="${avatar}" th:checked="${avatar == currentUserImage}"/>
+                      <img th:src="${avatar}" class="avatar-img-mini"/>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-text">Choose from our preset icons (no uploads).</div>
+          </div>
+
+          <!-- Display name -->
+          <div class="mb-3">
+            <label class="form-label">Display name</label>
+            <input type="text" class="form-control" name="name" th:value="${currentUserName}" required maxlength="60">
+          </div>
+
+          <!-- Tags -->
+          <div class="mb-3" id="tagPicker">
+            <label class="form-label">Interests / tags</label>
+
+            <!-- Search/filter -->
+            <input type="text" class="form-control mb-2" id="tpSearch"
+                  placeholder="Search tags… (max 8 selected)">
+
+            <!-- Selected preview -->
+            <div id="tpSelected" class="d-flex flex-wrap gap-2 mb-2"></div>
+
+            <!-- All tag options -->
+            <div id="tpAll" class="d-flex flex-wrap gap-2"
+                style="max-height:180px;overflow:auto;padding-right:.25rem;">
+              <label class="form-check form-check-inline tag-pill"
+                    th:each="t : ${allTags}"
+                    th:data-name="${t.name}">
+                <input class="form-check-input d-none tp-checkbox" type="checkbox"
+                      th:value="${t.name}"
+                      th:checked="${userTags != null} ? ${userTags.contains(t.name)} : false">
+                <span class="pill tag-sage user-select-none px-3 py-1 rounded-5 border">
+                  <span th:text="${t.name}">Tag</span>
+                </span>
+              </label>
+            </div>
+
+            <!-- Hidden value for backend (comma-separated) -->
+            <input type="hidden" name="tags" id="tpHidden"
+                  th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"/>
+
+            <div class="form-text">
+              Pick from existing tags. You can select up to 8.
+              <span class="ms-1" id="tpHint"></span>
+            </div>
+          </div>
+          </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-accent">Save changes</button>
+        </div>
+
+      </form>
+    </div></div>
+  </div>
+
+  <!-- Tiny toast for success -->
+  <div class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index:1080;">
+    <div id="saveToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body">Profile updated.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- Tabs -->
   <nav class="profile-tabs">
-    <div class="container tabs">
+    <div class="profile-container tabs">
       <a th:href="@{/profile(tab='overview')}"      th:classappend="${tab}=='overview' ? 'active' : ''">Overview</a>
-      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">Notifications</a>
+      <a th:href="@{/profile(tab='notifications')}" th:classappend="${tab}=='notifications' ? 'active' : ''">
+        Notifications
+        <span id="notif-count"
+              class="badge rounded-pill text-bg-primary ms-1"
+              th:text="${notificationCount}"
+              hx-get="/profile/notifications/count"
+              hx-trigger="notifications-updated from:body"
+              hx-swap="outerHTML">0</span>
+      </a>
     </div>
   </nav>
 
   <!-- OVERVIEW -->
-  <main class="container" th:if="${tab}=='overview'">
-
+  <main class="profile-container" th:if="${tab}=='overview'">
     <!-- Badges -->
     <section class="panel">
       <h2 class="section-title">Badges</h2>
@@ -95,15 +300,20 @@
           <div class="card-grid" th:if="${currentEvents != null and !#lists.isEmpty(currentEvents)}">
             <a th:each="e : ${currentEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
               <article class="event-card">
-                <img class="thumb" th:src="${e.imageUrl}" alt=""
+                <img class="thumb" th:src="@{'/events/' + ${e.eventId} + '/image'}" alt=""
                      th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
                 <div class="meta">
-                  <h3 th:text="${e.name}">Event Name</h3>
+                  <div class="d-flex align-items-center gap-2">
+                    <h3 class="mb-0" th:text="${e.name}">Event Name</h3>
+                    <span class="badge bg-primary-subtle text-primary border small"
+                          th:if="${session.userId != null and e.organiser != null and e.organiser == session.userId}">Organizer</span>
+                  </div>
                   <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
                   <div class="sub" th:text="${e.location}">Location</div>
                 </div>
-                <div th:if="${e.userRsvped}" class="d-flex justify-content-end mt-2">
+                <div th:if="${e.userRsvped and !(session.userId != null and e.organiser != null and e.organiser == session.userId)}" class="d-flex justify-content-end mt-2">
                   <form th:action="@{/events/{id}/unrsvp(id=${e.eventId})}" method="post" class="w-100">
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
                     <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Un-RSVP</button>
                   </form>
                 </div>
@@ -118,18 +328,23 @@
     <section class="panel">
       <h2 class="section-title">Past Events</h2>
       <div class="box">
-          <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
-            <a th:each="e : ${pastEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
-              <article class="event-card">
-                <img class="thumb" th:src="${e.imageUrl}" alt="">
-                <div class="meta">
-                  <h3 th:text="${e.name}">Event Name</h3>
-                  <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
-                  <div class="sub" th:text="${e.location}">Location</div>
-                </div>
-              </article>
-            </a>
-          </div>
+        <div class="card-grid" th:if="${pastEvents != null and !#lists.isEmpty(pastEvents)}">
+          <a th:each="e : ${pastEvents}" th:href="@{/events/{id}(id=${e.eventId})}" style="text-decoration:none;color:inherit;">
+            <article class="event-card">
+        <img class="thumb" th:src="@{'/events/' + ${e.eventId} + '/image'}" alt=""
+          th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
+              <div class="meta">
+                  <div class="d-flex align-items-center gap-2">
+                  <h3 class="mb-0" th:text="${e.name}">Event Name</h3>
+                    <span class="badge bg-primary-subtle text-primary border small"
+                          th:if="${session.userId != null and e.organiser != null and e.organiser == session.userId}">Organizer</span>
+                  </div>
+                <div class="sub" th:text="${#temporals.format(e.date, 'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                <div class="sub" th:text="${e.location}">Location</div>
+              </div>
+            </article>
+          </a>
+        </div>
         <div class="empty" th:unless="${pastEvents != null and !#lists.isEmpty(pastEvents)}">No past events yet.</div>
       </div>
     </section>
@@ -141,15 +356,21 @@
           <div class="card-grid" th:if="${clubs != null and !#lists.isEmpty(clubs)}">
             <a th:each="c : ${clubs}" th:href="@{/clubs/{id}(id=${c.clubId})}" style="text-decoration:none;color:inherit;">
               <article class="event-card">
-                <img class="thumb" th:src="${#strings.isEmpty(c.imageURL) ? '/images/club-placeholder.jpg' : c.imageURL}" alt="Club logo"
+                <img class="thumb" th:src="@{'/clubs/' + ${c.clubId} + '/image'}" alt="Club logo"
                      th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|">
                 <div class="meta">
-                  <h3 th:text="${c.name}">Club Name</h3>
+                  <div class="d-flex align-items-center gap-2">
+                    <h3 class="mb-0" th:text="${c.name}">Club Name</h3>
+                    <span class="badge bg-primary-subtle text-primary border small" th:if="${c.organizer == true}">Organizer</span>
+                  </div>
                 </div>
                 <div class="d-flex justify-content-end mt-2">
-                  <form th:action="@{/clubs/{id}/unenroll(id=${c.clubId})}" method="post" class="w-100">
-                    <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Leave</button>
-                  </form>
+        <form th:if="${c.organizer == null or !c.organizer}"
+         th:action="@{/clubs/{id}/unenroll(id=${c.clubId})}" method="post" class="w-100">
+          <input type="hidden" th:if="${_csrf != null}"
+            th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button type="submit" class="btn btn-danger btn-sm w-100 rounded-bottom border-0 mt-2">Leave</button>
+        </form>
                 </div>
               </article>
             </a>
@@ -157,22 +378,217 @@
         <div class="empty" th:unless="${clubs != null and !#lists.isEmpty(clubs)}">No clubs joined yet.</div>
       </div>
     </section>
-
   </main>
 
+  <!-- NOTIFICATIONS -->
+  <main class="profile-container" th:if="${tab}=='notifications'">
+    <section class="panel">
+      <h2 class="section-title">Notifications</h2>
+      <div class="box">
+        <ul class="notif-list list-group" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
+          <li class="list-group-item d-flex align-items-start justify-content-between" th:each="n : ${notifications}" th:id="${'notif-' + n.notificationId}">
+            <div class="me-3 flex-grow-1">
+              <span class="badge bg-secondary me-2 text-uppercase" th:text="${n.type}">type</span>
+              <span th:text="${n.message}">Message</span>
+            </div>
+            <form th:action="@{/profile/notifications/{id}/delete(id=${n.notificationId})}" method="post" class="d-inline">
+              <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+              <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete notification">Delete</button>
+            </form>
+          </li>
+        </ul>
+        <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
+      </div>
+    </section>
+  </main>
 
-    <!-- NOTIFICATIONS -->
-    <main class="container" th:if="${tab}=='notifications'">
-      <section class="panel">
-        <h2 class="section-title">Notifications</h2>
-        <div class="box">
-          <ul class="notif-list" th:if="${notifications != null and !#lists.isEmpty(notifications)}">
-            <li th:each="n : ${notifications}" th:text="${n.message}">Message</li>
-          </ul>
-          <div class="empty" th:unless="${notifications != null and !#lists.isEmpty(notifications)}">No notifications.</div>
-        </div>
-      </section>
-    </main>
+  <!-- Scripts -->
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <!-- HTMX -->
+  <script src="https://unpkg.com/htmx.org@1.9.12/dist/htmx.min.js"></script>
+
+  <!-- Attach CSRF to HTMX -->
+  <script>
+    document.addEventListener('htmx:configRequest', function(evt){
+      var t = document.querySelector('meta[name="_csrf"]');
+      var h = document.querySelector('meta[name="_csrf_header"]');
+      if(t && h){ evt.detail.headers[h.getAttribute('content')] = t.getAttribute('content'); }
+    });
+  </script>
+
+  <!-- Auto-hide flash messages -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function() {
+        document.querySelectorAll('.flash-message').forEach(function(el) {
+          el.style.transition = 'opacity 0.5s';
+          el.style.opacity = '0';
+          setTimeout(function() { el.style.display = 'none'; }, 500);
+        });
+      }, 1500);
+    });
+  </script>
+
+  <!-- After HTMX swap: close modal on success + sync navbar -->
+  <script>
+    document.body.addEventListener('htmx:afterSwap', function (evt) {
+      if (evt.detail.target && evt.detail.target.id === 'coverCard') {
+        const cover = document.getElementById('coverCard');
+        const hasError = !!cover.querySelector('.alert-danger');
+
+        // Sync navbar immediately from the swapped cover
+        const newName = cover.querySelector('.identity .name')?.textContent?.trim();
+        const newImg  = cover.querySelector('img.avatar-xl')?.getAttribute('src');
+
+        const navNameEl = document.getElementById('navUserName');
+        const navImgEl  = document.getElementById('navAvatar');
+        if (newName && navNameEl) navNameEl.textContent = newName;
+        if (newImg  && navImgEl)  navImgEl.src = newImg;
+
+        if (!hasError) {
+          const modalEl = document.getElementById('editProfileModal');
+          if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+          const toastEl = document.getElementById('saveToast');
+          if (toastEl) bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 1800 }).show();
+        }
+
+        document.body.dispatchEvent(new Event('notifications-updated'));
+      }
+    });
+  </script>
+
+  <!-- Mini avatar carousel logic -->
+  <script>
+    (function () {
+      const carousel = document.getElementById('avatar-carousel-mini');
+      const preview  = document.getElementById('modalAvatarPreview');
+
+      // highlight + preview on change
+      function refreshSelection() {
+        document.querySelectorAll('#avatar-carousel-mini .avatar-img-mini').forEach(img => {
+          img.classList.remove('selected-avatar-mini');
+        });
+        const checked = document.querySelector('input[name="avatar"]:checked');
+        if (checked) {
+          const img = checked.nextElementSibling;
+          img.classList.add('selected-avatar-mini');
+          if (preview) preview.src = img.getAttribute('src');
+        }
+      }
+
+      document.addEventListener('change', function(e){
+        if (e.target && e.target.name === 'avatar') {
+          refreshSelection();
+        }
+      });
+
+      // initial highlight
+      refreshSelection();
+
+      // expose scroll function (one avatar width each click)
+      window.scrollAvatarsMini = function(dir){
+        if (!carousel) return;
+        const one = carousel.querySelector('.avatar-img-mini');
+        const step = (one ? (one.offsetWidth + 14) : 70);
+        carousel.scrollBy({ left: dir * step, behavior: 'smooth' });
+      };
+    })();
+  </script>
+
+ <script>
+(function () {
+  const root = document.getElementById('tagPicker');
+  if (!root) return;
+
+  const MAX = 8;
+  const wrap = root.querySelector('#tpAll');
+  const hidden = root.querySelector('#tpHidden');
+  const selectedRow = root.querySelector('#tpSelected');
+  const search = root.querySelector('#tpSearch');
+  const hint = root.querySelector('#tpHint');
+
+  // Unselected base colours: only mint & sage (no purple)
+  const baseClasses = ['tag-mint','tag-sage'];
+
+  function baseClassFor(name){
+    let h = 0;
+    for (let i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) >>> 0;
+    return baseClasses[h % baseClasses.length];
+  }
+
+  // Assign a stable base class to each chip
+  wrap.querySelectorAll('label.tag-pill').forEach(lbl => {
+    const chip = lbl.querySelector('.pill');
+    const name = (lbl.dataset.name || '').trim();
+    const base = baseClassFor(name);
+    chip.dataset.base = base;
+    chip.classList.add(base);
+  });
+
+  function getChecked() {
+    return Array.from(wrap.querySelectorAll('.tp-checkbox:checked'))
+                .map(cb => cb.value.trim());
+  }
+
+  function renderSelected() {
+    selectedRow.innerHTML = '';
+    getChecked().forEach(v => {
+      const pill = document.createElement('span');
+      pill.className = 'pill tag-accent px-3 py-1 rounded-5 border d-inline-flex align-items-center';
+      pill.textContent = v;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'btn btn-sm btn-link p-0 ms-2 text-decoration-none';
+      x.innerHTML = '&times;';
+      x.addEventListener('click', () => {
+        const cb = wrap.querySelector(`.tp-checkbox[value="${v}"]`);
+        if (cb) { cb.checked = false; update(); }
+      });
+      pill.appendChild(x);
+      selectedRow.appendChild(pill);
+    });
+  }
+
+  function updateHidden() { hidden.value = getChecked().join(', '); }
+
+  function enforceMax() {
+    const count = getChecked().length;
+    wrap.querySelectorAll('.tp-checkbox').forEach(cb => {
+      if (!cb.checked) cb.disabled = (count >= MAX);
+    });
+    hint.textContent = `(${count}/${MAX} selected)`;
+  }
+
+  function updateStyles() {
+    wrap.querySelectorAll('.tp-checkbox').forEach(cb => {
+      const chip = cb.closest('label').querySelector('.pill');
+      const base = chip.dataset.base;
+      chip.classList.remove('tag-lav','tag-mint','tag-sage');
+      // ✅ selected -> purple (lavender); unselected -> mint/sage
+      chip.classList.add(cb.checked ? 'tag-lav' : base);
+    });
+  }
+
+  function update() { updateHidden(); renderSelected(); enforceMax(); updateStyles(); }
+
+  // Use native checkbox toggle; just respond to change
+  wrap.addEventListener('change', (e) => {
+    if (e.target && e.target.classList.contains('tp-checkbox')) update();
+  });
+
+  // Live search
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    wrap.querySelectorAll('label.tag-pill').forEach(lbl => {
+      const name = (lbl.dataset.name || '').toLowerCase();
+      lbl.style.display = name.includes(q) ? '' : 'none';
+    });
+  });
+
+  update();
+})();
+</script>
+
+
 </body>
 </html>

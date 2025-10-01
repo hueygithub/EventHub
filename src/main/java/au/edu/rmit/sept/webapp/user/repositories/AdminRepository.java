@@ -1,7 +1,7 @@
 package au.edu.rmit.sept.webapp.user.repositories;
 
-import org.springframework.data.jpa.repository.JpaRepository;
 import au.edu.rmit.sept.webapp.user.models.AdminModel;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 

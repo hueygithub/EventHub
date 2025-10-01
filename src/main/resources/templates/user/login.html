@@ -1,6 +1,12 @@
+<!--
+  Login Page
+  Allows users to log in with email and password, and provides links to reset password or create an account.
+  Template: user/login.html
+-->
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <!-- Head: Meta, title, stylesheets, favicon -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>login</title>
@@ -8,11 +14,14 @@
     <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
   </head>
   <body>
+    <!-- Background and container -->
     <div class="background-image"></div>
     <div class="shadow-wrapper">
+      <!-- Login form container -->
       <div class="login-container">
         <div class="container-content">
         <h1>Welcome back!</h1>
+        <!-- Login form -->
         <form th:action="@{/login}" method="post">
           <div class="input-group">
             <label for="email">Email</label>
@@ -22,12 +31,15 @@
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required />
           </div>
-          <a href="/forgot-password" class="forgot-password">forgot password?</a>
+          <div class="forgot-password-container">
+            <a href="/forgot-password" class="forgot-password">forgot password?</a>
+          </div>
           <button type="submit" class="login-button">Login</button>
         </form>
+        <!-- Error message -->
         <div th:if="${error}" style="color:red;">[[${error}]]</div>
         <div class="create-account-link">
-          <span>|</span> <a href="/signup">or create an account</a> <span>|</span>
+          <label> <span>|</span> <a href="/signup">create an account</a> <span>|</span> </label>
         </div>
         </div>
       </div>

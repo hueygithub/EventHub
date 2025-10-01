@@ -1,0 +1,210 @@
+<!-- src/main/resources/templates/admin/dashboard.html -->
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin Dashboard — Eventhub</title>
+  <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <!-- HTMX for partial updates -->
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Eventhub Admin</a>
+      <div class="d-flex align-items-center">
+        <span class="me-3 text-muted" th:text="${session.userName} ?: 'Admin'">Admin</span>
+        <a class="btn btn-outline-danger btn-sm" th:href="@{/logout}">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="container dashboard-container">
+
+    <!-- STATS: auto-refresh on load and when server triggers 'refresh-stats' -->
+    <div id="stats"
+         hx-get="/admin/stats"
+         hx-trigger="load, refresh-stats from:body"
+         hx-swap="outerHTML">
+      <!-- Initial server-side render fallback -->
+      <div th:replace="admin/fragments :: stats"></div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-3" id="adminTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-requests" data-bs-toggle="tab" data-bs-target="#pane-requests" type="button" role="tab" aria-controls="pane-requests" aria-selected="true">
+          Club Requests
+          <span class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${clubRequests != null ? #lists.size(clubRequests) : 0}">0</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+  <button class="nav-link" id="tab-events" data-bs-toggle="tab" data-bs-target="#pane-events" type="button" role="tab" aria-controls="pane-events" aria-selected="false">
+    Reported Events
+    <span class="badge rounded-pill text-bg-primary ms-2"
+    th:text="${eventReports != null ? #lists.size(eventReports) : 0}">0</span>
+  </button>
+      </li>
+      <li class="nav-item" role="presentation">
+  <button class="nav-link" id="tab-clubs" data-bs-toggle="tab" data-bs-target="#pane-clubs" type="button" role="tab" aria-controls="pane-clubs" aria-selected="false">
+    Reported Clubs
+    <span class="badge rounded-pill text-bg-primary ms-2"
+    th:text="${clubReports != null ? #lists.size(clubReports) : 0}">0</span>
+  </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="adminTabsContent">
+      <div class="tab-pane fade show active" id="pane-requests" role="tabpanel" aria-labelledby="tab-requests" tabindex="0">
+        <div class="table-responsive mb-4">
+      <table class="table table-bordered align-middle shadow-sm">
+        <thead class="table-light">
+          <tr>
+            <th>User</th>
+            <th>Request Type</th>
+            <th>Club Name</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="req : ${clubRequests}" th:attr="id=${'req-' + req.userId + '-' + req.clubId}">
+            <td th:text="${req.userName}">User Name</td>
+            <td>Organiser request</td>
+            <td th:text="${req.clubName}">Club Name</td>
+            <td>
+              <!-- CSRF hidden inputs included, HTMX posts the form via AJAX -->
+      <form th:action="@{/admin/club-requests/approve}" method="post" class="d-inline"
+        th:attr="hx-post=@{/admin/club-requests/approve}"
+        hx-target="closest tr"
+        hx-swap="delete">
+                <input type="hidden" name="userId" th:value="${req.userId}"/>
+                <input type="hidden" name="clubId" th:value="${req.clubId}"/>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn btn-success btn-sm" type="submit">Approve</button>
+              </form>
+
+      <form th:action="@{/admin/club-requests/reject}" method="post" class="d-inline"
+        th:attr="hx-post=@{/admin/club-requests/reject}"
+        hx-target="closest tr"
+        hx-swap="delete">
+                <input type="hidden" name="userId" th:value="${req.userId}"/>
+                <input type="hidden" name="clubId" th:value="${req.clubId}"/>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+              </form>
+            </td>
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(clubRequests)}">
+            <td colspan="4" class="text-center text-muted">No pending club requests.</td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="pane-events" role="tabpanel" aria-labelledby="tab-events" tabindex="0">
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle shadow-sm">
+        <thead class="table-light">
+          <tr>
+            <th>Report ID</th>
+            <th>Event</th>
+            <th>Reason</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${eventReports}">
+            <td th:text="${r.reportId}">1</td>
+            <td>
+              <span class="fw-semibold" th:text="${r.eventName}">Event Name</span>
+              <small class="text-muted ms-2">#<span th:text="${r.eventId}">0</span></small>
+            </td>
+            <td th:text="${r.reason}">Reason text...</td>
+            <td>
+              <form th:action="@{/admin/reports/event/approve}" method="post" class="d-inline"
+                    th:attr="hx-post=@{/admin/reports/event/approve}"
+                    hx-target="closest tr" hx-swap="delete">
+                <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                <input type="hidden" name="eventId" th:value="${r.eventId}"/>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn btn-danger btn-sm" type="submit">Approve (Cancel event)</button>
+              </form>
+
+              <form th:action="@{/admin/reports/event/reject}" method="post" class="d-inline ms-1"
+                    th:attr="hx-post=@{/admin/reports/event/reject}"
+                    hx-target="closest tr" hx-swap="delete">
+                <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Reject</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(eventReports)}">
+            <td colspan="4" class="text-center text-muted">No reported events.</td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="pane-clubs" role="tabpanel" aria-labelledby="tab-clubs" tabindex="0">
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle shadow-sm">
+        <thead class="table-light">
+          <tr>
+            <th>Report ID</th>
+            <th>Club</th>
+            <th>Reason</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="r : ${clubReports}">
+            <td th:text="${r.reportId}">1</td>
+            <td>
+              <span class="fw-semibold" th:text="${r.clubName}">Club Name</span>
+              <small class="text-muted ms-2">#<span th:text="${r.clubId}">0</span></small>
+            </td>
+            <td th:text="${r.reason}">Reason text...</td>
+            <td>
+              <form th:action="@{/admin/reports/club/approve}" method="post" class="d-inline"
+                    th:attr="hx-post=@{/admin/reports/club/approve}"
+                    hx-target="closest tr" hx-swap="delete">
+                <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                <input type="hidden" name="clubId" th:value="${r.clubId}"/>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn btn-danger btn-sm" type="submit">Approve (Delete club)</button>
+              </form>
+
+              <form th:action="@{/admin/reports/club/reject}" method="post" class="d-inline ms-1"
+                    th:attr="hx-post=@{/admin/reports/club/reject}"
+                    hx-target="closest tr" hx-swap="delete">
+                <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button class="btn btn-outline-secondary btn-sm" type="submit">Reject</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(clubReports)}">
+            <td colspan="4" class="text-center text-muted">No reported clubs.</td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,6 +1,12 @@
+<!--
+  Tickets Page
+  Displays user's upcoming and past event tickets with tabs and ticket details.
+  Template: event/tickets.html
+-->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+  <!-- Head: Meta, title, stylesheets, favicon -->
   <meta charset="UTF-8"/>
   <title>Events</title>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -11,75 +17,117 @@
 </head>
 <body class="bg-light">
 
+<!-- Navbar section -->
+
 <!-- include navbar -->
 <div th:replace="~{common/navbar :: navbar}"></div>
 
+
+  <!-- Main content: Tabs for upcoming and past events, ticket cards -->
   <main class="container py-4 ">
 
     <div class="tickets-page">
-      <!-- Tabs -->
-      <div class="tabs">
-        <button class="tab-link active" onclick="openTab(event, 'upcoming')">Upcoming Events</button>
-        <button class="tab-link" onclick="openTab(event, 'past')">Past Events</button>
+      <!-- Empty state when both upcoming and past are empty -->
+      <div th:if="${#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents)}" class="text-center py-5 my-4 border rounded-3 bg-white">
+        <h5 class="mb-1">No tickets yet</h5>
+        <p class="text-muted mb-0">You haven't RSVP'd to any events.</p>
       </div>
 
-      <!-- Upcoming Events -->
-      <div id="upcoming" class="tab-content active">
-        <div th:each="event : ${upcomingEvents}" class="ticket-card">
-          <img th:src="${event.image}" alt="Event image" class="ticket-image"/>
+      <!-- Tabs and content only when there is at least one ticket -->
+      <div th:if="${!(#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents))}">
+        <!-- Tabs for switching between upcoming and past events -->
+        <div class="tabs">
+          <button class="tab-link active" type="button" onclick="openTab(event, 'upcoming')">Upcoming Events</button>
+          <button class="tab-link" type="button" onclick="openTab(event, 'past')">Past Events</button>
+        </div>
 
-          <div class="ticket-info">
-            <h3 th:text="${event.name}" class="ticket-title"></h3>
-            <p class="ticket-datetime" th:text="${event.dateTime}"></p>
-            
-            <div class="ticket-type-line">
-              <img src="/images/event-icons/ticket-icon.png" alt="Location Icon" class="icon" />
-              <p class="ticket-type" th:text="${event.ticketType}"></p>
-            </div>
-            <div class="ticket-location">
-              <img src="/images/event-icons/location_on.png" alt="Location Icon" class="icon" />
-
-              <p><a th:href="@{https://www.google.com/maps/search/} + ${event.location}" target="_blank" th:text="${event.location}"></a></p>
-            </div>
+        <!-- Upcoming Events tab content -->
+        <div id="upcoming" class="tab-content active" style="display: block;">
+          <div th:if="${#lists.isEmpty(upcomingEvents)}" class="text-center text-muted my-5">
+            <p>You have no upcoming event tickets.</p>
           </div>
-
-          <div class="ticket-qr">
-            <img th:src="${event.qrCode}" alt="QR Code"/>
-          </div>
+          <div th:each="event : ${upcomingEvents}" class="ticket-card">
+      <img th:src="@{'/events/' + ${event.eventId} + '/image'}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
+      <div class="ticket-info">
+        <!-- Ticket details: name, date, type, quantity, location -->
+        <a th:href="@{'/events/' + ${event.eventId}}" style="text-decoration: none; color: inherit;">
+          <h3 th:text="${event.name}" class="ticket-title"></h3>
+        </a>
+        <p class="ticket-datetime" th:text="${#temporals.format(event.date, 'EEE, d MMM yyyy h:mm a')}"></p>
+        <div class="ticket-type-line" style="display: flex; align-items: center; gap: 0.5rem;">
+          <img src="/images/event-icons/ticket-icon.png" alt="Ticket Icon" class="icon" />
+          <p class="ticket-type" th:text="${event.ticketType} ?: 'General Admission'" style="margin: 0;"></p>
+          <span class="ticket-count" style="margin-left: 0.5rem; font-weight: bold;">
+            <span th:text="'x' + (${event.quantity} ?: 1)"></span> tickets
+          </span>
+        </div>
+        <div class="ticket-location">
+          <img src="/images/event-icons/location_on.png" alt="Location Icon" class="icon" />
+          <p>
+            <a th:href="'https://www.google.com/maps/search/' + ${event.location}" target="_blank" th:text="${event.location}"></a>
+          </p>
         </div>
       </div>
-
-      <!-- Past Events -->
-      <div id="past" class="tab-content">
-        <div th:each="event : ${pastEvents}" class="ticket-card">
-          <img th:src="${event.image}" alt="Event image" class="ticket-image"/>
-
-          <div class="ticket-info">
-            <h3 th:text="${event.name}" class="ticket-title"></h3>
-            <p class="ticket-datetime" th:text="${event.dateTime}"></p>
-            <p class="ticket-location" th:text="${event.location}"></p>
+      <div class="ticket-qr">
+        <!-- QR code for ticket -->
+        <img th:src="@{/images/qr_code.svg}" alt="QR Code"/>
+      </div>
           </div>
+        </div>
 
-          <div class="ticket-gallery">
-            <a th:href="@{/gallery}" class="gallery-link">View Gallery →</a>
+        <!-- Past Events tab content -->
+        <div id="past" class="tab-content" style="display: none;">
+          <div th:if="${#lists.isEmpty(pastEvents)}" class="text-center text-muted my-5">
+            <p>You have no past event tickets.</p>
+          </div>
+          <div th:each="event : ${pastEvents}" class="ticket-card">
+      <img th:src="@{'/events/' + ${event.eventId} + '/image'}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
+      <div class="ticket-info">
+        <!-- Ticket details: name, date, type, quantity, location -->
+        <a th:href="@{'/events/' + ${event.eventId}}" style="text-decoration: none; color: inherit;">
+          <h3 th:text="${event.name}" class="ticket-title"></h3>
+        </a>
+        <p class="ticket-datetime" th:text="${#temporals.format(event.date, 'EEE, d MMM yyyy h:mm a')}"></p>
+        <div class="ticket-type-line" style="display: flex; align-items: center; gap: 0.5rem;">
+          <img src="/images/event-icons/ticket-icon.png" alt="Ticket Icon" class="icon" />
+          <p class="ticket-type" th:text="${event.ticketType} ?: 'General Admission'" style="margin: 0;"></p>
+          <span class="ticket-count" style="margin-left: 0.5rem; font-weight: bold;">
+            <span th:text="'x' + (${event.quantity} ?: 1)"></span> tickets
+          </span>
+        </div>
+        <div class="ticket-location">
+          <img src="/images/event-icons/location_on.png" alt="Location Icon" class="icon" />
+          <p>
+            <a th:href="'https://www.google.com/maps/search/' + ${event.location}" target="_blank" th:text="${event.location}"></a>
+          </p>
+        </div>
+      </div>
+      <div class="ticket-gallery">
+        <!-- Link to event gallery -->
+        <a th:href="@{/gallery}" class="gallery-link">View Gallery →</a>
+      </div>
           </div>
         </div>
       </div>
     </div>
 
-    <script>
+  <!-- Tab switching script -->
+  <script>
     function openTab(evt, tabName) {
-      const tabs = document.querySelectorAll(".tab-content");
-      const links = document.querySelectorAll(".tab-link");
-
-      tabs.forEach(tab => tab.classList.remove("active"));
-      links.forEach(link => link.classList.remove("active"));
-
-      document.getElementById(tabName).classList.add("active");
-      evt.currentTarget.classList.add("active");
+      const tabs = document.querySelectorAll('.tab-content');
+      const links = document.querySelectorAll('.tab-link');
+      tabs.forEach(tab => {
+        tab.classList.remove('active');
+        tab.style.display = 'none';
+      });
+      links.forEach(link => link.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      document.getElementById(tabName).style.display = 'block';
+      evt.currentTarget.classList.add('active');
     }
     </script>
-    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+  <!-- Scripts -->
+  <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
   </main>
 </body>
 </html>

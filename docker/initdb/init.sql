@@ -9,61 +9,65 @@ USE eventhub;
 -- ----------------------
 -- User-related tables
 -- ----------------------
-CREATE TABLE Users (
-    UserID INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE users (
+    UserID BIGINT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(512) NOT NULL,
     Email VARCHAR(150) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL,
     ImageURL VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE Admins (
-    AdminID INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE admin (
+    AdminID BIGINT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Email VARCHAR(150) UNIQUE NOT NULL,
     Password VARCHAR(255) NOT NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE Badge (
+CREATE TABLE badge (
     BadgeID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Description TEXT,
     ImageURL VARCHAR(512) NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE UserBadge (
-    UserID INT,
+CREATE TABLE userbadge (
+    UserID BIGINT,
     BadgeID INT,
     PRIMARY KEY (UserID, BadgeID),
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (BadgeID) REFERENCES Badge(BadgeID) ON DELETE CASCADE
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (BadgeID) REFERENCES badge(BadgeID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ----------------------
 -- Club-related tables
 -- ----------------------
-CREATE TABLE Club (
+CREATE TABLE club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
     Description TEXT,
-    ImageURL VARCHAR(512) NULL
+    -- Single stored image (optional)
+    ImageData LONGBLOB NULL,
+    ImageContentType VARCHAR(100) NULL,
+    ImageFilename VARCHAR(255) NULL,
+    Status ENUM('active','pending','deleted') DEFAULT 'active'
 ) ENGINE=InnoDB;
 
-CREATE TABLE UserClub (
-    UserID INT,
+CREATE TABLE userclub (
+    UserID BIGINT,
     ClubID INT,
-    Status ENUM('member','organiser') DEFAULT 'member',
+    Status ENUM('member','organiser','pendingorganiser') DEFAULT 'member',
     PRIMARY KEY (UserID, ClubID),
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (ClubID) REFERENCES Club(ClubID) ON DELETE CASCADE
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (ClubID) REFERENCES club(ClubID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ----------------------
 -- Event-related tables
 -- ----------------------
-CREATE TABLE Event (
+CREATE TABLE event (
     EventID INT AUTO_INCREMENT PRIMARY KEY,
-    Organiser INT NOT NULL,
+    Organiser BIGINT NOT NULL,
     Name VARCHAR(200) NOT NULL,
     Description TEXT,
     Date DATETIME NOT NULL,
@@ -71,97 +75,99 @@ CREATE TABLE Event (
     Capacity INT,
     Price DECIMAL(10,2) DEFAULT 0.00,
     Status ENUM('active','cancelled','deleted') DEFAULT 'active',
-    ImageURL VARCHAR(512) NULL,
-    FOREIGN KEY (Organiser) REFERENCES Users(UserID) ON DELETE CASCADE
+    ImageData LONGBLOB NULL,
+    ImageContentType VARCHAR(100) NULL,
+    ImageFilename VARCHAR(255) NULL,
+    FOREIGN KEY (Organiser) REFERENCES users(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE ClubEvent (
+CREATE TABLE clubevent (
     ClubID INT,
     EventID INT,
     PRIMARY KEY (ClubID, EventID),
-    FOREIGN KEY (ClubID) REFERENCES Club(ClubID) ON DELETE CASCADE,
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
+    FOREIGN KEY (ClubID) REFERENCES club(ClubID) ON DELETE CASCADE,
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE RSVP (
+CREATE TABLE rsvp (
     RSVPID INT AUTO_INCREMENT PRIMARY KEY,
-    UserID INT,
+    UserID BIGINT,
     EventID INT,
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
-    CONSTRAINT unique_user_event UNIQUE (UserID, EventID)
+    Quantity INT NOT NULL DEFAULT 1,
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ----------------------
--- Tag system
 -- ----------------------
-CREATE TABLE Tag (
+CREATE TABLE tag (
     TagID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE EventTag (
+CREATE TABLE eventtag (
     EventID INT,
     TagID INT,
     PRIMARY KEY (EventID, TagID),
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
-    FOREIGN KEY (TagID) REFERENCES Tag(TagID) ON DELETE CASCADE
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE,
+    FOREIGN KEY (TagID) REFERENCES tag(TagID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE UserTag (
-    UserID INT,
+CREATE TABLE usertag (
+    UserID BIGINT,
     TagID INT,
     PRIMARY KEY (UserID, TagID),
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (TagID) REFERENCES Tag(TagID) ON DELETE CASCADE
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (TagID) REFERENCES tag(TagID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ----------------------
 -- Feedback / Reports
 -- ----------------------
-CREATE TABLE Feedback (
+CREATE TABLE feedback (
     FeedbackID INT AUTO_INCREMENT PRIMARY KEY,
     EventID INT,
-    UserID INT,
+    UserID BIGINT,
     Rating INT CHECK (Rating BETWEEN 1 AND 5),
     Comment TEXT,
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE,
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE Image (
+CREATE TABLE image (
     ImageID INT AUTO_INCREMENT PRIMARY KEY,
     EventID INT,
     Image LONGBLOB,
     Status ENUM('visible','hidden','removed') DEFAULT 'visible',
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE Report (
+CREATE TABLE report (
     ReportID INT AUTO_INCREMENT PRIMARY KEY,
-    UserID INT,
-    AdminID INT,
+    UserID BIGINT,
+    AdminID BIGINT,
     EventID INT,
     ClubID INT,
     CommentID INT,
     ImageID INT,
     Reason TEXT,
     Status ENUM('pending','approved','rejected') DEFAULT 'pending',
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE,
-    FOREIGN KEY (ClubID) REFERENCES Club(ClubID) ON DELETE CASCADE,
-    FOREIGN KEY (AdminID) REFERENCES Admins(AdminID) ON DELETE SET NULL,
-    FOREIGN KEY (EventID) REFERENCES Event(EventID) ON DELETE CASCADE,
-    FOREIGN KEY (CommentID) REFERENCES Feedback(FeedbackID) ON DELETE CASCADE,
-    FOREIGN KEY (ImageID) REFERENCES Image(ImageID) ON DELETE CASCADE
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE,
+    FOREIGN KEY (ClubID) REFERENCES club(ClubID) ON DELETE CASCADE,
+    FOREIGN KEY (AdminID) REFERENCES admin(AdminID) ON DELETE SET NULL,
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE,
+    FOREIGN KEY (CommentID) REFERENCES feedback(FeedbackID) ON DELETE CASCADE,
+    FOREIGN KEY (ImageID) REFERENCES image(ImageID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ----------------------
 -- Notifications
 -- ----------------------
-CREATE TABLE Notification (
+CREATE TABLE notification (
     NotificationID INT AUTO_INCREMENT PRIMARY KEY,
     Type VARCHAR(50),
+    Status ENUM('visible','acknowledged','revoked') DEFAULT 'visible',
     Message TEXT,
-    UserID INT,
-    FOREIGN KEY (UserID) REFERENCES Users(UserID) ON DELETE CASCADE
+    UserID BIGINT,
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
