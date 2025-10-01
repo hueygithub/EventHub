@@ -45,7 +45,7 @@ INSERT INTO `badge` (`Name`,`Description`) VALUES
 ('Early Bird','Attends events early and often');
 
 -- Users ↔ Badges
-INSERT INTO `userbadge` (`UserID`,`BadgeID`) VALUES (1,1),(2,3),(3,2);
+INSERT INTO `userbadge` (`UserID`,`BadgeID`) VALUES (1,1),(1,2),(1,3),(2,3),(3,2);
 
 -- Clubs
 INSERT INTO `club` (`Name`,`Description`) VALUES
