@@ -191,11 +191,12 @@ public class ProfileController {
     // ----- Profile update (HTMX fragment return) -----
 
     @PostMapping("/profile/update")
-    public String updateProfile(@RequestParam("name") String name,
-                                @RequestParam(value = "tags", required = false) String tags,
-                                @RequestParam(value = "avatar", required = false) String avatar,
-                                HttpSession session,
-                                Model model) {
+    public String updateProfile(
+            @RequestParam String name,
+            @RequestParam(required = false) String tags,
+            @RequestParam(required = false) String avatar,
+            HttpSession session,
+            Model model) {
 
     Long userId = requireUserId(session);
 
