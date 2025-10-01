@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS `userclub` (
     `UserID` INT,
     `ClubID` INT,
     `Status` VARCHAR(20) DEFAULT 'member',
-    CHECK (`Status` IN ('member','organiser')),
+    CHECK (`Status` IN ('member','organiser','pendingorganiser')),
     PRIMARY KEY (`UserID`, `ClubID`),
     FOREIGN KEY (`UserID`) REFERENCES `users`(`UserID`) ON DELETE CASCADE,
     FOREIGN KEY (`ClubID`) REFERENCES `club`(`ClubID`) ON DELETE CASCADE

@@ -68,4 +68,41 @@ class UserRepositoryTest {
         assertThat(found).isPresent();
         assertThat(found.get().getEmail()).isEqualTo("testuser@example.com");
     }
+
+    @Test
+    @DisplayName("updateDisplayName updates exactly one row and persists the new name")
+    void updateDisplayName_updatesRow() {
+        Long id = userRepository.findByEmail("alya@example.com")
+                .map(UserModel::getUserId)
+                .orElseThrow();
+
+        int changed = userRepository.updateDisplayName(id, "Alya Updated");
+        assertThat(changed).isEqualTo(1);
+
+        // Read fresh from the DB
+        UserModel reloaded = userRepository.findById(id).orElseThrow();
+        assertThat(reloaded.getName()).isEqualTo("Alya Updated");
+    }
+
+    @Test
+    @DisplayName("updateDisplayName returns 0 when user does not exist")
+    void updateDisplayName_noSuchUser_returnsZero() {
+        int changed = userRepository.updateDisplayName(999_999L, "Nobody");
+        assertThat(changed).isZero();
+    }
+
+    @Test
+    @DisplayName("updateImageUrl updates exactly one row and persists the new URL")
+    void updateImageUrl_updatesRow() {
+        Long id = userRepository.findByEmail("alya@example.com")
+                .map(UserModel::getUserId)
+                .orElseThrow();
+
+        String newUrl = "/images/profile-icons/new.png";
+        int changed = userRepository.updateImageUrl(id, newUrl);
+        assertThat(changed).isEqualTo(1);
+
+        UserModel reloaded = userRepository.findById(id).orElseThrow();
+        assertThat(reloaded.getImageURL()).isEqualTo(newUrl);
+    }
 }
