@@ -4,12 +4,15 @@ import au.edu.rmit.sept.webapp.user.models.AdminModel;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 @DataJpaTest
+@ActiveProfiles("test")
 class AdminRepositoryTest {
 
     @Autowired
@@ -55,5 +58,22 @@ class AdminRepositoryTest {
     void existsByEmail_nonExistingEmail_returnsFalse() {
         boolean exists = adminRepository.existsByEmail("ghost@example.com");
         assertThat(exists).isFalse();
+    }
+
+    @Test
+    void save_duplicateEmail_violatesUniqueConstraint() {
+        AdminModel a1 = new AdminModel();
+        a1.setEmail("dupe@example.com");
+        a1.setPassword("pw");
+        a1.setName("First");
+        adminRepository.saveAndFlush(a1);
+
+        AdminModel a2 = new AdminModel();
+        a2.setEmail("dupe@example.com");
+        a2.setPassword("pw2");
+        a2.setName("Second");
+
+        assertThatThrownBy(() -> adminRepository.saveAndFlush(a2))
+                .isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
 }

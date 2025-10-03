@@ -190,15 +190,14 @@ public class ProfileController {
 
     // ----- Profile update (HTMX fragment return) -----
 
-    @PostMapping("/profile/update")                               // <-- no multipart
-    @Transactional
-    public String updateProfile(@RequestParam String name,
-                                @RequestParam(required = false) String tags,
-                                @RequestParam(required = false) String avatar, // <-- preset avatar path
+    @PostMapping("/profile/update")
+    public String updateProfile(@RequestParam("name") String name,
+                                @RequestParam(value = "tags", required = false) String tags,
+                                @RequestParam(value = "avatar", required = false) String avatar,
                                 HttpSession session,
                                 Model model) {
 
-        Long userId = requireUserId(session);
+    Long userId = requireUserId(session);
 
         // 1) Update display name
         String cleanName = name == null ? "" : name.trim();
