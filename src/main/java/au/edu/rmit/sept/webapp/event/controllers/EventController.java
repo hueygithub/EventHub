@@ -14,6 +14,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.MediaType;
+
+import au.edu.rmit.sept.webapp.event.models.EventCalendar;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import org.springframework.stereotype.Controller;
@@ -412,4 +414,20 @@ public String listEvents(
                 .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
                 .body(csv);
     }
+
+    @GetMapping("/calendar")
+    public String showCalendar(Model model, HttpSession session) {
+        // Dummy events
+        List<EventCalendar> events = List.of(
+            new EventCalendar("Cooking Workshop", "2025-10-05"),
+            new EventCalendar("Baking Class", "2025-10-12"),
+            new EventCalendar("Charity Bake Sale", "2025-10-20")
+        );
+
+        model.addAttribute("events", events);
+
+        return "event/calendar"; // calendar.html in templates/event/
+    }
+
 }
+
