@@ -219,7 +219,7 @@
                     th:data-name="${t.name}">
                 <input class="form-check-input d-none tp-checkbox" type="checkbox"
                       th:value="${t.name}"
-                      th:checked="${userTags != null} ? ${userTags.contains(t.name)} : false">
+                      th:checked="${userTags != null and userTags.contains(t.name)}"/>
                 <span class="pill tag-sage user-select-none px-3 py-1 rounded-5 border">
                   <span th:text="${t.name}">Tag</span>
                 </span>
