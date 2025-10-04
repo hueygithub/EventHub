@@ -120,7 +120,7 @@ INSERT INTO `eventtag` (`EventID`,`TagID`) VALUES
 (12,13),(12,5);
 
 -- Users ↔ Tags
-INSERT INTO `userTag` (`UserID`,`TagID`) VALUES
+INSERT INTO `usertag` (`UserID`,`TagID`) VALUES
 (1,2),(1,6),
 (2,1),
 (3,3),
