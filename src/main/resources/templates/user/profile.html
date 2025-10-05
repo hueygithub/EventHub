@@ -25,13 +25,13 @@
 
 </head>
 <body class="bg-white profile-page">
-
-  <!-- Flash messages (auto-hide) -->
-  <div class="container mt-3" style="max-width: 700px;">
-    <div th:if="${error}" class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
-  </div>
-
+  <!-- Navbar -->
   <div th:replace="~{common/navbar :: navbar}"></div>
+
+  <!-- Flash messages -->
+  <div th:if="${error}" class="container mt-3" style="max-width:700px;">
+    <div class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
+  </div>
 
   <!-- Cover -->
   <section class="profile-cover">
