@@ -65,7 +65,7 @@ start:
 	@echo "Services started! Visit http://localhost:8080"
 
 # Wait for webapp and adminer to respond (simple HTTP poll)
-WAIT_TIMEOUT_SECONDS ?= 120
+WAIT_TIMEOUT_SECONDS ?= 240
 WAIT_INTERVAL ?= 3
 wait:
 	@echo "Waiting for services (timeout $(WAIT_TIMEOUT_SECONDS)s)..."
