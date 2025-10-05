@@ -1,4 +1,5 @@
 services:
+  # MySQL Database
   mysqldb:
     container_name: eventhub_db
     image: mysql:8.0
@@ -13,10 +14,20 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./initdb:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -proot"]
-      timeout: 20s
-      retries: 10
+
+  # Spring Boot Web Application
+  webapp:
+    container_name: eventhub_webapp
+    image: eventhub-webapp:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/eventhub
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=user
+    depends_on:
+      - mysqldb
 
 volumes:
   mysql_data:
