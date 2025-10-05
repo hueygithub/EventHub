@@ -107,7 +107,7 @@
 
 /* -------- Badges -------- */
 .badges { display: flex; gap: 16px; flex-wrap: wrap; min-height: 72px; align-items: center; }
-.badge {
+.profile-container .badge {
   display: grid;
   grid-template-columns: 48px 1fr;
   gap: 10px;
