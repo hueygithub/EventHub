@@ -1,6 +1,6 @@
 # Makefile for team-project-group-p03-06
 SHELL := /bin/bash
-.DEFAULT_GOAL := start
+.DEFAULT_GOAL := up-open
 
 DOCKER_DIR := docker
 DC := docker compose
@@ -32,70 +32,83 @@ help:
 	@echo "  make down      - Stop and remove DB + volumes"
 	@echo "  make clean     - Remove build artifacts"
 
-# Default: full flow; launches a background waiter to open the browser once the app is up
-start: up wait open-when-ready run
+# Simple Makefile for EventHub Docker setup
+SHELL := /bin/bash
 
-up:
+DOCKER_DIR := docker
+DC := docker compose
+
+.PHONY: help build start stop down logs wait open up-open
+
+help:
+	@echo "EventHub Docker Commands:"
+	@echo "  make build    - Build Docker image with multi-stage build"
+	@echo "  make start    - Start the database, webapp, and adminer (detached)"
+	@echo "  make stop     - Stop containers (preserve them & volumes)"
+	@echo "  make down     - FULL teardown: containers, network, volumes, prune dangling artifacts"
+	@echo "  make logs     - Show logs from all services"
+	@echo ""
+	@echo "Access Points:"
+	@echo "  Web App:      http://localhost:8080"
+	@echo "  Adminer:      http://localhost:9000"
+
+# Build Docker image (multi-stage build handles Maven)
+build:
+	@echo "Building Docker image with multi-stage build..."
+	docker build -t eventhub-webapp .
+	@echo "Build complete!"
+
+# Start all services
+start:
+	@echo "Starting EventHub services..."
 	cd $(DOCKER_DIR) && $(DC) up -d
+	@echo "Services started! Visit http://localhost:8080"
 
-ps:
-	cd $(DOCKER_DIR) && $(DC) ps
-
-# Wait for compose services (those with healthchecks) to be healthy
+# Wait for webapp and adminer to respond (simple HTTP poll)
+WAIT_TIMEOUT_SECONDS ?= 120
+WAIT_INTERVAL ?= 3
 wait:
-	@echo "Waiting for Docker services to become healthy (timeout 3 minutes)..."
-	@cd $(DOCKER_DIR); \
-	end=$$((SECONDS+180)); \
-	while [ $$SECONDS -lt $$end ]; do \
-	  ids="$$( $(DC) ps -q )"; \
-	  [ -z "$$ids" ] && { echo "No containers yet. Retrying..."; sleep 2; continue; }; \
-	  unhealthy=0; \
-	  for id in $$ids; do \
-	    hs="$$(docker inspect --format='{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' $$id)"; \
-	    [ "$$hs" = "none" ] && continue; \
-	    [ "$$hs" = "healthy" ] || unhealthy=1; \
-	  done; \
-	  [ $$unhealthy -eq 0 ] && { echo "All services healthy."; exit 0; }; \
-	  sleep 2; \
+	@echo "Waiting for services (timeout $(WAIT_TIMEOUT_SECONDS)s)..."
+	@echo " - Webapp: $(APP_URL)"
+	end=$$(($(WAIT_TIMEOUT_SECONDS)/$(WAIT_INTERVAL))); i=0; \
+	while [ $$i -le $$end ]; do \
+	  if curl -fsS $(APP_URL) >/dev/null 2>&1; then echo "Webapp ready"; break; fi; \
+	  sleep $(WAIT_INTERVAL); i=$$((i+1)); \
 	done; \
-	echo "Timed out waiting for health." >&2; exit 1
+	if ! curl -fsS $(APP_URL) >/dev/null 2>&1; then echo "ERROR: Webapp not ready before timeout"; exit 1; fi
+	@echo " - Adminer: http://localhost:9000"
+	end=$$(($(WAIT_TIMEOUT_SECONDS)/$(WAIT_INTERVAL))); i=0; \
+	while [ $$i -le $$end ]; do \
+	  if curl -fsS http://localhost:9000 >/dev/null 2>&1; then echo "Adminer ready"; break; fi; \
+	  sleep $(WAIT_INTERVAL); i=$$((i+1)); \
+	done; \
+	if ! curl -fsS http://localhost:9000 >/dev/null 2>&1; then echo "WARNING: Adminer not ready yet (continuing)"; fi
 
-# Background helper: waits until the app answers HTTP, then opens the browser
-open-when-ready:
-	@{ \
-	  ( \
-	    echo "Waiting for app at $(APP_URL) to be ready..."; \
-	    end=$$((SECONDS+120)); \
-	    while [ $$SECONDS -lt $$end ]; do \
-	      if curl -fsS "$(APP_URL)$(APP_READY_PATH)" >/dev/null 2>&1 || curl -fsS "$(APP_URL)/" >/dev/null 2>&1; then \
-	        echo "App is ready. Opening browser..."; \
-	        $(OPEN_CMD) "$(APP_URL)" >/dev/null 2>&1 || true; \
-	        exit 0; \
-	      fi; \
-	      sleep 2; \
-	    done; \
-	    echo "App did not become ready in time (but server may still start)."; \
-	    exit 0; \
-	  ) & \
-	}
-
-run:
-	$(MVN) -q -DskipTests spring-boot:run
-
+# Open both URLs in browser (best-effort)
 open:
-	@$(OPEN_CMD) "$(APP_URL)" || true
-	@echo "If the browser didn't open, visit: $(APP_URL)"
+	@echo "Opening browser tabs..."
+	@$(OPEN_CMD) $(APP_URL) >/dev/null 2>&1 || true
+	@$(OPEN_CMD) http://localhost:9000 >/dev/null 2>&1 || true
 
+# Full sequence used by default 'make'
+up-open: build start wait open
+
+# Stop running containers without removing them
+stop:
+	@echo "Stopping containers (preserving) ..."
+	cd $(DOCKER_DIR) && $(DC) stop || true
+	@echo "Stopped. Use 'make start' to resume or 'make down' to remove."
+
+## Full teardown: containers, network, volumes + prune
+down:
+	@echo "[DOWN] Full teardown (containers, network, volumes, prune) ..."
+	cd $(DOCKER_DIR) && $(DC) down -v || true
+	@echo "[DOWN] Pruning dangling images/containers/build cache ..."
+	docker system prune -f
+	@echo "[DOWN] Complete."
+
+# Show logs
 logs:
 	cd $(DOCKER_DIR) && $(DC) logs -f
 
-stop:
-	cd $(DOCKER_DIR) && $(DC) stop
-
-down:
-	cd $(DOCKER_DIR) && $(DC) down -v
-
-clean:
-	@echo "Cleaning build artifacts..."
-	@rm -rf target
-	@echo "Done."
+# (clean target removed; use 'make down')

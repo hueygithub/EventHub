@@ -17,27 +17,58 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 
 ### Running the Application
 
-1. Clone the GitHub repository to your local computer and open the project on your preferred Integrated Development Environment (IDE). [GitHub Repository](https://github.com/cosc2299-2025/team-project-group-p03-06)
-2. Open your terminal and ensure you are in the root directory.
-3. In your terminal, run the following:
+1. Clone the GitHub repository and open it in your IDE. [GitHub Repository](https://github.com/cosc2299-2025/team-project-group-p03-06)
+2. From the project root, run:
 
-- If on mac/linux `make`
-- If on windows, first run `choco install make` then run `make`
-  
-  This will start Docker services (database and dependencies), wait until the database is healthy, and finally launch the Spring Boot application.
+  - macOS / Linux: `make`
+  - Windows: install make first (`choco install make`), then `make`
+
+What `make` now does (default target `up-open`):
+
+1. Builds the multi‑stage Docker image for the web app (if not already built)
+2. Starts all required services (MySQL, Adminer, Spring Boot app) in detached mode via Docker Compose
+3. Polls the web app (http://localhost:8080) and Adminer (http://localhost:9000) until available
+4. Opens your browser to the application and Adminer
+
+When it finishes successfully you can immediately use the site at http://localhost:8080 and the adminer console at http://localhost:9000.
+ 
+### Accessing the Database Adminer Console
+
+Adminer is included for inspecting the MySQL database.
+
+Open: http://localhost:9000/
+
+Login fields:
+
+| Field   | Value     |
+|---------|-----------|
+| System  | MySQL     |
+| Server  | mysqldb   |
+| Username| user      |
+| Password| user      |
+| Database| eventhub  |
+
+If the database name field is optional you can leave it blank and select later, but supplying `eventhub` connects directly to the schema.
 
 ### Useful Makefile Commands
 
-- make help — View all commands.
-- make — Start everything (DB + app).
-- make stop — Stop the Docker containers (data remains).
-- make down — Stop and remove containers and volumes (erases data).
-- make logs — View live logs from Docker services.
-- make clean — Remove Maven build artifacts.
+| Command      | What it does |
+|--------------|--------------|
+| make (or make up-open) | Build image, start services, wait for readiness, open browser tabs |
+| make build   | Build / rebuild the web app Docker image only |
+| make start   | Start (or recreate) services without waiting/opening |
+| make stop    | Stop containers but keep them and volumes (data preserved) |
+| make down    | Full teardown: containers, network, volumes, then prune dangling Docker artifacts |
+| make logs    | Follow combined Docker Compose logs |
+| make wait    | Just run the readiness polling (useful after manual start) |
+| make open    | Open the app and Adminer URLs without restarting anything |
+| make help    | Show Makefile help summary |
+
+Note: `make down` is destructive (removes volumes & prunes). Use `make stop` if you intend to restart quickly with existing data.
 
 ---
 
-### Development Using Github
+### Development Using GitHub
 
 When developing features for this application, you will have to create a feature branch for each task on the GitHub Board.
 
