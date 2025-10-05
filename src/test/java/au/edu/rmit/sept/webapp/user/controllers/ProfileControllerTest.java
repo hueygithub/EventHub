@@ -19,9 +19,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
-import jakarta.servlet.ServletException;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
@@ -230,9 +227,9 @@ class ProfileControllerTest {
     @Nested
     class UpdateProfile {
 
-        @Test
-        @DisplayName("POST /profile/update -> happy path updates name, avatar, and tags; returns fragment")
-        void updateProfileHappyPath() throws Exception {
+    @Test
+    @DisplayName("POST /profile/update (HTMX) -> happy path updates name, avatar, and tags; returns fragment")
+    void updateProfileHappyPath() throws Exception {
             MockHttpSession sess = loggedInSession();
 
             when(avatarCatalog.isAllowed("/avatars/a.png")).thenReturn(true);
@@ -243,6 +240,7 @@ class ProfileControllerTest {
 
             mvc.perform(post("/profile/update")
                             .session(sess)
+                            .header("HX-Request", "true")
                             .param("name", "  New Name  ")
                             .param("tags", "Tech, Film , ,")   // -> should become ["Tech","Film"]
                             .param("avatar", "/avatars/a.png"))
@@ -277,9 +275,9 @@ class ProfileControllerTest {
         }
 
 
-        @Test
-        @DisplayName("POST /profile/update -> blank name, avatar not allowed, empty tags")
-        void updateProfileEdgeCases() throws Exception {
+    @Test
+    @DisplayName("POST /profile/update (HTMX) -> blank name, avatar not allowed, empty tags returns fragment")
+    void updateProfileEdgeCases() throws Exception {
             MockHttpSession sess = loggedInSession();
 
             when(avatarCatalog.isAllowed("not-allowed")).thenReturn(false);
@@ -287,6 +285,7 @@ class ProfileControllerTest {
 
             mvc.perform(post("/profile/update")
                             .session(sess)
+                            .header("HX-Request", "true")
                             .param("name", "   ")                 // blank => don’t update display name
                             .param("avatar", "not-allowed"))      // not allowed => don’t update image
                     .andExpect(status().isOk())
@@ -300,18 +299,13 @@ class ProfileControllerTest {
             verify(tagRepo, never()).insertAll(anyLong(), anyList());
         }
 
-        @Test
-        @DisplayName("POST /profile/update -> throws when no session user")
-        void updateProfileNoSession_throwsServletExceptionWithCause() {
-            ServletException ex = assertThrows(ServletException.class, () ->
-                    mvc.perform(post("/profile/update")
-                                    .param("name", "Whatever"))
-                            .andReturn() // forces execution; optional, perform() already triggers it
-            );
-
-            assertThat(ex.getCause())
-                    .isInstanceOf(IllegalStateException.class)
-                    .hasMessage("No user in session");
-        }
+    @Test
+    @DisplayName("POST /profile/update -> redirects to login when no session user")
+    void updateProfileNoSession_redirectsToLogin() throws Exception {
+        mvc.perform(post("/profile/update")
+                .param("name", "Whatever"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/login"));
+    }
     }
 }
