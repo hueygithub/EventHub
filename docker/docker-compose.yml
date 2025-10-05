@@ -29,5 +29,15 @@ services:
     depends_on:
       - mysqldb
 
+  # Database Management Tool
+  adminer:
+    container_name: eventhub_adminer
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "9000:8080"
+    depends_on:
+      - mysqldb
+
 volumes:
   mysql_data:

@@ -43,10 +43,14 @@ DC := docker compose
 help:
 	@echo "EventHub Docker Commands:"
 	@echo "  make build    - Build the Spring Boot app and Docker image"
-	@echo "  make start    - Start the database and webapp"
+	@echo "  make start    - Start the database, webapp, and adminer"
 	@echo "  make stop     - Stop all services"
 	@echo "  make logs     - Show logs from all services"
 	@echo "  make clean    - Stop services and remove everything"
+	@echo ""
+	@echo "Access Points:"
+	@echo "  Web App:      http://localhost:8080"
+	@echo "  Adminer:      http://localhost:9000"
 
 # Build the Spring Boot app first, then build Docker image
 build:
