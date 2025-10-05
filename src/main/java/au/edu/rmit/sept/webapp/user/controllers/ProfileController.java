@@ -11,7 +11,7 @@ import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
-import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;     // <-- NEW
+import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;   
 
 import jakarta.servlet.http.HttpSession;
 
@@ -189,15 +189,20 @@ public class ProfileController {
     }
 
     // ----- Profile update (HTMX fragment return) -----
-
+    @Transactional
     @PostMapping("/profile/update")
     public String updateProfile(@RequestParam("name") String name,
                                 @RequestParam(value = "tags", required = false) String tags,
                                 @RequestParam(value = "avatar", required = false) String avatar,
                                 HttpSession session,
-                                Model model) {
+                                Model model, 
+                                @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
 
-    Long userId = requireUserId(session);
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            model.addAttribute("error", "You must be logged in.");
+            return (hxRequest != null) ? "user/profile :: coverCard" : "redirect:/login";
+        }
 
         // 1) Update display name
         String cleanName = name == null ? "" : name.trim();
@@ -232,7 +237,7 @@ public class ProfileController {
         model.addAttribute("userTags", tagRepo.findNamesByUserId(userId));
         model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
 
-        // Return ONLY the cover card fragment for hx-swap="outerHTML"
-        return "user/profile :: coverCard";
+        // Return cover fragment if HTMX, else redirect to profile page
+        return (hxRequest != null) ? "user/profile :: coverCard" : "redirect:/profile?tab=overview";
     }
 }

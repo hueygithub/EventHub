@@ -20,8 +20,9 @@
   <link rel="stylesheet" th:href="@{/css/profile.css}">
 
   <!-- CSRF meta (for HTMX) -->
-  <meta th:if="${_csrf != null}" th:name="_csrf" th:content="${_csrf.token}"/>
-  <meta th:if="${_csrf != null}" th:name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <meta th:if="${_csrf != null}" name="_csrf"        th:content="${_csrf.token}"/>
+  <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
+
 </head>
 <body class="bg-white profile-page">
 
@@ -142,15 +143,15 @@
   </section>
 
   <!-- Edit Profile Modal -->
-  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
       <form
+        th:inline="text"
         th:action="@{/profile/update}"
         method="post"
-        hx-post="/profile/update"
         hx-target="#coverCard"
-        hx-swap="outerHTML"
-        hx-trigger="submit">
+        hx-swap="outerHTML">
 
         <div class="modal-header">
           <h5 class="modal-title" id="editProfileLabel">Edit profile</h5>
@@ -166,12 +167,10 @@
             <label class="form-label d-block">Profile photo</label>
 
             <div class="d-flex align-items-center gap-3">
-              <!-- Live preview (current/selected) -->
               <img id="modalAvatarPreview" class="avatar-xl"
                    th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
                    alt="Current avatar">
 
-              <!-- Mini carousel -->
               <div class="avatar-mini-wrap position-relative flex-grow-1">
                 <div class="avatar-fade-left-mini"></div>
                 <div class="avatar-fade-right-mini"></div>
@@ -200,42 +199,36 @@
             <input type="text" class="form-control" name="name" th:value="${currentUserName}" required maxlength="60">
           </div>
 
-          <!-- Tags -->
+          <!-- Tags (picker) -->
           <div class="mb-3" id="tagPicker">
             <label class="form-label">Interests / tags</label>
 
-            <!-- Search/filter -->
-            <input type="text" class="form-control mb-2" id="tpSearch"
-                  placeholder="Search tags… (max 8 selected)">
+            <input type="text" class="form-control mb-2" id="tpSearch" placeholder="Search tags… (max 8 selected)">
 
-            <!-- Selected preview -->
             <div id="tpSelected" class="d-flex flex-wrap gap-2 mb-2"></div>
 
-            <!-- All tag options -->
-            <div id="tpAll" class="d-flex flex-wrap gap-2"
-                style="max-height:180px;overflow:auto;padding-right:.25rem;">
+            <div id="tpAll" class="d-flex flex-wrap gap-2" style="max-height:180px;overflow:auto;padding-right:.25rem;">
               <label class="form-check form-check-inline tag-pill"
-                    th:each="t : ${allTags}"
-                    th:data-name="${t.name}">
+                     th:each="t : ${allTags}"
+                     th:data-name="${t.name}">
                 <input class="form-check-input d-none tp-checkbox" type="checkbox"
-                      th:value="${t.name}"
-                      th:checked="${userTags != null and userTags.contains(t.name)}"/>
+                       th:value="${t.name}"
+                       th:checked="${userTags != null and userTags.contains(t.name)}">
                 <span class="pill tag-sage user-select-none px-3 py-1 rounded-5 border">
                   <span th:text="${t.name}">Tag</span>
                 </span>
               </label>
             </div>
 
-            <!-- Hidden value for backend (comma-separated) -->
             <input type="hidden" name="tags" id="tpHidden"
-                  th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"/>
+                   th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"/>
 
             <div class="form-text">
               Pick from existing tags. You can select up to 8.
               <span class="ms-1" id="tpHint"></span>
             </div>
           </div>
-          </div>
+        </div> <!-- /modal-body -->
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -243,8 +236,9 @@
         </div>
 
       </form>
-    </div></div>
+    </div>
   </div>
+</div>
 
   <!-- Tiny toast for success -->
   <div class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index:1080;">
@@ -588,7 +582,6 @@
   update();
 })();
 </script>
-
 
 </body>
 </html>
