@@ -6,7 +6,7 @@
 -- User-related tables
 -- ----------------------
 CREATE TABLE IF NOT EXISTS `users` (
-    `UserID` INT AUTO_INCREMENT PRIMARY KEY,
+    `UserID` BIGINT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(512) NOT NULL,
     `Email` VARCHAR(150) UNIQUE NOT NULL,
     `Password` VARCHAR(255) NOT NULL,
@@ -42,11 +42,15 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageURL` VARCHAR(512)
+    `ImageData` LONGBLOB NULL,
+    `ImageContentType` VARCHAR(100) NULL,
+    `ImageFilename` VARCHAR(255) NULL,
+    `Status` VARCHAR(20) DEFAULT 'active',
+    CHECK (`Status` IN ('active','pending','deleted'))
 );
 
 CREATE TABLE IF NOT EXISTS `userclub` (
-    `UserID` INT,
+    `UserID` BIGINT,
     `ClubID` INT,
     `Status` VARCHAR(20) DEFAULT 'member',
     CHECK (`Status` IN ('member','organiser','pendingorganiser')),
@@ -209,7 +213,11 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageURL` VARCHAR(512)
+    `ImageData` LONGBLOB NULL,
+    `ImageContentType` VARCHAR(100) NULL,
+    `ImageFilename` VARCHAR(255) NULL,
+    `Status` VARCHAR(20) DEFAULT 'active',
+    CHECK (`Status` IN ('active','pending','deleted'))
 );
 
 CREATE TABLE IF NOT EXISTS `userclub` (
