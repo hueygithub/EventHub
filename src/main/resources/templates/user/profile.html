@@ -147,9 +147,7 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <form
-        th:inline="text"
-        th:action="@{/profile/update}"
-        method="post"
+        hx-post="/profile/update"
         hx-target="#coverCard"
         hx-swap="outerHTML">
 
@@ -426,28 +424,31 @@
   <!-- After HTMX swap: close modal on success + sync navbar -->
   <script>
     document.body.addEventListener('htmx:afterSwap', function (evt) {
-      if (evt.detail.target && evt.detail.target.id === 'coverCard') {
-        const cover = document.getElementById('coverCard');
-        const hasError = !!cover.querySelector('.alert-danger');
+      // Was this the /profile/update request?
+      const url = evt.detail?.xhr?.responseURL || "";
+      if (!url.includes("/profile/update")) return;
 
-        // Sync navbar immediately from the swapped cover
-        const newName = cover.querySelector('.identity .name')?.textContent?.trim();
-        const newImg  = cover.querySelector('img.avatar-xl')?.getAttribute('src');
+      // If the cover swapped in has no error, close modal + show toast
+      const cover = document.getElementById('coverCard');
+      const hasError = !!(cover && cover.querySelector('.alert-danger'));
 
-        const navNameEl = document.getElementById('navUserName');
-        const navImgEl  = document.getElementById('navAvatar');
-        if (newName && navNameEl) navNameEl.textContent = newName;
-        if (newImg  && navImgEl)  navImgEl.src = newImg;
+      // Sync navbar (name & avatar) from the new cover
+      const newName = cover?.querySelector('.identity .name')?.textContent?.trim();
+      const newImg  = cover?.querySelector('img.avatar-xl')?.getAttribute('src');
+      const navNameEl = document.getElementById('navUserName');
+      const navImgEl  = document.getElementById('navAvatar');
+      if (newName && navNameEl) navNameEl.textContent = newName;
+      if (newImg  && navImgEl)  navImgEl.src = newImg;
 
-        if (!hasError) {
-          const modalEl = document.getElementById('editProfileModal');
-          if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
-          const toastEl = document.getElementById('saveToast');
-          if (toastEl) bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 1800 }).show();
-        }
-
-        document.body.dispatchEvent(new Event('notifications-updated'));
+      if (!hasError) {
+        const modalEl = document.getElementById('editProfileModal');
+        if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        const toastEl = document.getElementById('saveToast');
+        if (toastEl) bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 1800 }).show();
       }
+
+      // In case other bits listen for this
+      document.body.dispatchEvent(new Event('notifications-updated'));
     });
   </script>
 
