@@ -1,6 +1,6 @@
 # Makefile for team-project-group-p03-06
 SHELL := /bin/bash
-.DEFAULT_GOAL := start
+.DEFAULT_GOAL := up-open
 
 DOCKER_DIR := docker
 DC := docker compose
@@ -38,15 +38,15 @@ SHELL := /bin/bash
 DOCKER_DIR := docker
 DC := docker compose
 
-.PHONY: help build start stop logs clean
+.PHONY: help build start stop down logs wait open up-open
 
 help:
 	@echo "EventHub Docker Commands:"
 	@echo "  make build    - Build Docker image with multi-stage build"
-	@echo "  make start    - Start the database, webapp, and adminer"
-	@echo "  make stop     - Stop all services"
+	@echo "  make start    - Start the database, webapp, and adminer (detached)"
+	@echo "  make stop     - Stop containers (preserve them & volumes)"
+	@echo "  make down     - FULL teardown: containers, network, volumes, prune dangling artifacts"
 	@echo "  make logs     - Show logs from all services"
-	@echo "  make clean    - Stop services and remove everything"
 	@echo ""
 	@echo "Access Points:"
 	@echo "  Web App:      http://localhost:8080"
@@ -64,19 +64,51 @@ start:
 	cd $(DOCKER_DIR) && $(DC) up -d
 	@echo "Services started! Visit http://localhost:8080"
 
-# Stop all services
+# Wait for webapp and adminer to respond (simple HTTP poll)
+WAIT_TIMEOUT_SECONDS ?= 120
+WAIT_INTERVAL ?= 3
+wait:
+	@echo "Waiting for services (timeout $(WAIT_TIMEOUT_SECONDS)s)..."
+	@echo " - Webapp: $(APP_URL)"
+	end=$$(($(WAIT_TIMEOUT_SECONDS)/$(WAIT_INTERVAL))); i=0; \
+	while [ $$i -le $$end ]; do \
+	  if curl -fsS $(APP_URL) >/dev/null 2>&1; then echo "Webapp ready"; break; fi; \
+	  sleep $(WAIT_INTERVAL); i=$$((i+1)); \
+	done; \
+	if ! curl -fsS $(APP_URL) >/dev/null 2>&1; then echo "ERROR: Webapp not ready before timeout"; exit 1; fi
+	@echo " - Adminer: http://localhost:9000"
+	end=$$(($(WAIT_TIMEOUT_SECONDS)/$(WAIT_INTERVAL))); i=0; \
+	while [ $$i -le $$end ]; do \
+	  if curl -fsS http://localhost:9000 >/dev/null 2>&1; then echo "Adminer ready"; break; fi; \
+	  sleep $(WAIT_INTERVAL); i=$$((i+1)); \
+	done; \
+	if ! curl -fsS http://localhost:9000 >/dev/null 2>&1; then echo "WARNING: Adminer not ready yet (continuing)"; fi
+
+# Open both URLs in browser (best-effort)
+open:
+	@echo "Opening browser tabs..."
+	@$(OPEN_CMD) $(APP_URL) >/dev/null 2>&1 || true
+	@$(OPEN_CMD) http://localhost:9000 >/dev/null 2>&1 || true
+
+# Full sequence used by default 'make'
+up-open: build start wait open
+
+# Stop running containers without removing them
 stop:
-	@echo "Stopping services..."
-	cd $(DOCKER_DIR) && $(DC) down
-	@echo "Services stopped!"
+	@echo "Stopping containers (preserving) ..."
+	cd $(DOCKER_DIR) && $(DC) stop || true
+	@echo "Stopped. Use 'make start' to resume or 'make down' to remove."
+
+## Full teardown: containers, network, volumes + prune
+down:
+	@echo "[DOWN] Full teardown (containers, network, volumes, prune) ..."
+	cd $(DOCKER_DIR) && $(DC) down -v || true
+	@echo "[DOWN] Pruning dangling images/containers/build cache ..."
+	docker system prune -f
+	@echo "[DOWN] Complete."
 
 # Show logs
 logs:
 	cd $(DOCKER_DIR) && $(DC) logs -f
 
-# Clean everything
-clean:
-	@echo "Cleaning up..."
-	cd $(DOCKER_DIR) && $(DC) down -v
-	docker system prune -f
-	@echo "Cleanup complete!"
+# (clean target removed; use 'make down')
