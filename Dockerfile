@@ -1,14 +1,18 @@
 # Simple Dockerfile for Spring Boot app
-FROM eclipse-temurin:17-jdk-alpine
+FROM eclipse-temurin:17-jdk-alpine as base
 
-# Set working directory
-WORKDIR /app
+# First build the app
+FROM base as builder
+WORKDIR /opt/app
+COPY .mvn/ .mvn
+COPY mvnw pom.xml ./
+RUN ./mvnw dependency:go-offline
+COPY ./src ./src
+RUN ./mvnw clean install -DskipTests
 
-# Copy the JAR file (you need to build it first with: ./mvnw clean package)
-COPY target/*.jar app.jar
-
-# Expose port 8080
+# Now run it
+FROM base as runner
+WORKDIR /opt/app
 EXPOSE 8080
-
-# Run the application
-CMD ["java", "-jar", "app.jar"]
+COPY --from=builder /opt/app/target/*.jar /opt/app/*.jar
+ENTRYPOINT ["java", "-jar", "/opt/app/*.jar"]
