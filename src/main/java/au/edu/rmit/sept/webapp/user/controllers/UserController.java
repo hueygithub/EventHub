@@ -1,9 +1,3 @@
-
-/**
- * Controller for user authentication, registration, profile, and preferences.
- * Handles login, signup, logout, password reset, and user interests.
- */
-
 /**
  * Controller for user authentication, registration, profile, and preferences.
  * Handles login, signup, logout, password reset, and user interests.
@@ -13,68 +7,41 @@ package au.edu.rmit.sept.webapp.user.controllers;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.ResourceLoader;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.models.UserModel;
+import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.services.UserService;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class UserController {
 
+    private static final String AVATAR_CLASSPATH_DIR = "classpath:/static/images/profile-icons/";
+    private static final String AVATAR_URL_PREFIX    = "/images/profile-icons/";
+
     @Autowired
     private UserService userService;
 
     @Autowired
-    private ResourceLoader resourceLoader;
-
-    @Autowired
     private TagRepository tagRepository;
 
+    // -------------------- Login --------------------
 
-    /**
-     * Displays the login page.
-     * @return The login template path
-     */
-
-    /**
-     * Displays the login page.
-     * @return The login template path
-     */
     @GetMapping("/login")
     public String loginPage() {
         return "user/login";
     }
 
-
-    /**
-     * Handles user login POST request. Authenticates user and sets session attributes.
-     * @param email User email
-     * @param password User password
-     * @param session HttpSession for storing user info
-     * @param model Spring Model for passing data to the view
-     * @return Redirect to home on success, or login page with error
-     */
-
-    /**
-     * Handles user login POST request. Authenticates user and sets session attributes.
-     * @param email User email
-     * @param password User password
-     * @param session HttpSession for storing user info
-     * @param model Spring Model for passing data to the view
-     * @return Redirect to home on success, or login page with error
-     */
     @PostMapping("/login")
     public String login(@RequestParam String email,
                         @RequestParam String password,
@@ -109,121 +76,50 @@ public class UserController {
         return "user/login";
     }
 
+    // -------------------- Forgot password --------------------
 
-
-    /**
-     * Displays the forgot password page.
-     * @return The forgot password template path
-     */
-
-    /**
-     * Displays the forgot password page.
-     * @return The forgot password template path
-     */
     @GetMapping("/forgot-password")
     public String forgotPasswordPage() {
         return "user/forgot-password";
     }
 
-
-    /**
-     * Handles forgot password POST request. (Currently always returns error.)
-     * @param email User email
-     * @param session HttpSession
-     * @param model Spring Model for passing data to the view
-     * @return Forgot password page with error
-     */
-
-    /**
-     * Handles forgot password POST request. (Currently always returns error.)
-     * @param email User email
-     * @param session HttpSession
-     * @param model Spring Model for passing data to the view
-     * @return Forgot password page with error
-     */
     @PostMapping("/forgot-password")
     public String forgotPassword(@RequestParam String email,
-                        HttpSession session,
-                        Model model) {
+                                 HttpSession session,
+                                 Model model) {
         model.addAttribute("email", email);
         model.addAttribute("error", "Invalid credentials");
         return "user/forgot-password";
     }
 
+    // -------------------- Signup --------------------
 
-    /**
-     * Displays the signup page and lists available profile avatars.
-     * @param model Spring Model for passing data to the view
-     * @return The signup template path
-     * @throws IOException if avatar directory cannot be read
-     */
-
-    /**
-     * Displays the signup page and lists available profile avatars.
-     * @param model Spring Model for passing data to the view
-     * @return The signup template path
-     * @throws IOException if avatar directory cannot be read
-     */
     @GetMapping("/signup")
     public String signupPage(Model model) throws IOException {
         addAvatarsToModel(model);
         return "user/signup";
     }
 
-    /**
-     * Helper to add avatars list to the model.
-     */
-    private void addAvatarsToModel(Model model) {
-        try {
-            List<String> avatars = new ArrayList<>();
-            Resource resource = resourceLoader.getResource("classpath:static/images/profile-icons");
-            java.io.File folder = resource.getFile();
-            for (java.io.File file : Objects.requireNonNull(folder.listFiles())) {
-                if (file.isFile()) {
-                    avatars.add("/images/profile-icons/" + file.getName());
-                }
-            }
-            model.addAttribute("avatars", avatars);
-        } catch (Exception e) {
-            model.addAttribute("avatars", List.of());
-        }
-    }
-
-
-    /**
-     * Handles user signup POST request. Registers user and sets session attributes.
-     * @param name User's name
-     * @param email User's email
-     * @param password User's password
-     * @param confirmPassword Confirmation of password
-     * @param avatar Selected avatar (optional)
-     * @param model Spring Model for passing data to the view
-     * @param session HttpSession for storing user info
-     * @return Redirect to preferences on success, or signup page with error
-     */
-
-    /**
-     * Handles user signup POST request. Registers user and sets session attributes.
-     * @param name User's name
-     * @param email User's email
-     * @param password User's password
-     * @param confirmPassword Confirmation of password
-     * @param avatar Selected avatar (optional)
-     * @param model Spring Model for passing data to the view
-     * @param session HttpSession for storing user info
-     * @return Redirect to preferences on success, or signup page with error
-     */
     @PostMapping("/signup")
     public String signup(@RequestParam String name,
-                     @RequestParam String email,
-                     @RequestParam String password,
-                     @RequestParam String confirmPassword,
-                     @RequestParam(value = "avatar", required = false) String avatar,
-                     Model model,
-                     HttpSession session) {
+                         @RequestParam String email,
+                         @RequestParam String password,
+                         @RequestParam String confirmPassword,
+                         @RequestParam(value = "avatar", required = false) String avatar,
+                         Model model,
+                         HttpSession session) {
+
         model.addAttribute("name", name);
         model.addAttribute("email", email);
+
+        // Validate avatar against allow-list (prevents arbitrary paths)
+        var allowed = allowedAvatarUrls();
+        if (avatar == null || !allowed.contains(avatar)) {
+            avatar = null; // service can set a default
+        }
+
         addAvatarsToModel(model);
+
         if (!password.equals(confirmPassword)) {
             model.addAttribute("error", "Passwords do not match");
             return "user/signup";
@@ -232,15 +128,17 @@ public class UserController {
             model.addAttribute("error", "Password must be at least 8 characters, include upper and lower case letters, a digit, and a special character.");
             return "user/signup";
         }
+
         boolean success = userService.register(name, email, password, avatar);
         if (success) {
             Optional<UserModel> userOpt = userService.authenticate(email, password);
             if (userOpt.isPresent()) {
-                session.setAttribute("userId", userOpt.get().getUserId());
-                session.setAttribute("email", userOpt.get().getEmail());
-                session.setAttribute("userName", userOpt.get().getName());
-                session.setAttribute("userImage", userOpt.get().getImageURL());
-                return "redirect:/preferences"; // <-- redirect to preferences
+                var u = userOpt.get();
+                session.setAttribute("userId",    u.getUserId());
+                session.setAttribute("email",     u.getEmail());
+                session.setAttribute("userName",  u.getName());
+                session.setAttribute("userImage", u.getImageURL());
+                return "redirect:/preferences";
             }
             return "redirect:/login";
         } else {
@@ -249,60 +147,59 @@ public class UserController {
         }
     }
 
+    // -------------------- Logout --------------------
 
-    /**
-     * Handles user logout. Invalidates the session.
-     * @param session HttpSession to invalidate
-     * @return Redirect to home page
-     */
-
-    /**
-     * Handles user logout. Invalidates the session.
-     * @param session HttpSession to invalidate
-     * @return Redirect to home page
-     */
     @GetMapping("/logout")
     public String logout(HttpSession session) {
         session.invalidate();
         return "redirect:/";
     }
 
+    // -------------------- Preferences / Interests --------------------
 
-    /**
-     * Displays the interests (preference tags) page.
-     * @return The interests template path
-     */
     @GetMapping("/interests")
     public String interestsPage() {
         return "user/interests";
     }
 
-
-    /**
-     * Displays the preferences page with all available tags.
-     * @param model Spring Model for passing data to the view
-     * @return The interests template path
-     */
     @GetMapping("/preferences")
     public String preferencesPage(Model model) {
         model.addAttribute("tags", tagRepository.findAll());
         return "user/interests";
     }
 
-
-    /**
-     * Handles saving user preferences (selected tags).
-     * @param selectedTags List of selected tag IDs (nullable)
-     * @param session HttpSession for user identification
-     * @return Redirect to home page
-     */
     @PostMapping("/preferences")
     public String savePreferences(@RequestParam(value = "selectedTags", required = false) List<Long> selectedTags,
-                             HttpSession session) {
+                                  HttpSession session) {
         Long userId = (Long) session.getAttribute("userId");
         if (userId != null) {
             userService.saveUserPreferences(userId, selectedTags);
         }
         return "redirect:/";
+    }
+
+    // -------------------- Helpers --------------------
+
+    /** Add avatar URLs to the model (works in fat JAR and dev). */
+    private void addAvatarsToModel(Model model) {
+        model.addAttribute("avatars", allowedAvatarUrls());
+    }
+
+    /** Build the allow-list of avatar URLs by scanning classpath resources. */
+    private List<String> allowedAvatarUrls() {
+        try {
+            var resolver = new PathMatchingResourcePatternResolver(getClass().getClassLoader());
+            var list = new ArrayList<String>();
+            for (String glob : new String[]{"*.png","*.jpg","*.jpeg","*.svg","*.gif"}) {
+                for (Resource r : resolver.getResources(AVATAR_CLASSPATH_DIR + glob)) {
+                    var fn = r.getFilename();
+                    if (r.isReadable() && fn != null) list.add(AVATAR_URL_PREFIX + fn);
+                }
+            }
+            list.sort(String::compareToIgnoreCase);
+            return list;
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 }
