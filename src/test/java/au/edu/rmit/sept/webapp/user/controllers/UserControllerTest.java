@@ -206,8 +206,13 @@ class UserControllerTest {
     @DisplayName("POST /signup -> success redirects to /preferences and seeds session")
     void signup_success_redirectsToPreferences() throws Exception {
         given(userService.isStrongPassword("StrongPass123!")).willReturn(true);
-        given(userService.register("Brand New", "brand@example.com", "StrongPass123!", "/images/profile-icons/a.png"))
-                .willReturn(true);
+        given(userService.register(
+                eq("Brand New"),
+                eq("brand@example.com"),
+                eq("StrongPass123!"),
+                eq("/images/profile-icons/default.png")
+        )).willReturn(true);
+
 
         UserModel created = new UserModel();
         created.setUserId(77L);

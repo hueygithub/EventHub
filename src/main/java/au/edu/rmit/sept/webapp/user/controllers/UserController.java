@@ -111,11 +111,11 @@ public class UserController {
 
         model.addAttribute("name", name);
         model.addAttribute("email", email);
+        
 
-        // Validate avatar against allow-list (prevents arbitrary paths)
         var allowed = allowedAvatarUrls();
         if (avatar == null || !allowed.contains(avatar)) {
-            avatar = null; // service can set a default
+            avatar = "/images/profile-icons/default.png";
         }
 
         addAvatarsToModel(model);
