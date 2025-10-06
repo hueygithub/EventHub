@@ -194,7 +194,7 @@ public class ClubRepository {
                    (CASE WHEN uc.Status = 'organiser' THEN 1 ELSE 0 END) AS IsOrganizer
             FROM userclub uc
             JOIN club c ON c.ClubID = uc.ClubID
-            WHERE uc.UserID = ? AND c.Status = 'active'
+            WHERE uc.UserID = ? AND c.Status = 'active' AND uc.Status IN ('organiser', 'member')
             ORDER BY IsOrganizer DESC, c.Name ASC
         """;
         return jdbc.query(sql, (rs, i) -> {

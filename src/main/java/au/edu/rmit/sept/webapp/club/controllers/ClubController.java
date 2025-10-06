@@ -113,7 +113,8 @@ public class ClubController {
             }
         } catch (Exception ignored) { /* best-effort; keep creating */ }
         clubService.addUserAsPendingOrganiser(userId, clubId);
-    try { clubService.notifyClubSubmission(userId, clubId); } catch (Exception ignored) {}
+        clubService.addNotificationForOrganizerRequest(userId, clubId, true);
+        clubService.notifyClubSubmission(userId, clubId);
         redirectAttributes.addFlashAttribute("message", "Club created and request sent for organizer approval.");
         return "redirect:/profile?tab=overview";
     }
@@ -129,7 +130,17 @@ public class ClubController {
         if (userId == null) {
             return "redirect:/login";
         }
+
+        // Check if the user is already a member or organizer
+        if (clubService.isUserAlreadyOrganizerOrMember(userId, clubId)) {
+            redirectAttributes.addFlashAttribute("message", "You are already a member or organizer of this club.");
+            return "redirect:/profile?tab=overview";
+        }
+
+        // Add user as a pending organizer
         clubService.addUserAsPendingOrganiser(userId, clubId);
+        clubService.addNotificationForOrganizerRequest(userId, clubId, false);
+
         redirectAttributes.addFlashAttribute("message", "Request sent for organizer approval.");
         return "redirect:/profile?tab=overview";
     }

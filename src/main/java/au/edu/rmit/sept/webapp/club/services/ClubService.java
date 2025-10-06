@@ -263,4 +263,37 @@ public class ClubService {
     public au.edu.rmit.sept.webapp.club.repositories.ClubRepository.ClubImage fetchClubImage(int clubId) {
         return clubRepository.fetchClubImage(clubId);
     }
+
+    /**
+     * Checks if a user is already a member or organizer of a club.
+     * @param userId The ID of the user.
+     * @param clubId The ID of the club.
+     * @return True if the user is already a member or organizer, false otherwise.
+     */
+    @Transactional(readOnly = true)
+    public boolean isUserAlreadyOrganizerOrMember(Long userId, int clubId) {
+        return userClubRepository.existsByIdUserIdAndIdClubId(userId, clubId);
+    }
+
+    /**
+     * Adds a notification for a user who has requested to become an organizer for a new or existing club.
+     * @param userId The ID of the user.
+     * @param clubId The ID of the club.
+     * @param isNewClub Indicates if the club is newly created.
+     */
+    @Transactional
+    public void addNotificationForOrganizerRequest(Long userId, int clubId, boolean isNewClub) {
+        String clubName = clubRepository.getClubNameById(clubId);
+        String message;
+        if (isNewClub) {
+            message = (clubName == null || clubName.isBlank())
+                ? "Your new club has been created and your request to become an organizer is pending approval."
+                : "Your new club '" + clubName + "' has been created and your request to become an organizer is pending approval.";
+        } else {
+            message = (clubName == null || clubName.isBlank())
+                ? "Your request to become an organizer is pending approval."
+                : "Your request to become an organizer for '" + clubName + "' is pending approval.";
+        }
+        notificationRepository.create("organizer_request_pending", message, userId);
+    }
 }
