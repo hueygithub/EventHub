@@ -37,13 +37,10 @@ public class PastEventGalleryRepository {
             g.setCreatedAt(rs.getTimestamp("CreatedAt").toLocalDateTime());
             return g;
         }, clubId);
+
         if (!galleries.isEmpty()) {
-            String imgSql = """
-                SELECT ImageID, GalleryID, ImageUrl, SortOrder
-                FROM pasteventimage
-                WHERE GalleryID IN (%s)
-                ORDER BY SortOrder ASC
-            """.formatted(galleries.stream().map(g -> "?").reduce((a,b)->a+","+b).orElse("0"));
+            String in = galleries.stream().map(g -> "?").reduce((a,b)->a+","+b).orElse("0");
+            String imgSql = "SELECT ImageID, GalleryID, ImageUrl, SortOrder FROM pasteventimage WHERE GalleryID IN ("+in+") ORDER BY SortOrder ASC";
             Object[] ids = galleries.stream().map(PastEventGallery::getId).toArray();
             var images = jdbc.query(imgSql, (rs,i)->{
                 PastEventImage img = new PastEventImage();
@@ -72,21 +69,22 @@ public class PastEventGalleryRepository {
             ps.setTimestamp(4, java.sql.Timestamp.valueOf(LocalDateTime.now()));
             return ps;
         }, kh);
-        var key = kh.getKey();
-        return key == null ? null : key.longValue();
+        return kh.getKey() == null ? null : kh.getKey().longValue();
     }
 
     public void insertImages(Long galleryId, List<PastEventImage> images) {
         if (images == null || images.isEmpty()) return;
         jdbc.batchUpdate(
             "INSERT INTO pasteventimage (GalleryID, ImageUrl, SortOrder) VALUES (?,?,?)",
-            images,
-            images.size(),
+            images, images.size(),
             (ps, img) -> {
                 ps.setLong(1, galleryId);
                 ps.setString(2, img.getImageUrl());
                 ps.setInt(3, img.getSortOrder() == null ? 0 : img.getSortOrder());
-            }
-        );
+            });
+    }
+
+    public int updateCover(Long galleryId, String coverUrl) {
+        return jdbc.update("UPDATE pasteventgallery SET CoverImageUrl=? WHERE GalleryID=?", coverUrl, galleryId);
     }
 }

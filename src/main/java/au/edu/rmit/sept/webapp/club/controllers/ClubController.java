@@ -424,7 +424,7 @@ public class ClubController {
         java.nio.file.Path uploadRoot = java.nio.file.Paths.get("uploads", "past-gallery");
         String publicBase = "/media/past-gallery";
         boolean ok = clubService.createPastGallery(userId, id, title, pictures, uploadRoot, publicBase);
-        ra.addFlashAttribute("message", ok ? "Gallery added." : "Failed to add gallery.");
+        ra.addFlashAttribute("message", ok ? "Gallery added" : "Failed to add gallery (check files & title).");
         return "redirect:/clubs/" + id + "#past-gallery";
     }
 

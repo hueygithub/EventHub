@@ -9,11 +9,14 @@ import java.nio.file.Paths;
 
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
+
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // Serve uploaded past gallery images
         Path uploadDir = Paths.get("uploads/past-gallery");
         String location = uploadDir.toFile().getAbsolutePath() + "/";
         registry.addResourceHandler("/media/past-gallery/**")
-                .addResourceLocations("file:" + location);
+                .addResourceLocations("file:" + location)
+                .setCachePeriod(3600);
     }
 }

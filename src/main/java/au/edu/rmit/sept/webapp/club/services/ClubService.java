@@ -282,76 +282,71 @@ public class ClubService {
                                      java.util.List<org.springframework.web.multipart.MultipartFile> images,
                                      java.nio.file.Path rootUploadDir,
                                      String publicBaseUrl) {
-        // Use service-level check to avoid direct repository dependency if method missing
         if (userId == null || !isUserOrganizerOfClub(userId, clubId)) return false;
 
-        String t = title == null ? "" : title.trim();
+        String t = (title == null) ? "" : title.trim();
         if (t.isEmpty()) return false;
         if (images == null || images.isEmpty()) return false;
 
+        // Filter & validate files (jpg / png)
+        java.util.List<org.springframework.web.multipart.MultipartFile> valid = new java.util.ArrayList<>();
+        for (var f : images) {
+            if (f == null || f.isEmpty()) continue;
+            String name = f.getOriginalFilename();
+            String ext = (name != null && name.lastIndexOf('.') >= 0) ? name.substring(name.lastIndexOf('.')).toLowerCase() : "";
+            if (!ext.matches("\\.(jpg|jpeg|png)")) continue;
+            valid.add(f);
+        }
+        if (valid.isEmpty()) return false;
+
         try {
-            java.util.List<String> stored = new java.util.ArrayList<>();
+            // Get extension of first file for cover path pre-computation
+            String firstName = valid.get(0).getOriginalFilename();
+            String firstExt = (firstName != null && firstName.lastIndexOf('.') >= 0)
+                    ? firstName.substring(firstName.lastIndexOf('.')).toLowerCase() : ".jpg";
 
-            // Temporary folder (will rename once real gallery ID known)
-            Long tempGalleryId = System.currentTimeMillis();
-            java.nio.file.Path galleryDir = rootUploadDir
-                    .resolve(String.valueOf(clubId))
-                    .resolve(String.valueOf(tempGalleryId));
-            java.nio.file.Files.createDirectories(galleryDir);
-
-            int idx = 0;
-            for (var mf : images) {
-                if (mf == null || mf.isEmpty()) continue;
-                String original = mf.getOriginalFilename();
-                String ext = (original != null && original.contains(".")) ? original.substring(original.lastIndexOf('.')) : "";
-                if (ext.length() > 10) ext = ext.substring(0, 10); // sanity
-                String fname = "img_" + idx + ext;
-                java.nio.file.Path dest = galleryDir.resolve(fname);
-                try (var in = mf.getInputStream()) {
-                    java.nio.file.Files.copy(in, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                }
-                stored.add(publicBaseUrl + "/" + clubId + "/" + tempGalleryId + "/" + fname);
-                idx++;
-            }
-            if (stored.isEmpty()) return false;
-
-            // Insert gallery with temporary cover (first image)
-            String cover = stored.get(0);
-            Long galleryId = pastEventGalleryRepository.insertGallery(clubId, t, cover);
+            // Temporarily insert gallery with a placeholder cover; will update after saving files
+            String placeholderCover = "";
+            Long galleryId = pastEventGalleryRepository.insertGallery(clubId, t, placeholderCover);
             if (galleryId == null) return false;
 
-            // If DB-generated ID differs, rename directory & rebuild URLs
-            if (!galleryId.equals(tempGalleryId)) {
-                java.nio.file.Path finalDir = rootUploadDir
-                        .resolve(String.valueOf(clubId))
-                        .resolve(String.valueOf(galleryId));
-                java.nio.file.Files.createDirectories(finalDir.getParent());
-                java.nio.file.Files.move(galleryDir, finalDir);
+            java.nio.file.Path galleryDir = rootUploadDir
+                    .resolve(String.valueOf(clubId))
+                    .resolve(String.valueOf(galleryId));
+            java.nio.file.Files.createDirectories(galleryDir);
 
-                // Capture old list in an effectively-final variable for lambda
-                final java.util.List<String> originalUrls = stored;
-                stored = java.util.stream.IntStream.range(0, originalUrls.size())
-                        .mapToObj(i -> {
-                            String old = originalUrls.get(i);
-                            int dot = old.lastIndexOf('.');
-                            String ext = (dot >= 0 && dot < old.length() - 1) ? old.substring(dot) : "";
-                            return publicBaseUrl + "/" + clubId + "/" + galleryId + "/img_" + i + ext;
-                        })
-                        .toList();
-                cover = stored.get(0);
-                // (Optional) run an UPDATE here if you need the corrected cover persisted
-                // pastEventGalleryRepository.updateCover(galleryId, cover);
+            java.util.List<String> storedUrls = new java.util.ArrayList<>();
+            int idx = 0;
+            for (var f : valid) {
+                String orig = f.getOriginalFilename();
+                String ext = (orig != null && orig.lastIndexOf('.') >= 0) ? orig.substring(orig.lastIndexOf('.')).toLowerCase() : firstExt;
+                // Defensive: enforce allowed
+                if (!ext.matches("\\.(jpg|jpeg|png)")) ext = ".jpg";
+                String filename = "img_" + idx + ext;
+                java.nio.file.Path dest = galleryDir.resolve(filename);
+                try (var in = f.getInputStream()) {
+                    java.nio.file.Files.copy(in, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                storedUrls.add(publicBaseUrl + "/" + clubId + "/" + galleryId + "/" + filename);
+                idx++;
             }
+            if (storedUrls.isEmpty()) {
+                // cleanup & abort
+                try { java.nio.file.Files.deleteIfExists(galleryDir); } catch (Exception ignore) {}
+                return false;
+            }
+
+            String coverUrl = storedUrls.get(0);
+            pastEventGalleryRepository.updateCover(galleryId, coverUrl);
 
             java.util.List<PastEventImage> imgs = new java.util.ArrayList<>();
             int order = 0;
-            for (String url : stored) {
+            for (String url : storedUrls) {
                 imgs.add(new PastEventImage(galleryId, url, order++));
             }
             pastEventGalleryRepository.insertImages(galleryId, imgs);
             return true;
         } catch (Exception e) {
-            // log if you have a logger
             return false;
         }
     }
