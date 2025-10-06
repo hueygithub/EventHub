@@ -81,7 +81,7 @@ public class ClubController {
                                   @RequestParam int clubId,
                                   RedirectAttributes redirectAttributes) {
         clubService.rejectOrganizer(userId, clubId);
-        redirectAttributes.addFlashAttribute("message", "Organizer request rejected.");
+        redirectAttributes.addFlashAttribute("error", "Organizer request rejected.");
         return "redirect:/clubs/pending-organizers";
     }
 
@@ -108,7 +108,7 @@ public class ClubController {
                 if (ct != null && ct.toLowerCase().startsWith("image/")) {
                     clubService.setClubImage(clubId, image.getBytes(), ct, image.getOriginalFilename());
                 } else {
-                    redirectAttributes.addFlashAttribute("message", "Unsupported file type. Please upload an image.");
+                    redirectAttributes.addFlashAttribute("error", "Unsupported file type. Please upload an image.");
                 }
             }
         } catch (Exception ignored) { /* best-effort; keep creating */ }
@@ -281,7 +281,7 @@ public class ClubController {
             redirectAttributes.addFlashAttribute("message", "Club deleted.");
             return "redirect:/clubs";
         }
-        redirectAttributes.addFlashAttribute("message", "You are not allowed to delete this club.");
+        redirectAttributes.addFlashAttribute("error", "You are not allowed to delete this club.");
         return "redirect:/clubs/" + id;
     }
 
@@ -320,31 +320,31 @@ public class ClubController {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
         if (name == null || name.isBlank()) {
-            redirectAttributes.addFlashAttribute("message", "Event name is required.");
+            redirectAttributes.addFlashAttribute("error", "Event name is required.");
             return "redirect:/clubs/" + id;
         }
         if (description == null || description.isBlank()) {
-            redirectAttributes.addFlashAttribute("message", "Description is required.");
+            redirectAttributes.addFlashAttribute("error", "Description is required.");
             return "redirect:/clubs/" + id;
         }
         // Parse date-time from HTML datetime-local (e.g., 2025-09-28T18:30)
         java.time.LocalDateTime dt = null;
         try { dt = java.time.LocalDateTime.parse(date); } catch (Exception e) { dt = null; }
         if (dt == null) {
-            redirectAttributes.addFlashAttribute("message", "Please enter a valid date and time.");
+            redirectAttributes.addFlashAttribute("error", "Please enter a valid date and time.");
             return "redirect:/clubs/" + id;
         }
         if (location != null) location = location.trim();
         if (location == null || location.isBlank() || location.length() > 200) {
-            redirectAttributes.addFlashAttribute("message", "Location is required and must be 200 characters or fewer.");
+            redirectAttributes.addFlashAttribute("error", "Location is required and must be 200 characters or fewer.");
             return "redirect:/clubs/" + id;
         }
         if (capacity == null || capacity < 0) {
-            redirectAttributes.addFlashAttribute("message", "Capacity is required and must be zero or more.");
+            redirectAttributes.addFlashAttribute("error", "Capacity is required and must be zero or more.");
             return "redirect:/clubs/" + id;
         }
         if (price == null || price.compareTo(java.math.BigDecimal.ZERO) < 0) {
-            redirectAttributes.addFlashAttribute("message", "Price is required and must be zero or more.");
+            redirectAttributes.addFlashAttribute("error", "Price is required and must be zero or more.");
             return "redirect:/clubs/" + id;
         }
         // Require at least one tag
@@ -358,7 +358,7 @@ public class ClubController {
                     .toList();
         }
         if (cleanTags.isEmpty()) {
-            redirectAttributes.addFlashAttribute("message", "Please select at least one tag.");
+            redirectAttributes.addFlashAttribute("error", "Please select at least one tag.");
             return "redirect:/clubs/" + id;
         }
 
@@ -366,7 +366,7 @@ public class ClubController {
         boolean validGeo = false;
         try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
         if (!validGeo) {
-            redirectAttributes.addFlashAttribute("message", "Please enter a valid place or address.");
+            redirectAttributes.addFlashAttribute("error", "Please enter a valid place or address.");
             return "redirect:/clubs/" + id;
         }
 
@@ -392,7 +392,7 @@ public class ClubController {
             try { eventService.notifyNewEvent(eventId, id, cleanTags); } catch (Exception ignored) {}
             return "redirect:/events/" + eventId;
         }
-        redirectAttributes.addFlashAttribute("message", "You are not allowed to create events for this club or data was invalid.");
+        redirectAttributes.addFlashAttribute("error", "You are not allowed to create events for this club or data was invalid.");
         return "redirect:/clubs/" + id;
     }
 
