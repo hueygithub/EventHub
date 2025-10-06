@@ -7,6 +7,9 @@ import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.event.repositories.RsvpRepository;
+import au.edu.rmit.sept.webapp.club.repositories.PastEventGalleryRepository;
+import au.edu.rmit.sept.webapp.club.models.PastEventGallery;
+import au.edu.rmit.sept.webapp.club.models.PastEventImage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,17 +24,20 @@ public class ClubService {
     private final NotificationRepository notificationRepository; // added
     private final EventRepository eventRepository;
     private final RsvpRepository rsvpRepository;
+    private final PastEventGalleryRepository pastEventGalleryRepository;
 
     public ClubService(ClubRepository clubRepository,
                        UserClubRepository userClubRepository,
                        NotificationRepository notificationRepository,
                        EventRepository eventRepository,
-                       RsvpRepository rsvpRepository) { // added params
+                       RsvpRepository rsvpRepository,
+                       PastEventGalleryRepository pastEventGalleryRepository) { // added
         this.clubRepository = clubRepository;
         this.userClubRepository = userClubRepository;
         this.notificationRepository = notificationRepository; // assign
         this.eventRepository = eventRepository;
         this.rsvpRepository = rsvpRepository;
+        this.pastEventGalleryRepository = pastEventGalleryRepository;
     }
 
     /* ------------------------- Pending organiser requests ------------------------- */
@@ -262,5 +268,91 @@ public class ClubService {
     @Transactional(readOnly = true)
     public au.edu.rmit.sept.webapp.club.repositories.ClubRepository.ClubImage fetchClubImage(int clubId) {
         return clubRepository.fetchClubImage(clubId);
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<PastEventGallery> listPastGalleries(int clubId) {
+        return pastEventGalleryRepository.findByClubId(clubId);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public boolean createPastGallery(Long userId,
+                                     int clubId,
+                                     String title,
+                                     java.util.List<org.springframework.web.multipart.MultipartFile> images,
+                                     java.nio.file.Path rootUploadDir,
+                                     String publicBaseUrl) {
+        // Use service-level check to avoid direct repository dependency if method missing
+        if (userId == null || !isUserOrganizerOfClub(userId, clubId)) return false;
+
+        String t = title == null ? "" : title.trim();
+        if (t.isEmpty()) return false;
+        if (images == null || images.isEmpty()) return false;
+
+        try {
+            java.util.List<String> stored = new java.util.ArrayList<>();
+
+            // Temporary folder (will rename once real gallery ID known)
+            Long tempGalleryId = System.currentTimeMillis();
+            java.nio.file.Path galleryDir = rootUploadDir
+                    .resolve(String.valueOf(clubId))
+                    .resolve(String.valueOf(tempGalleryId));
+            java.nio.file.Files.createDirectories(galleryDir);
+
+            int idx = 0;
+            for (var mf : images) {
+                if (mf == null || mf.isEmpty()) continue;
+                String original = mf.getOriginalFilename();
+                String ext = (original != null && original.contains(".")) ? original.substring(original.lastIndexOf('.')) : "";
+                if (ext.length() > 10) ext = ext.substring(0, 10); // sanity
+                String fname = "img_" + idx + ext;
+                java.nio.file.Path dest = galleryDir.resolve(fname);
+                try (var in = mf.getInputStream()) {
+                    java.nio.file.Files.copy(in, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                stored.add(publicBaseUrl + "/" + clubId + "/" + tempGalleryId + "/" + fname);
+                idx++;
+            }
+            if (stored.isEmpty()) return false;
+
+            // Insert gallery with temporary cover (first image)
+            String cover = stored.get(0);
+            Long galleryId = pastEventGalleryRepository.insertGallery(clubId, t, cover);
+            if (galleryId == null) return false;
+
+            // If DB-generated ID differs, rename directory & rebuild URLs
+            if (!galleryId.equals(tempGalleryId)) {
+                java.nio.file.Path finalDir = rootUploadDir
+                        .resolve(String.valueOf(clubId))
+                        .resolve(String.valueOf(galleryId));
+                java.nio.file.Files.createDirectories(finalDir.getParent());
+                java.nio.file.Files.move(galleryDir, finalDir);
+
+                // Capture old list in an effectively-final variable for lambda
+                final java.util.List<String> originalUrls = stored;
+                stored = java.util.stream.IntStream.range(0, originalUrls.size())
+                        .mapToObj(i -> {
+                            String old = originalUrls.get(i);
+                            int dot = old.lastIndexOf('.');
+                            String ext = (dot >= 0 && dot < old.length() - 1) ? old.substring(dot) : "";
+                            return publicBaseUrl + "/" + clubId + "/" + galleryId + "/img_" + i + ext;
+                        })
+                        .toList();
+                cover = stored.get(0);
+                // (Optional) run an UPDATE here if you need the corrected cover persisted
+                // pastEventGalleryRepository.updateCover(galleryId, cover);
+            }
+
+            java.util.List<PastEventImage> imgs = new java.util.ArrayList<>();
+            int order = 0;
+            for (String url : stored) {
+                imgs.add(new PastEventImage(galleryId, url, order++));
+            }
+            pastEventGalleryRepository.insertImages(galleryId, imgs);
+            return true;
+        } catch (Exception e) {
+            // log if you have a logger
+            return false;
+        }
     }
 }

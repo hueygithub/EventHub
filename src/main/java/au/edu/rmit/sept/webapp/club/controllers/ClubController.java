@@ -6,6 +6,7 @@
 package au.edu.rmit.sept.webapp.club.controllers;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
+import au.edu.rmit.sept.webapp.club.models.PastEventGallery;
 import au.edu.rmit.sept.webapp.club.services.ClubService;
 import au.edu.rmit.sept.webapp.common.services.ReportService;
 import au.edu.rmit.sept.webapp.common.services.TagService;
@@ -230,6 +231,14 @@ public class ClubController {
         } catch (Exception ignore) {
             model.addAttribute("allTags", java.util.List.of());
         }
+
+        // Past event galleries
+        try {
+            model.addAttribute("pastGalleries", clubService.listPastGalleries(id));
+        } catch (Exception ignored) {
+            model.addAttribute("pastGalleries", java.util.List.of());
+        }
+
         return "club/detail";
     }
 
@@ -397,6 +406,26 @@ public class ClubController {
                 .header(HttpHeaders.CONTENT_TYPE, img.contentType() != null ? img.contentType() : "application/octet-stream")
                 .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
                 .body(body);
+    }
+
+    /**
+     * Create a past event gallery for this club (organisers only).
+     */
+    @PostMapping("/{id}/past-gallery")
+    public String createPastGallery(@PathVariable int id,
+                                    @RequestParam("title") String title,
+                                    @RequestParam("pictures") List<MultipartFile> pictures,
+                                    HttpSession session,
+                                    RedirectAttributes ra) {
+        Long userId = getUserId(session);
+        if (userId == null) {
+            return "redirect:/login";
+        }
+        java.nio.file.Path uploadRoot = java.nio.file.Paths.get("uploads", "past-gallery");
+        String publicBase = "/media/past-gallery";
+        boolean ok = clubService.createPastGallery(userId, id, title, pictures, uploadRoot, publicBase);
+        ra.addFlashAttribute("message", ok ? "Gallery added." : "Failed to add gallery.");
+        return "redirect:/clubs/" + id + "#past-gallery";
     }
 
     /* --------------------------------- Helpers --------------------------------- */
