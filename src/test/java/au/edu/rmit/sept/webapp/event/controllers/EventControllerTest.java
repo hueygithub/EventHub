@@ -271,7 +271,7 @@ class EventControllerTest {
                         .param("tags","Music"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/events/10"))
-                .andExpect(flash().attribute("message", "Invalid location. Please enter a location up to 200 characters."));
+                .andExpect(flash().attribute("error", "Invalid location. Please enter a location up to 200 characters."));
 
         verifyNoInteractions(locationValidationService, service);
     }
@@ -289,7 +289,7 @@ class EventControllerTest {
                         .param("tags","Music"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/events/10"))
-                .andExpect(flash().attribute("message", "Capacity must be zero or greater."));
+                .andExpect(flash().attribute("error", "Capacity must be zero or greater."));
     }
 
     @Test
@@ -305,7 +305,7 @@ class EventControllerTest {
                         .param("tags","Music"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/events/10"))
-                .andExpect(flash().attribute("message", "Price is required and must be zero or more."));
+                .andExpect(flash().attribute("error", "Price is required and must be zero or more."));
     }
 
     @Test
@@ -323,7 +323,7 @@ class EventControllerTest {
                         .param("tags","Music"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/events/10"))
-                .andExpect(flash().attribute("message", "Please enter a valid place or address."));
+                .andExpect(flash().attribute("error", "Please enter a valid place or address."));
     }
 
     @Test
@@ -340,7 +340,7 @@ class EventControllerTest {
                         .param("price","0"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/events/10"))
-                .andExpect(flash().attribute("message", "Please select at least one tag."));
+                .andExpect(flash().attribute("error", "Please select at least one tag."));
     }
 
     @Test

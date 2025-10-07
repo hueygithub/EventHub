@@ -108,7 +108,7 @@ class ClubControllerTest {
                     .param("clubId", String.valueOf(clubId)))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/pending-organizers"))
-                .andExpect(flash().attribute("message", "Organizer request rejected."));
+                .andExpect(flash().attribute("error", "Organizer request rejected."));
 
             verify(clubService).rejectOrganizer(userId, clubId);
         }
@@ -653,7 +653,7 @@ class ClubControllerTest {
                     .sessionAttr("userId", userId))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + clubId))
-                .andExpect(flash().attribute("message", "You are not allowed to delete this club."));
+                .andExpect(flash().attribute("error", "You are not allowed to delete this club."));
 
             verify(clubService).deleteClub(userId, clubId);
         }
@@ -824,7 +824,7 @@ class ClubControllerTest {
                     .param("tags", "sports"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + clubId))
-                .andExpect(flash().attribute("message", "Please enter a valid place or address."));
+                .andExpect(flash().attribute("error", "Please enter a valid place or address."));
 
             verify(eventService, never()).createEventForClub(anyLong(), anyInt(), anyString(), 
                 anyString(), any(LocalDateTime.class), anyString(), anyInt(), any(BigDecimal.class), 
@@ -857,7 +857,7 @@ class ClubControllerTest {
                     .param("tags", "sports"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + clubId))
-                .andExpect(flash().attribute("message", "You are not allowed to create events for this club or data was invalid."));
+                .andExpect(flash().attribute("error", "You are not allowed to create events for this club or data was invalid."));
 
             verify(eventService).createEventForClub(eq(userId), eq(clubId), anyString(), 
                 anyString(), any(LocalDateTime.class), eq(location), anyInt(), any(BigDecimal.class), 
