@@ -1,5 +1,7 @@
+# docker/docker-compose.yml
+name: eventhub
+
 services:
-  # MySQL Database
   mysqldb:
     container_name: eventhub_db
     image: mysql:8.0
@@ -16,33 +18,11 @@ services:
       - ./initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -proot"]
+      interval: 30s
       timeout: 20s
       retries: 10
-      interval: 30s
       start_period: 30s
 
-  # Spring Boot Web Application
-  webapp:
-    container_name: eventhub_webapp
-    image: eventhub-webapp:latest
-    restart: unless-stopped
-    ports:
-      - "8080:8080"
-    environment:
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysqldb:3306/eventhub
-      - SPRING_DATASOURCE_USERNAME=user
-      - SPRING_DATASOURCE_PASSWORD=user
-    depends_on:
-      mysqldb:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:8080/ || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-
-  # Database Management Tool
   adminer:
     container_name: eventhub_adminer
     image: adminer
@@ -52,5 +32,68 @@ services:
     depends_on:
       - mysqldb
 
+  # DEV: hot reload via mvn spring-boot:run + bind mount
+  webapp-dev:
+    container_name: eventhub_webapp_dev
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    command: mvn -q spring-boot:run -Dspring-boot.run.profiles=dev
+    volumes:
+      - ../:/app
+      - m2_cache:/root/.m2
+      - ./src/main/resources/static/images/avatars:/app/src/main/resources/static/images/avatars
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/eventhub
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user
+      SPRING_PROFILES_ACTIVE: dev
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-dummy}
+      SPRING_CONFIG_LOCATION: classpath:/application-dev.properties
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://localhost:8081/ || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # PROD: built image (fat JAR) — no bind mounts
+  webapp-prod:
+    container_name: eventhub_webapp_prod
+    image: eventhub-webapp:latest
+    restart: unless-stopped
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/eventhub
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_CONFIG_LOCATION: classpath:/application-prod.properties
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget --no-verbose --tries=1 --spider http://localhost:8082/ || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    volumes:
+      - ./src/main/resources/static/images/avatars:/app/src/main/resources/static/images/avatars
+
 volumes:
   mysql_data:
+  m2_cache:

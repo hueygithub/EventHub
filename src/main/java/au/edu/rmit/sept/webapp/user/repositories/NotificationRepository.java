@@ -44,6 +44,15 @@ public class NotificationRepository {
     }
 
     /**
+     * Creates a notification for a user with a default type.
+     * @param userId User ID
+     * @param message Notification message
+     */
+    public void createNotification(long userId, String message) {
+        create("info", message, userId);
+    }
+
+    /**
      * Returns count of notifications for a user.
      */
     public int countByUser(long userId) {
