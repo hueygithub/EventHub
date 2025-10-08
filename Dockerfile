@@ -16,8 +16,8 @@ RUN ./mvnw -q dependency:go-offline || true
 # Copy source
 COPY src src
 
-# Build (skip tests for container image build speed)
-RUN ./mvnw -q clean package -DskipTests \
+# Build
+RUN ./mvnw -q clean package \
     && cp target/*.jar app.jar
 
 ## Stage 2: Slim runtime (JRE only)
