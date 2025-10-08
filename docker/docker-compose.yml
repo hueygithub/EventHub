@@ -50,6 +50,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: user
       SPRING_PROFILES_ACTIVE: dev
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-dummy}
+      SPRING_CONFIG_LOCATION: classpath:/application-dev.properties
     depends_on:
       mysqldb:
         condition: service_healthy
@@ -76,6 +77,7 @@ services:
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: user
       SPRING_PROFILES_ACTIVE: prod
+      SPRING_CONFIG_LOCATION: classpath:/application-prod.properties
     depends_on:
       mysqldb:
         condition: service_healthy
