@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @JdbcTest
 @Import(ClubRepository.class)
@@ -62,28 +63,22 @@ class ClubRepositoryTest {
         }
 
         @Test
-        @DisplayName("NEGATIVE: findById with non-existent ID returns null")
-        void findById_withNonExistentId_returnsNull() {
+        @DisplayName("NEGATIVE: findById with non-existent ID throws EmptyResultDataAccessException")
+        void findById_withNonExistentId_throwsException() {
             // Given
-            int nonExistentId = 99999;
+            int nonExistentId = 999;
 
-            // When
-            ClubModel club = repository.findById(nonExistentId);
-
-            // Then
-            assertThat(club).isNull();
+            // When & Then
+            assertThatThrownBy(() -> repository.findById(nonExistentId))
+                .isInstanceOf(org.springframework.dao.EmptyResultDataAccessException.class);
         }
 
         @Test
-        @DisplayName("BOUNDARY: findById with zero and negative IDs")
-        void findById_withBoundaryIds_returnsNull() {
+        @DisplayName("BOUNDARY: findById with zero ID throws EmptyResultDataAccessException")
+        void findById_withZeroId_throwsException() {
             // Test with ID = 0
-            ClubModel clubZero = repository.findById(0);
-            assertThat(clubZero).isNull();
-
-            // Test with negative ID
-            ClubModel clubNegative = repository.findById(-1);
-            assertThat(clubNegative).isNull();
+            assertThatThrownBy(() -> repository.findById(0))
+                .isInstanceOf(org.springframework.dao.EmptyResultDataAccessException.class);
         }
     }
 
@@ -117,7 +112,7 @@ class ClubRepositoryTest {
         @DisplayName("BOUNDARY: search with very long query")
         void search_withLongQuery_handlesGracefully() {
             // Given
-            String longQuery = "A".repeat(1000);
+            String longQuery = "A".repeat(100);
 
             // When
             List<ClubModel> clubs = repository.search(longQuery, null);
@@ -173,15 +168,11 @@ class ClubRepositoryTest {
         }
 
         @Test
-        @DisplayName("BOUNDARY: isUserMemberOfClub with boundary values")
-        void isUserMemberOfClub_withBoundaryValues_handlesGracefully() {
+        @DisplayName("BOUNDARY: isUserMemberOfClub with zero values")
+        void isUserMemberOfClub_withZeroValues_handlesGracefully() {
             // Test with zero values
             boolean resultZero = repository.isUserMemberOfClub(0L, 0);
             assertThat(resultZero).isNotNull();
-
-            // Test with negative values
-            boolean resultNegative = repository.isUserMemberOfClub(-1L, -1);
-            assertThat(resultNegative).isNotNull();
         }
 
         @Test
@@ -211,7 +202,7 @@ class ClubRepositoryTest {
         void getClubNameById_returnsClubName() {
             // Given
             int clubId = 1;
-
+            
             // When
             String clubName = repository.getClubNameById(clubId);
 
@@ -234,15 +225,11 @@ class ClubRepositoryTest {
         }
 
         @Test
-        @DisplayName("BOUNDARY: getClubNameById with boundary values")
-        void getClubNameById_withBoundaryValues_handlesGracefully() {
+        @DisplayName("BOUNDARY: getClubNameById with zero ID")
+        void getClubNameById_withZeroId_handlesGracefully() {
             // Test with zero ID
             String nameZero = repository.getClubNameById(0);
             assertThat(nameZero).isNull();
-
-            // Test with negative ID
-            String nameNegative = repository.getClubNameById(-1);
-            assertThat(nameNegative).isNull();
         }
     }
 

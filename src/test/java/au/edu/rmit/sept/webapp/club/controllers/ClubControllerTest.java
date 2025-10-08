@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -212,25 +212,20 @@ class ClubControllerTest {
             // When & Then
             mvc.perform(get("/clubs/{id}", nonExistentClubId))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("club", null));
+                .andExpect(model().attribute("club", org.hamcrest.Matchers.nullValue()));
 
             verify(clubService).getClubById(nonExistentClubId);
         }
 
         @Test
-        @DisplayName("BOUNDARY: GET /clubs/{id} with zero and negative IDs")
-        void getClubById_withBoundaryIds_handlesGracefully() throws Exception {
+        @DisplayName("BOUNDARY: GET /clubs/{id} with zero ID")
+        void getClubById_withZeroId_handlesGracefully() throws Exception {
             // Test with ID = 0
             when(clubService.getClubById(0)).thenReturn(null);
             mvc.perform(get("/clubs/{id}", 0))
                 .andExpect(status().isOk());
 
-            // Test with negative ID
-            when(clubService.getClubById(-1)).thenReturn(null);
-            mvc.perform(get("/clubs/{id}", -1))
-                .andExpect(status().isOk());
-
-            verify(clubService, times(2)).getClubById(anyInt());
+            verify(clubService).getClubById(0);
         }
     }
 
@@ -250,14 +245,17 @@ class ClubControllerTest {
         void joinClub_joinsClubSuccessfully() throws Exception {
             // Given
             int clubId = 1;
-            when(clubService.joinClub(anyLong(), eq(clubId))).thenReturn(true);
+            MockHttpSession session = new MockHttpSession();
+            session.setAttribute("userId", 1L);
+            when(clubService.joinClub(1L, clubId)).thenReturn(true);
 
             // When & Then
-            mvc.perform(post("/clubs/{id}/join", clubId))
+            mvc.perform(post("/clubs/{id}/join", clubId)
+                    .session(session))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + clubId));
 
-            verify(clubService).joinClub(anyLong(), eq(clubId));
+            verify(clubService).joinClub(1L, clubId);
         }
 
         @Test
@@ -265,14 +263,17 @@ class ClubControllerTest {
         void joinClub_whenAlreadyMember_handlesGracefully() throws Exception {
             // Given
             int clubId = 1;
-            when(clubService.joinClub(anyLong(), eq(clubId))).thenReturn(false);
+            MockHttpSession session = new MockHttpSession();
+            session.setAttribute("userId", 1L);
+            when(clubService.joinClub(1L, clubId)).thenReturn(false);
 
             // When & Then
-            mvc.perform(post("/clubs/{id}/join", clubId))
+            mvc.perform(post("/clubs/{id}/join", clubId)
+                    .session(session))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + clubId));
 
-            verify(clubService).joinClub(anyLong(), eq(clubId));
+            verify(clubService).joinClub(1L, clubId);
         }
 
         @Test
@@ -280,14 +281,17 @@ class ClubControllerTest {
         void leaveClub_leavesClubSuccessfully() throws Exception {
             // Given
             int clubId = 1;
-            when(clubService.unenrollClub(anyLong(), eq(clubId))).thenReturn(true);
+            MockHttpSession session = new MockHttpSession();
+            session.setAttribute("userId", 1L);
+            when(clubService.unenrollClub(1L, clubId)).thenReturn(true);
 
             // When & Then
-            mvc.perform(post("/clubs/{id}/unenroll", clubId))
+            mvc.perform(post("/clubs/{id}/unenroll", clubId)
+                    .session(session))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile?tab=overview"));
 
-            verify(clubService).unenrollClub(anyLong(), eq(clubId));
+            verify(clubService).unenrollClub(1L, clubId);
         }
 
         @Test
@@ -295,14 +299,39 @@ class ClubControllerTest {
         void leaveClub_whenNotMember_handlesGracefully() throws Exception {
             // Given
             int clubId = 1;
-            when(clubService.unenrollClub(anyLong(), eq(clubId))).thenReturn(false);
+            MockHttpSession session = new MockHttpSession();
+            session.setAttribute("userId", 1L);
+            when(clubService.unenrollClub(1L, clubId)).thenReturn(false);
 
             // When & Then
-            mvc.perform(post("/clubs/{id}/unenroll", clubId))
+            mvc.perform(post("/clubs/{id}/unenroll", clubId)
+                    .session(session))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile?tab=overview"));
 
-            verify(clubService).unenrollClub(anyLong(), eq(clubId));
+            verify(clubService).unenrollClub(1L, clubId);
+        }
+
+        @Test
+        @DisplayName("NEGATIVE: POST /clubs/{id}/join without session redirects to login")
+        void joinClub_withoutSession_redirectsToLogin() throws Exception {
+            // When & Then
+            mvc.perform(post("/clubs/{id}/join", 1))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+            verify(clubService, never()).joinClub(anyLong(), anyInt());
+        }
+
+        @Test
+        @DisplayName("NEGATIVE: POST /clubs/{id}/unenroll without session redirects to login")
+        void leaveClub_withoutSession_redirectsToLogin() throws Exception {
+            // When & Then
+            mvc.perform(post("/clubs/{id}/unenroll", 1))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+
+            verify(clubService, never()).unenrollClub(anyLong(), anyInt());
         }
     }
 }

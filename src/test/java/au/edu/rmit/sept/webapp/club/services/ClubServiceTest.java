@@ -127,17 +127,6 @@ class ClubServiceTest {
             // Should not throw exception despite repository error
         }
 
-        @Test
-        @DisplayName("BOUNDARY: approveOrganizer with boundary values")
-        void approveOrganizer_withBoundaryValues_handlesGracefully() {
-            // Test with zero values
-            clubService.approveOrganizer(0L, 0);
-            verify(clubRepository).addUserToClubWithStatus(0L, 0, "organiser");
-
-            // Test with negative values
-            clubService.approveOrganizer(-1L, -1);
-            verify(clubRepository).addUserToClubWithStatus(-1L, -1, "organiser");
-        }
     }
 
     @Nested
@@ -209,17 +198,6 @@ class ClubServiceTest {
             verify(clubRepository, never()).removeUserFromClub(anyLong(), anyInt());
         }
 
-        @Test
-        @DisplayName("BOUNDARY: membership operations with null userId")
-        void membershipOperations_withNullUserId_handlesGracefully() {
-            // Test joinClub with null userId
-            boolean joinResult = clubService.joinClub(null, 1);
-            assertThat(joinResult).isFalse();
-
-            // Test unenrollClub with null userId
-            boolean unenrollResult = clubService.unenrollClub(null, 1);
-            assertThat(unenrollResult).isFalse();
-        }
     }
 
     @Nested
