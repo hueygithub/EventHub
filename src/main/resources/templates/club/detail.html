@@ -75,11 +75,40 @@
         </div>
       </div>
     </div>
-    <div class="col-md-6 mb-3">
+
+    <!-- Past Event Gallery Section -->
+    <div class="col-md-6 mb-3" id="past-gallery">
       <div class="card h-100">
-        <div class="card-body">
-          <h5 class="card-title mb-2">Past Event Galleries</h5>
-          <p class="card-text">Coming soon...</p>
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h5 class="card-title mb-0">Past Event Gallery</h5>
+            <button th:if="${isOrganizer}" type="button"
+                    class="btn btn-success btn-sm"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addPastGalleryModal">
+              Add past event gallery
+            </button>
+          </div>
+
+          <div th:if="${pastGalleries != null and !#lists.isEmpty(pastGalleries)}" class="row g-2">
+            <div class="col-6" th:each="g : ${pastGalleries}">
+              <div class="card position-relative h-100 shadow-sm">
+                <div class="ratio ratio-4x3">
+                  <img th:src="${g.coverImageUrl}"
+                       class="w-100 h-100 object-fit-cover rounded-top"
+                       alt="gallery cover"
+                       th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|">
+                </div>
+                <div class="position-absolute bottom-0 start-0 end-0 p-2"
+                     style="background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0));">
+                  <div class="text-white small fw-semibold text-truncate" th:text="${g.title}">Title</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${pastGalleries == null or #lists.isEmpty(pastGalleries)}" class="text-muted small">
+            No past galleries yet.
+          </div>
         </div>
       </div>
     </div>
@@ -244,6 +273,36 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
         <button type="submit" class="btn btn-success">Create Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Past Gallery Modal -->
+<div class="modal fade" id="addPastGalleryModal" tabindex="-1" aria-labelledby="addPastGalleryModalLabel" aria-hidden="true" th:if="${isOrganizer}">
+  <div class="modal-dialog">
+    <form class="modal-content" method="post"
+          th:action="@{'/clubs/' + ${club.clubId} + '/past-gallery'}"
+          enctype="multipart/form-data">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addPastGalleryModalLabel">Add Past Event Gallery</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <div class="mb-3">
+          <label class="form-label">Gallery / Event Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" name="title" required maxlength="150" placeholder="e.g. 2024 New Years Ride">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Photos <span class="text-danger">*</span></label>
+          <input type="file" class="form-control" name="pictures" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple required>
+          <div class="form-text">Select one or more JPG/PNG images (first becomes cover, max 2MB each).</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-success">Add</button>
       </div>
     </form>
   </div>
