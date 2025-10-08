@@ -28,7 +28,7 @@ CREATE TABLE badge (
     BadgeID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Description TEXT,
-    ImageURL VARCHAR(512) NULL
+    ImageURL VARCHAR(512) NOT NULL DEFAULT '/images/badges/default-badge.png'
 ) ENGINE=InnoDB;
 
 CREATE TABLE userbadge (

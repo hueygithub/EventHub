@@ -269,7 +269,8 @@ public class ClubRepository {
                 (rs, i) -> rs.getLong(1), badgeName);
         Long badgeId;
         if (found.isEmpty()) {
-            jdbc.update("INSERT INTO badge (Name, Description, ImageURL) VALUES (?, ?, NULL)", badgeName, badgeDesc);
+            String defaultImageURL = "/images/badges/organizer-badge.png"; // Default image URL for badges
+            jdbc.update("INSERT INTO badge (Name, Description, ImageURL) VALUES (?, ?, ?)", badgeName, badgeDesc, defaultImageURL);
             badgeId = jdbc.queryForObject("SELECT BadgeID FROM badge WHERE Name = ?", Long.class, badgeName);
         } else {
             badgeId = found.get(0);
