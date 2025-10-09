@@ -320,4 +320,24 @@ public class ClubRepository {
         String sql = "UPDATE club SET Status = 'deleted' WHERE ClubID = ? AND Status <> 'deleted'";
         return jdbc.update(sql, clubId);
     }
+
+    public int countActiveOrganizerRolesForUser(long userId) {
+    String sql = """
+        SELECT COUNT(*)
+        FROM userclub uc
+        JOIN club c ON c.ClubID = uc.ClubID
+        WHERE uc.UserID = ? 
+          AND uc.Status = 'organiser'
+          AND c.Status = 'active'
+        """;
+        Integer n = jdbc.queryForObject(sql, Integer.class, userId);
+        return n == null ? 0 : n;
+    }
+
+    public boolean userHasAnyOrganizerRole(long userId) {
+        String sql = "SELECT EXISTS(SELECT 1 FROM userclub WHERE UserID = ? AND Status = 'organiser')";
+        Boolean b = jdbc.queryForObject(sql, Boolean.class, userId);
+        return Boolean.TRUE.equals(b);
+    }
 }
+

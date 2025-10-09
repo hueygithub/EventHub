@@ -12,6 +12,7 @@ import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
 import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;   
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -69,6 +70,12 @@ public class ProfileController {
         return avatarCatalog.all();
     }
 
+    private void hydrateOrganizerFlags(Model model, long userId) {
+        boolean hasRole = clubRepo.userHasAnyOrganizerRole(userId);
+        model.addAttribute("isOrganizer", hasRole);
+        model.addAttribute("organizerClubCount", hasRole ? 1 : 0); // optional
+    }
+
     // ----- Pages -----
 
     @GetMapping("/profile")
@@ -77,15 +84,17 @@ public class ProfileController {
                               Model model) {
 
         Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) return "redirect:/login";
+
         String userName  = (String) session.getAttribute("userName");
         String userImage = (String) session.getAttribute("userImage");
-
-        if (userId == null) return "redirect:/login";
 
         model.addAttribute("currentUserName", userName);
         model.addAttribute("currentUserImage", userImage);
         model.addAttribute("allTags", tagRepository.findAll());
         model.addAttribute("tab", tab);
+
+        hydrateOrganizerFlags(model, userId);
 
         // Always fetch user tags for all tabs
         var userTags = tagRepo.findNamesByUserId(userId);
@@ -121,8 +130,24 @@ public class ProfileController {
         } else if ("notifications".equals(tab)) {
             var notifs = notificationRepo.listByUser(userId);
             model.addAttribute("notifications", notifs != null ? notifs : List.of());
-        }
+        } else if ("organizer".equals(tab)) {
+            if (!clubRepo.userHasAnyOrganizerRole(userId)) {
+                return "redirect:/profile?tab=overview";
+            }
+            model.addAttribute("isOrganizer", true);
 
+            var organizerClubs = clubRepo.findClubsForUser(userId).stream()
+                .filter(au.edu.rmit.sept.webapp.club.models.ClubModel::isOrganizer)
+                .toList();
+
+            var byClub = new java.util.HashMap<Integer, java.util.List<au.edu.rmit.sept.webapp.event.models.EventModel>>();
+            for (var c : organizerClubs) {
+                byClub.put(c.getClubId(), eventRepo.findUpcomingEventsForClub(c.getClubId()));
+            }
+            model.addAttribute("organizerClubs", organizerClubs);
+            model.addAttribute("eventsByClub", byClub);
+            model.addAttribute("eventTags", tagRepo.findAll().stream().map(t -> t.getName()).toList());
+        }
         return "user/profile";
     }
 

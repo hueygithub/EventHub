@@ -418,5 +418,19 @@
   }
 })();
 </script>
+
+<script>
+(function () {
+  const p = new URLSearchParams(window.location.search).get('open');
+  const map = {
+    editEvent:   '#editEventModal',
+    deleteEvent: '#deleteEventModal'
+  };
+  const sel = map[p];
+  if (!sel) return;
+  const el = document.querySelector(sel);
+  if (el) bootstrap.Modal.getOrCreateInstance(el).show();
+})();
+</script>
   </body>
 </html>

@@ -190,6 +190,21 @@
 <!-- Scripts -->
 <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 
+<script>
+(function () {
+  const p = new URLSearchParams(window.location.search).get('open');
+  const map = {
+    editClub:    '#editClubModal',
+    deleteClub:  '#deleteClubModal',
+    createEvent: '#createEventModal'
+  };
+  const sel = map[p];
+  if (!sel) return;
+  const el = document.querySelector(sel);
+  if (el) bootstrap.Modal.getOrCreateInstance(el).show();
+})();
+</script>
+
 <!-- Create Event Modal (organisers only) -->
 <div class="modal fade" id="createEventModal" tabindex="-1" aria-labelledby="createEventModalLabel" aria-hidden="true" th:if="${isOrganizer}">
   <div class="modal-dialog">
