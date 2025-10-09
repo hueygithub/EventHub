@@ -1,8 +1,8 @@
 package au.edu.rmit.sept.webapp.club.services;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
-import au.edu.rmit.sept.webapp.club.models.PendingOrganizerRequest;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
+import au.edu.rmit.sept.webapp.club.repositories.PastEventGalleryRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
@@ -16,7 +16,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -46,13 +45,16 @@ class ClubServiceTest {
     @Mock
     private RsvpRepository rsvpRepository;
 
+    @Mock
+    private PastEventGalleryRepository pastEventGalleryRepository;
+
     private ClubService clubService;
 
     @BeforeEach
     void setUp() {
         clubService = new ClubService(
             clubRepository, userClubRepository, notificationRepository,
-            eventRepository, rsvpRepository
+            eventRepository, rsvpRepository, pastEventGalleryRepository
         );
     }
 
@@ -366,7 +368,7 @@ class ClubServiceTest {
             int result = clubService.countMembers(clubId);
 
             // Then
-            assertThat(result).isEqualTo(0);
+            assertThat(result).isZero();
             verify(eventRepository).countMembersForClub(clubId);
         }
 

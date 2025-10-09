@@ -14,6 +14,14 @@ public interface UserClubRepository extends JpaRepository<UserClubModel, UserClu
 
     boolean existsByIdUserIdAndStatus(Long userId, String status);
 
+    /**
+     * Checks if a user is already a member or organizer of a specific club.
+     * @param userId The ID of the user.
+     * @param clubId The ID of the club.
+     * @return True if the user is already a member or organizer, false otherwise.
+     */
+    boolean existsByIdUserIdAndIdClubId(Long userId, int clubId);
+
     @Query(value = """
         SELECT u.UserID   AS userId,
                u.Name     AS userName,

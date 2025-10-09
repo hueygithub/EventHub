@@ -7,6 +7,9 @@ import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.event.repositories.RsvpRepository;
+import au.edu.rmit.sept.webapp.club.repositories.PastEventGalleryRepository;
+import au.edu.rmit.sept.webapp.club.models.PastEventGallery;
+import au.edu.rmit.sept.webapp.club.models.PastEventImage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,17 +24,20 @@ public class ClubService {
     private final NotificationRepository notificationRepository; // added
     private final EventRepository eventRepository;
     private final RsvpRepository rsvpRepository;
+    private final PastEventGalleryRepository pastEventGalleryRepository;
 
     public ClubService(ClubRepository clubRepository,
                        UserClubRepository userClubRepository,
                        NotificationRepository notificationRepository,
                        EventRepository eventRepository,
-                       RsvpRepository rsvpRepository) { // added params
+                       RsvpRepository rsvpRepository,
+                       PastEventGalleryRepository pastEventGalleryRepository) { // added
         this.clubRepository = clubRepository;
         this.userClubRepository = userClubRepository;
         this.notificationRepository = notificationRepository; // assign
         this.eventRepository = eventRepository;
         this.rsvpRepository = rsvpRepository;
+        this.pastEventGalleryRepository = pastEventGalleryRepository;
     }
 
     /* ------------------------- Pending organiser requests ------------------------- */
@@ -262,5 +268,119 @@ public class ClubService {
     @Transactional(readOnly = true)
     public au.edu.rmit.sept.webapp.club.repositories.ClubRepository.ClubImage fetchClubImage(int clubId) {
         return clubRepository.fetchClubImage(clubId);
+    }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public List<PastEventGallery> listPastGalleries(int clubId) {
+        return pastEventGalleryRepository.findByClubId(clubId);
+    }
+
+    @org.springframework.transaction.annotation.Transactional
+    public boolean createPastGallery(Long userId,
+                                     int clubId,
+                                     String title,
+                                     java.util.List<org.springframework.web.multipart.MultipartFile> images,
+                                     java.nio.file.Path rootUploadDir,
+                                     String publicBaseUrl) {
+        if (userId == null || !isUserOrganizerOfClub(userId, clubId)) return false;
+
+        String t = (title == null) ? "" : title.trim();
+        if (t.isEmpty()) return false;
+        if (images == null || images.isEmpty()) return false;
+
+        // Filter & validate files (jpg / png)
+        java.util.List<org.springframework.web.multipart.MultipartFile> valid = new java.util.ArrayList<>();
+        for (var f : images) {
+            if (f == null || f.isEmpty()) continue;
+            String name = f.getOriginalFilename();
+            String ext = (name != null && name.lastIndexOf('.') >= 0) ? name.substring(name.lastIndexOf('.')).toLowerCase() : "";
+            if (!ext.matches("\\.(jpg|jpeg|png)")) continue;
+            valid.add(f);
+        }
+        if (valid.isEmpty()) return false;
+
+        try {
+            // Get extension of first file for cover path pre-computation
+            String firstName = valid.get(0).getOriginalFilename();
+            String firstExt = (firstName != null && firstName.lastIndexOf('.') >= 0)
+                    ? firstName.substring(firstName.lastIndexOf('.')).toLowerCase() : ".jpg";
+
+            // Temporarily insert gallery with a placeholder cover; will update after saving files
+            String placeholderCover = "";
+            Long galleryId = pastEventGalleryRepository.insertGallery(clubId, t, placeholderCover);
+            if (galleryId == null) return false;
+
+            java.nio.file.Path galleryDir = rootUploadDir
+                    .resolve(String.valueOf(clubId))
+                    .resolve(String.valueOf(galleryId));
+            java.nio.file.Files.createDirectories(galleryDir);
+
+            java.util.List<String> storedUrls = new java.util.ArrayList<>();
+            int idx = 0;
+            for (var f : valid) {
+                String orig = f.getOriginalFilename();
+                String ext = (orig != null && orig.lastIndexOf('.') >= 0) ? orig.substring(orig.lastIndexOf('.')).toLowerCase() : firstExt;
+                // Defensive: enforce allowed
+                if (!ext.matches("\\.(jpg|jpeg|png)")) ext = ".jpg";
+                String filename = "img_" + idx + ext;
+                java.nio.file.Path dest = galleryDir.resolve(filename);
+                try (var in = f.getInputStream()) {
+                    java.nio.file.Files.copy(in, dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                storedUrls.add(publicBaseUrl + "/" + clubId + "/" + galleryId + "/" + filename);
+                idx++;
+            }
+            if (storedUrls.isEmpty()) {
+                // cleanup & abort
+                try { java.nio.file.Files.deleteIfExists(galleryDir); } catch (Exception ignore) {}
+                return false;
+            }
+
+            String coverUrl = storedUrls.get(0);
+            pastEventGalleryRepository.updateCover(galleryId, coverUrl);
+
+            java.util.List<PastEventImage> imgs = new java.util.ArrayList<>();
+            int order = 0;
+            for (String url : storedUrls) {
+                imgs.add(new PastEventImage(galleryId, url, order++));
+            }
+            pastEventGalleryRepository.insertImages(galleryId, imgs);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Checks if a user is already a member or organizer of a club.
+     * @param userId The ID of the user.
+     * @param clubId The ID of the club.
+     * @return True if the user is already a member or organizer, false otherwise.
+     */
+    @Transactional(readOnly = true)
+    public boolean isUserAlreadyOrganizerOrMember(Long userId, int clubId) {
+        return userClubRepository.existsByIdUserIdAndIdClubId(userId, clubId);
+    }
+
+    /**
+     * Adds a notification for a user who has requested to become an organizer for a new or existing club.
+     * @param userId The ID of the user.
+     * @param clubId The ID of the club.
+     * @param isNewClub Indicates if the club is newly created.
+     */
+    @Transactional
+    public void addNotificationForOrganizerRequest(Long userId, int clubId, boolean isNewClub) {
+        String clubName = clubRepository.getClubNameById(clubId);
+        String message;
+        if (isNewClub) {
+            message = (clubName == null || clubName.isBlank())
+                ? "Your new club has been created and your request to become an organizer is pending approval."
+                : "Your new club '" + clubName + "' has been created and your request to become an organizer is pending approval.";
+        } else {
+            message = (clubName == null || clubName.isBlank())
+                ? "Your request to become an organizer is pending approval."
+                : "Your request to become an organizer for '" + clubName + "' is pending approval.";
+        }
+        notificationRepository.create("organizer_request_pending", message, userId);
     }
 }
