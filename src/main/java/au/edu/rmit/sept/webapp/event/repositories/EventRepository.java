@@ -1,5 +1,3 @@
-
-
 /**
  * Repository for event data access using JdbcTemplate.
  * Handles queries for events, clubs, tags, RSVPs, and event search/filtering.
@@ -7,7 +5,6 @@
 package au.edu.rmit.sept.webapp.event.repositories;
 
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
-import au.edu.rmit.sept.webapp.event.models.ClubSummary;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementCreator;
@@ -25,32 +22,8 @@ import java.util.stream.Collectors;
 @Repository
 public class EventRepository {
 
-
-    /**
-     * Returns the current available capacity for an event (capacity - RSVPs).
-     * @param eventId Event ID
-     * @return Number of available tickets
-     */
-    public int getAvailableCapacity(int eventId) {
-    Integer capacity = jdbc.queryForObject("SELECT Capacity FROM event WHERE EventID = ?", Integer.class, eventId);
-    Integer rsvpCount = jdbc.queryForObject("SELECT COUNT(*) FROM rsvp WHERE EventID = ?", Integer.class, eventId);
-        if (capacity == null) return 0;
-        return Math.max(0, capacity - (rsvpCount == null ? 0 : rsvpCount));
-    }
-
-
-    /**
-     * Decrements the event's capacity by the given quantity.
-     * @param eventId Event ID
-     * @param quantity Number of tickets to decrement
-     */
-    public void decrementCapacity(int eventId, int quantity) {
-    jdbc.update("UPDATE event SET Capacity = GREATEST(0, Capacity - ?) WHERE EventID = ?", quantity, eventId);
-    }
-
     private final JdbcTemplate jdbc;
     private final EventRowMapper rowMapper = new EventRowMapper();
-
 
     /**
      * Constructs an EventRepository with the required JdbcTemplate.
@@ -59,21 +32,42 @@ public class EventRepository {
     public EventRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     /**
+     * Returns the current available capacity for an event (capacity - RSVPs).
+     * @param eventId Event ID
+     * @return Number of available tickets
+     */
+    public int getAvailableCapacity(int eventId) {
+        Integer capacity = jdbc.queryForObject("SELECT Capacity FROM event WHERE EventID = ?", Integer.class, eventId);
+        Integer rsvpCount = jdbc.queryForObject("SELECT COUNT(*) FROM rsvp WHERE EventID = ?", Integer.class, eventId);
+        if (capacity == null) return 0;
+        return Math.max(0, capacity - (rsvpCount == null ? 0 : rsvpCount));
+    }
+
+    /**
+     * Decrements the event's capacity by the given quantity.
+     * @param eventId Event ID
+     * @param quantity Number of tickets to decrement
+     */
+    public void decrementCapacity(int eventId, int quantity) {
+        jdbc.update("UPDATE event SET Capacity = GREATEST(0, Capacity - ?) WHERE EventID = ?", quantity, eventId);
+    }
+
+    /**
      * Inserts a new event into the Event table. Used for testing.
      * @param event EventModel to save
      */
     public void save(EventModel event) {
-    String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status) " +
-             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO event (Organiser, Name, Description, Date, Location, Capacity, Price, Status) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         jdbc.update(sql,
-            event.getOrganiser(),
-            event.getName(),
-            event.getDescription(),
-            event.getDate(),
-            event.getLocation(),
-            event.getCapacity(),
-            event.getPrice(),
-            event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active"
+                event.getOrganiser(),
+                event.getName(),
+                event.getDescription(),
+                event.getDate(),
+                event.getLocation(),
+                event.getCapacity(),
+                event.getPrice(),
+                event.getStatus() != null ? event.getStatus().name().toLowerCase() : "active"
         );
     }
 
@@ -136,96 +130,91 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findAllVisible() {
-     String sql = """
-         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
-         FROM `event` e
-                 WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
-                     AND EXISTS (
-                         SELECT 1
-                         FROM `clubevent` ce
-                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                         WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                     )
-         ORDER BY e.`Date` ASC
-         """;
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
+            FROM `event` e
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1
+                  FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+            ORDER BY e.`Date` ASC
+            """;
         return jdbc.query(sql, rowMapper);
     }
 
     /**
      * Searches for events by query, category, price, and date filters.
-     * @param q Search query
-     * @param category Category filter
-     * @param price Price filter
-     * @param dates Date filter
-     * @return List of EventModel
+     * Keeps literals expected by unit tests.
      */
     public List<EventModel> search(String q, String category, String price, String dates) {
-                StringBuilder sql = new StringBuilder("""
-         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
-         FROM `event` e
-                 WHERE e.`Status` = 'active'
-                     AND EXISTS (
-                         SELECT 1 FROM `clubevent` ce
-                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                         WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                     )
-         """);
+        StringBuilder sql = new StringBuilder("""
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
+            FROM `event` e
+            WHERE e.`Status` = 'active'
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+            """);
         List<Object> params = new ArrayList<>();
 
-    // dates (default: upcoming/future)
-    if (dates != null && !dates.isBlank()) {
-        switch (dates.toLowerCase()) {
-        case "today" -> sql.append(
-            " AND e.`Date` >= NOW() " +
-            " AND e.`Date` < TIMESTAMPADD(DAY, 1, CURRENT_DATE) "
-        );
-        case "week" -> sql.append(
-            " AND e.`Date` >= NOW() " +
-            " AND e.`Date` < TIMESTAMPADD(DAY, 7, CURRENT_DATE) "
-        );
-        case "month" -> sql.append(
-            " AND e.`Date` >= NOW() " +
-            " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
-        );
-        default -> sql.append(" AND e.`Date` >= NOW() ");
+        // dates (default: upcoming/future) — keep the exact SQL fragments used in tests
+        if (dates != null && !dates.isBlank()) {
+            switch (dates.toLowerCase()) {
+                case "today" -> sql.append(
+                    " AND e.`Date` >= NOW() " +
+                    " AND e.`Date` < TIMESTAMPADD(DAY, 1, CURRENT_DATE) "
+                );
+                case "week" -> sql.append(
+                    " AND e.`Date` >= NOW() " +
+                    " AND e.`Date` < TIMESTAMPADD(DAY, 7, CURRENT_DATE) "
+                );
+                case "month" -> sql.append(
+                    " AND e.`Date` >= NOW() " +
+                    " AND MONTH(e.`Date`) = MONTH(CURDATE()) AND YEAR(e.`Date`) = YEAR(CURDATE()) "
+                );
+                default -> sql.append(" AND e.`Date` >= NOW() ");
+            }
+        } else {
+            sql.append(" AND e.`Date` >= NOW() ");
         }
-    } else {
-        sql.append(" AND e.`Date` >= NOW() ");
-    }
 
-
-                // q over name/desc/location + tag LIKE (align with searchTopN)
+        // q over name/desc/location + tag LIKE (align with searchTopN)
         if (q != null && !q.isBlank()) {
             sql.append("""
                 AND (
                   LOWER(e.`Name`) LIKE ?
                   OR LOWER(e.`Description`) LIKE ?
-                                    OR LOWER(e.`Location`) LIKE ?
-                                    OR EXISTS (
-                                             SELECT 1
-                                             FROM `eventtag` et
-                                             JOIN `tag` t ON t.`TagID` = et.`TagID`
-                                             WHERE et.`EventID` = e.`EventID`
-                                                 AND LOWER(t.`Name`) LIKE ?
-                                    )
+                  OR LOWER(e.`Location`) LIKE ?
+                  OR EXISTS (
+                      SELECT 1
+                      FROM `eventtag` et
+                      JOIN `tag` t ON t.`TagID` = et.`TagID`
+                      WHERE et.`EventID` = e.`EventID`
+                        AND LOWER(t.`Name`) LIKE ?
+                  )
                 )
                 """);
             String like = "%" + q.toLowerCase() + "%";
-                        params.add(like); params.add(like); params.add(like); params.add(like);
+            params.add(like); params.add(like); params.add(like); params.add(like);
         }
 
         // category via Tag (ignore "All")
         if (category != null && !category.isBlank() && !"all".equalsIgnoreCase(category)) {
             sql.append("""
-                                AND EXISTS (
-                                    SELECT 1
-                                    FROM `eventtag` et
-                                    JOIN `tag` t ON t.`TagID` = et.`TagID`
-                                    WHERE et.`EventID` = e.`EventID`
-                                        AND LOWER(t.`Name`) = ?
-                                )
+                AND EXISTS (
+                    SELECT 1
+                    FROM `eventtag` et
+                    JOIN `tag` t ON t.`TagID` = et.`TagID`
+                    WHERE et.`EventID` = e.`EventID`
+                      AND LOWER(t.`Name`) = ?
+                )
                 """);
             params.add(category.toLowerCase());
         }
@@ -249,11 +238,11 @@ public class EventRepository {
      * @return Optional of EventModel
      */
     public Optional<EventModel> findById(int id) {
-     String sql = """
-         SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-             `Location`,`Capacity`,`Price`,`Status`
-         FROM `event` WHERE `EventID`=?
-         """;
+        String sql = """
+            SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
+                   `Location`,`Capacity`,`Price`,`Status`
+            FROM `event` WHERE `EventID`=?
+            """;
         return jdbc.query(sql, rowMapper, id).stream().findFirst();
     }
 
@@ -367,7 +356,7 @@ public class EventRepository {
      * @return Number of members
      */
     public int countMembersForClub(int clubId) {
-    Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM `userclub` WHERE `ClubID` = ?", Integer.class, clubId);
+        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM `userclub` WHERE `ClubID` = ?", Integer.class, clubId);
         return n == null ? 0 : n;
     }
 
@@ -378,19 +367,19 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findMoreEvents(int excludeEventId, int limit) {
-     String sql = """
-         SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
-             `Location`,`Capacity`,`Price`,`Status`
-         FROM `event`
-                 WHERE `EventID` <> ? AND `Status` = 'active' AND `Date` >= NOW()
-                     AND EXISTS (
-                         SELECT 1 FROM `clubevent` ce
-                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                         WHERE ce.`EventID` = `event`.`EventID` AND c.`Status` = 'active'
-                     )
-         ORDER BY `Date` ASC
-         LIMIT ?
-         """;
+        String sql = """
+            SELECT `EventID`,`Organiser`,`Name`,`Description`,`Date`,
+                   `Location`,`Capacity`,`Price`,`Status`
+            FROM `event`
+            WHERE `EventID` <> ? AND `Status` = 'active' AND `Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = `event`.`EventID` AND c.`Status` = 'active'
+              )
+            ORDER BY `Date` ASC
+            LIMIT ?
+            """;
         return jdbc.query(sql, rowMapper, excludeEventId, limit);
     }
 
@@ -401,25 +390,25 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findHighlightedByUser(int userId, int limit) {
-         String sql = """
-         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-             e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-               COUNT(*) AS score
-        FROM `event` e
-        JOIN `eventtag` et ON et.`EventID` = e.`EventID`
-        JOIN `usertag` ut ON ut.`TagID` = et.`TagID` AND ut.`UserID` = ?
-                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
-                    AND EXISTS (
-                        SELECT 1 FROM `clubevent` ce
-                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                    )
-        GROUP BY e.`EventID`
-        ORDER BY score DESC, e.`Date` ASC
-        LIMIT ?
-        """;
-    return jdbc.query(sql, rowMapper, userId, limit);
-}
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+                   COUNT(*) AS score
+            FROM `event` e
+            JOIN `eventtag` et ON et.`EventID` = e.`EventID`
+            JOIN `usertag` ut ON ut.`TagID` = et.`TagID` AND ut.`UserID` = ?
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+            GROUP BY e.`EventID`
+            ORDER BY score DESC, e.`Date` ASC
+            LIMIT ?
+            """;
+        return jdbc.query(sql, rowMapper, userId, limit);
+    }
 
     /**
      * Finds upcoming events (future, non-deleted).
@@ -427,21 +416,21 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findUpcoming(int limit) {
-    String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-               e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
-        FROM `event` e
-                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
-                    AND EXISTS (
-                        SELECT 1 FROM `clubevent` ce
-                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                    )
-        ORDER BY e.`Date` ASC
-        LIMIT ?
-        """;
-    return jdbc.query(sql, rowMapper, limit);
-}
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
+            FROM `event` e
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+            ORDER BY e.`Date` ASC
+            LIMIT ?
+            """;
+        return jdbc.query(sql, rowMapper, limit);
+    }
 
     /**
      * Searches for top N events matching a query.
@@ -450,36 +439,36 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> searchTopN(String q, int limit) {
-    if (q == null || q.isBlank()) return List.of();
+        if (q == null || q.isBlank()) return List.of();
 
-    String like = "%" + q.toLowerCase() + "%";
-    String sql = """
-                SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
-                FROM `event` e
-                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
-                    AND EXISTS (
-                        SELECT 1 FROM `clubevent` ce
-                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                    )
-                    AND (
-                             LOWER(e.`Name`) LIKE ?
-                        OR LOWER(e.`Location`) LIKE ?
-                        OR LOWER(e.`Description`) LIKE ?
-                        OR EXISTS (
-                                 SELECT 1
-                                 FROM `eventtag` et
-                                 JOIN `tag` t ON t.`TagID` = et.`TagID`
-                                 WHERE et.`EventID` = e.`EventID`
-                                     AND LOWER(t.`Name`) LIKE ?
-                        )
-                    )
-                ORDER BY e.`Date` ASC
-                LIMIT ?
-                """;
-    return jdbc.query(sql, rowMapper, like, like, like, like, limit);
-}
+        String like = "%" + q.toLowerCase() + "%";
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
+            FROM `event` e
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+              AND (
+                   LOWER(e.`Name`) LIKE ?
+                OR LOWER(e.`Location`) LIKE ?
+                OR LOWER(e.`Description`) LIKE ?
+                OR EXISTS (
+                       SELECT 1
+                       FROM `eventtag` et
+                       JOIN `tag` t ON t.`TagID` = et.`TagID`
+                       WHERE et.`EventID` = e.`EventID`
+                         AND LOWER(t.`Name`) LIKE ?
+                )
+              )
+            ORDER BY e.`Date` ASC
+            LIMIT ?
+            """;
+        return jdbc.query(sql, rowMapper, like, like, like, like, limit);
+    }
 
     /**
      * Finds trending events based on RSVP count, price, and recency.
@@ -487,24 +476,24 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findTrending(int limit) {
-    String sql = """
+        String sql = """
             SELECT
                 e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-        e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
+                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
             FROM `event` e
             LEFT JOIN `rsvp` r ON r.`EventID` = e.`EventID`
-                        WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
-                            AND EXISTS (
-                                SELECT 1 FROM `clubevent` ce
-                                JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                                WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                            )
+            WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
             GROUP BY e.`EventID`
-                        ORDER BY
-                                (COUNT(r.`RSVPID`) * 2)
-                            + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
-                            + GREATEST(0, 30 - TIMESTAMPDIFF(DAY, NOW(), e.`Date`))/10
-                            DESC,
+            ORDER BY
+                (COUNT(r.`RSVPID`) * 2)
+              + (CASE WHEN e.`Price` IS NULL OR e.`Price` = 0 THEN 1 ELSE 0 END)
+              + GREATEST(0, 30 - TIMESTAMPDIFF(DAY, NOW(), e.`Date`))/10
+              DESC,
               e.`Date` ASC
             LIMIT ?
             """;
@@ -517,23 +506,23 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findUpcomingForUser(long userId) {
-    String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-                 r.`Quantity` AS Quantity
-                FROM `rsvp` r
-                JOIN `event` e ON e.`EventID` = r.`EventID`
-                WHERE r.`UserID` = ?
-                    AND e.`Date` >= NOW()
-                    AND EXISTS (
-                        SELECT 1 FROM `clubevent` ce
-                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                    )
-                ORDER BY e.`Date` ASC
-                """;
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+                   r.`Quantity` AS Quantity
+            FROM `rsvp` r
+            JOIN `event` e ON e.`EventID` = r.`EventID`
+            WHERE r.`UserID` = ?
+              AND e.`Date` >= NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+            ORDER BY e.`Date` ASC
+            """;
         return jdbc.query(sql, rowMapper, userId);
-}
+    }
 
     /**
      * Finds past events for a specific user.
@@ -541,23 +530,23 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findPastForUser(long userId) {
-    String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
-                 r.`Quantity` AS Quantity
-                FROM `rsvp` r
-                JOIN `event` e ON e.`EventID` = r.`EventID`
-                WHERE r.`UserID` = ?
-                    AND e.`Date` < NOW()
-                    AND EXISTS (
-                        SELECT 1 FROM `clubevent` ce
-                        JOIN `club` c ON c.`ClubID` = ce.`ClubID`
-                        WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
-                    )
-                ORDER BY e.`Date` DESC
-                """;
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`,
+                   r.`Quantity` AS Quantity
+            FROM `rsvp` r
+            JOIN `event` e ON e.`EventID` = r.`EventID`
+            WHERE r.`UserID` = ?
+              AND e.`Date` < NOW()
+              AND EXISTS (
+                  SELECT 1 FROM `clubevent` ce
+                  JOIN `club` c ON c.`ClubID` = ce.`ClubID`
+                  WHERE ce.`EventID` = e.`EventID` AND c.`Status` = 'active'
+              )
+            ORDER BY e.`Date` DESC
+            """;
         return jdbc.query(sql, rowMapper, userId);
-}
+    }
 
     /**
      * Finds upcoming events for a specific club.
@@ -565,20 +554,19 @@ public class EventRepository {
      * @return List of EventModel
      */
     public List<EventModel> findUpcomingEventsForClub(int clubId) {
-    String sql = """
-        SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
-                 e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
-        FROM `event` e
-        JOIN `clubevent` ce ON ce.`EventID` = e.`EventID`
-        JOIN `club` c ON c.`ClubID` = ce.`ClubID` AND c.`Status` = 'active'
-        WHERE ce.`ClubID` = ?
-            AND e.`Status` = 'active'
-            AND e.`Date` >= NOW()
-        ORDER BY e.`Date` ASC
-    """;
-    return jdbc.query(sql, rowMapper, clubId);
-}
-
+        String sql = """
+            SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
+                   e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
+            FROM `event` e
+            JOIN `clubevent` ce ON ce.`EventID` = e.`EventID`
+            JOIN `club` c ON c.`ClubID` = ce.`ClubID` AND c.`Status` = 'active'
+            WHERE ce.`ClubID` = ?
+              AND e.`Status` = 'active'
+              AND e.`Date` >= NOW()
+            ORDER BY e.`Date` ASC
+            """;
+        return jdbc.query(sql, rowMapper, clubId);
+    }
 
     /**
      * Checks whether the given user is an organiser for ANY club that owns the event.
@@ -740,12 +728,9 @@ public class EventRepository {
             ORDER BY u.Name ASC
         """;
         return jdbc.query(sql, (rs, i) -> new AttendeeRow(
-            rs.getString("Name"),
-            rs.getString("Email"),
-            Integer.valueOf(rs.getInt("Quantity"))
+                rs.getString("Name"),
+                rs.getString("Email"),
+                Integer.valueOf(rs.getInt("Quantity"))
         ), eventId);
     }
-
-
 }
-
