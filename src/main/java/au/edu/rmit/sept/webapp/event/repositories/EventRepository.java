@@ -431,7 +431,8 @@ public class EventRepository {
         SELECT e.`EventID`, e.`Organiser`, e.`Name`, e.`Description`, e.`Date`,
                e.`Location`, e.`Capacity`, e.`Price`, e.`Status`
         FROM `event` e
-                WHERE e.`Status` = 'active' AND e.`Date` >= NOW()
+                WHERE e.`Status` = 'active' AND e.`Date` > CONVERT_TZ(UTC_TIMESTAMP(6), 'UTC', 'Australia/Melbourne')
+
                     AND EXISTS (
                         SELECT 1 FROM `clubevent` ce
                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
@@ -524,7 +525,7 @@ public class EventRepository {
                 FROM `rsvp` r
                 JOIN `event` e ON e.`EventID` = r.`EventID`
                 WHERE r.`UserID` = ?
-                    AND e.`Date` >= NOW()
+                    AND e.`Date` > CONVERT_TZ(UTC_TIMESTAMP(6), 'UTC', 'Australia/Melbourne')
                     AND EXISTS (
                         SELECT 1 FROM `clubevent` ce
                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
@@ -548,7 +549,8 @@ public class EventRepository {
                 FROM `rsvp` r
                 JOIN `event` e ON e.`EventID` = r.`EventID`
                 WHERE r.`UserID` = ?
-                    AND e.`Date` < NOW()
+                    AND e.`Date` < CONVERT_TZ(UTC_TIMESTAMP(6), 'UTC', 'Australia/Melbourne')
+
                     AND EXISTS (
                         SELECT 1 FROM `clubevent` ce
                         JOIN `club` c ON c.`ClubID` = ce.`ClubID`
@@ -573,7 +575,7 @@ public class EventRepository {
         JOIN `club` c ON c.`ClubID` = ce.`ClubID` AND c.`Status` = 'active'
         WHERE ce.`ClubID` = ?
             AND e.`Status` = 'active'
-            AND e.`Date` >= NOW()
+            AND e.`Date` >= CONVERT_TZ(UTC_TIMESTAMP(6), 'UTC', 'Australia/Melbourne')
         ORDER BY e.`Date` ASC
     """;
     return jdbc.query(sql, rowMapper, clubId);

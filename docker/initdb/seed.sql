@@ -138,7 +138,7 @@ INSERT INTO `event`
 (1,'RUSU End of Semester Party','Celebrate the end of semester with live music and food.','2025-09-12 19:00:00','Alumni Courtyard, Melbourne',400,0.00,'active'),
 (1,'Trivia Night','Campus-wide trivia with prizes for top teams.','2025-09-18 18:30:00','Building 80, Level 2',120,5.00,'active'),
 (1,'Hackathon Kickoff','24-hour student hackathon. Teams welcome.','2025-10-03 18:00:00','Innovation Hub',200,0.00,'active'),
-(3,'Cultural Food Fest','Taste dishes from student clubs around the world.','2025-10-10 12:00:00','Main Lawn',800,2.00,'active'),
+(3,'Cultural Food Fest','Taste dishes from student clubs around the world.','2025-10-10 12:00:00','Main Lawn',800,0.00,'active'),
 (5,'Outdoor Movie Night','Bring a blanket. Popcorn provided.','2025-10-17 19:30:00','Sports Field',500,0.00,'active'),
 (2,'Balibo (2009) – Special Screening + In-Conversation','Film screening with post-viewing discussion.','2025-09-03 18:00:00','Campus Theatre',100,0.00,'active'),
 (3,'Sustainable Fashion: Same Same, But Different','First-year fashion students remanufacture stock into sustainable garments.','2025-09-08 14:00:00','Design Studio, City',50,0.00,'active'),
