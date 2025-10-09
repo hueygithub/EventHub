@@ -444,102 +444,60 @@
 
           <!-- Grid: left club tile + events -->
           <div class="org-card-grid">
-            <!-- Club tile -->
-            <article class="org-club-card">
-              <div class="org-club-thumb">
-                <img th:src="@{'/clubs/' + ${c.clubId} + '/image'}"
-                     th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
-                     alt="">
+          <!-- Club tile -->
+          <article class="org-club-card">
+            <div class="org-club-thumb">
+              <img th:src="@{'/clubs/' + ${c.clubId} + '/image'}"
+                  th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+                  alt="">
+            </div>
+            <div class="org-card-meta">
+              <h4 class="mb-1" th:text="${c.name}">&lt;Club Name&gt;</h4>
+              <div class="text-muted small">
+                <span th:text="${memberCounts[c.clubId] != null ? memberCounts[c.clubId] : 0}">0</span> Members
+              </div>
+            </div>
+            <button type="button" class="icon-pen"
+                    data-bs-toggle="modal" data-bs-target="#editClubModal"
+                    th:attr="data-club-id=${c.clubId},data-club-name=${c.name},data-club-desc=${c.description}">
+              ✎
+            </button>
+          </article>
+
+          <!-- Events rail -->
+          <div class="org-events-scroller">
+            <article class="org-event-card" role="button"
+                    th:each="e : ${eventsByClub[c.clubId]}"
+                    title="Edit event"
+                    data-bs-toggle="modal" data-bs-target="#editEventModal"
+                    th:attr="data-event-id=${e.eventId},
+                              data-event-name=${e.name},
+                              data-event-date=${#temporals.format(e.date,'yyyy-MM-dd''T''HH:mm')},
+                              data-event-location=${e.location},
+                              data-event-capacity=${e.capacity},
+                              data-event-price=${e.price},
+                              data-club-id=${c.clubId}">
+              <div class="org-event-thumb">
+                <img th:src="@{'/events/' + ${e.eventId} + '/image'}"
+                    th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                    alt="">
               </div>
               <div class="org-card-meta">
-                <h4 class="mb-1" th:text="${c.name}">&lt;Club Name&gt;</h4>
-                <div class="text-muted small">xxx Members</div>
+                <h4 class="mb-1 text-truncate" th:text="${e.name}">Event Name</h4>
+                <div class="text-muted small"
+                    th:text="${#temporals.format(e.date,'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                <div class="text-muted small text-truncate"
+                    th:text="${e.location}">Location</div>
               </div>
-              <button type="button" class="icon-pen"
-                      data-bs-toggle="modal" data-bs-target="#editClubModal"
-                      th:attr="data-club-id=${c.clubId},data-club-name=${c.name},data-club-desc=${c.description}">
-                ✎
-              </button>
             </article>
 
-            <!-- Event cards -->
-            <div th:each="e : ${eventsByClub[c.clubId]}">
-              <article class="org-event-card" role="button"
-                       title="Edit event"
-                       data-bs-toggle="modal" data-bs-target="#editEventModal"
-                       th:attr="data-event-id=${e.eventId},
-                                data-event-name=${e.name},
-                                data-event-date=${#temporals.format(e.date,'yyyy-MM-dd''T''HH:mm')},
-                                data-event-location=${e.location},
-                                data-event-capacity=${e.capacity},
-                                data-event-price=${e.price},
-                                data-club-id=${c.clubId}">
-                <div class="org-event-thumb">
-                  <img th:src="@{'/events/' + ${e.eventId} + '/image'}"
-                       th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
-                       alt="">
-                </div>
-                <div class="org-card-meta">
-                  <h4 class="mb-1 text-truncate" th:text="${e.name}">&lt;Event Name&gt;</h4>
-                  <div class="text-muted small" th:text="${#temporals.format(e.date,'EEE, dd MMM yyyy h:mm a')}">&lt;Date&gt;</div>
-                  <div class="text-muted small text-truncate" th:text="${e.location}">&lt;Location&gt;</div>
-                </div>
-
-                <!-- Quick actions (kebab) -->
-                <div class="kebab dropdown">
-                  <button class="btn btn-light btn-sm rounded-3 border dropdown-toggle"
-                          data-bs-toggle="dropdown" aria-expanded="false">⋯</button>
-                  <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                    <li>
-                      <button class="dropdown-item"
-                              data-bs-toggle="modal" data-bs-target="#editEventModal"
-                              th:attr="data-event-id=${e.eventId},
-                                       data-event-name=${e.name},
-                                       data-event-date=${#temporals.format(e.date,'yyyy-MM-dd''T''HH:mm')},
-                                       data-event-location=${e.location},
-                                       data-event-capacity=${e.capacity},
-                                       data-event-price=${e.price},
-                                       data-club-id=${c.clubId}">
-                        Edit
-                      </button>
-                    </li>
-                    <li>
-                      <button class="dropdown-item text-danger"
-                              data-bs-toggle="modal" data-bs-target="#deleteEventModal"
-                              th:attr="data-event-id=${e.eventId}">
-                        Delete
-                      </button>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                      <a class="dropdown-item"
-                         th:href="@{'/events/' + ${e.eventId} + '/attendees.csv'}">
-                        Download Attendees (CSV)
-                      </a>
-                    </li>
-                    <li>
-                      <a class="dropdown-item"
-                         th:href="@{/events/{id}(id=${e.eventId})}">
-                        View event page
-                      </a>
-                    </li>
-                  </ul>
-                </div>
-
-                <button type="button" class="icon-pen"
-                        data-bs-toggle="modal" data-bs-target="#editEventModal"
-                        th:attr="data-event-id=${e.eventId},
-                                 data-event-name=${e.name},
-                                 data-event-date=${#temporals.format(e.date,'yyyy-MM-dd''T''HH:mm')},
-                                 data-event-location=${e.location},
-                                 data-event-capacity=${e.capacity},
-                                 data-event-price=${e.price},
-                                 data-club-id=${c.clubId}">
-                  ✎
-                </button>
-              </article>
+            <!-- optional: show a 'no events' tile if empty -->
+            <div class="org-empty-card"
+                th:if="${eventsByClub[c.clubId] == null or #lists.isEmpty(eventsByClub[c.clubId])}">
+              No events yet
             </div>
           </div>
+
         </div>
       </div>
 

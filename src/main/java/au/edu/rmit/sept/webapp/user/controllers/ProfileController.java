@@ -140,13 +140,25 @@ public class ProfileController {
                 .filter(au.edu.rmit.sept.webapp.club.models.ClubModel::isOrganizer)
                 .toList();
 
-            var byClub = new java.util.HashMap<Integer, java.util.List<au.edu.rmit.sept.webapp.event.models.EventModel>>();
+            // events per club (key is Integer because your ClubID is Integer)
+            var eventsByClub = new java.util.HashMap<Integer,
+                java.util.List<au.edu.rmit.sept.webapp.event.models.EventModel>>();
             for (var c : organizerClubs) {
-                byClub.put(c.getClubId(), eventRepo.findUpcomingEventsForClub(c.getClubId()));
+                eventsByClub.put(c.getClubId(),
+                    eventRepo.findUpcomingEventsForClub(c.getClubId())); // keep your existing repo call
             }
+
+            // member counts per club
+            var memberCounts = new java.util.HashMap<Integer, Integer>();
+            for (var c : organizerClubs) {
+                memberCounts.put(c.getClubId(), clubRepo.countApprovedMembers(c.getClubId()));
+            }
+
             model.addAttribute("organizerClubs", organizerClubs);
-            model.addAttribute("eventsByClub", byClub);
-            model.addAttribute("eventTags", tagRepo.findAll().stream().map(t -> t.getName()).toList());
+            model.addAttribute("eventsByClub", eventsByClub);
+            model.addAttribute("memberCounts", memberCounts);
+            model.addAttribute("eventTags",
+                tagRepo.findAll().stream().map(t -> t.getName()).toList());
         }
         return "user/profile";
     }

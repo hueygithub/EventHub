@@ -340,5 +340,15 @@ public class ClubRepository {
         Boolean b = jdbc.queryForObject(sql, Boolean.class, userId);
         return Boolean.TRUE.equals(b);
     }
+
+    public int countApprovedMembers(int clubId) {
+        String sql = """
+            SELECT COUNT(*) FROM userclub
+            WHERE ClubID = ? AND Status IN ('member','approved','organiser')
+        """;
+        Integer n = jdbc.queryForObject(sql, Integer.class, clubId);
+        return n != null ? n : 0;
+    }
 }
+
 
