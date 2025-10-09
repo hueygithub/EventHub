@@ -1,6 +1,12 @@
+<!--
+  Event Detail Page
+  Displays event information, tickets, location, tags, and related events.
+  Template: event/detail.html
+-->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
   <head>
+    <!-- Head: Meta, title, stylesheets, favicon -->
     <meta charset="UTF-8" />
     <title th:text="${vm.event.name}">Event</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,22 +16,23 @@
     />
     <link rel="stylesheet" th:href="@{/css/nav.css}" />
     <link rel="stylesheet" th:href="@{/css/event-detail.css}" />
+    <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
   </head>
   <body class="bg-light">
+    <!-- Navbar section -->
     <div th:replace="~{common/navbar :: navbar}"></div>
 
-    <main class="container my-4">
-      <!-- hero -->
+  <!-- Main content: Event details, tickets, location, and more events -->
+  <main class="container my-4">
+  <!-- Hero image section -->
       <div class="ratio ratio-21x9 rounded-3 overflow-hidden shadow-sm mb-3">
-        <img
-          th:src="${#strings.isEmpty(vm.event.imageUrl)} ? @{/images/event-placeholder.jpg} : ${vm.event.imageUrl}"
-          alt="cover"
-          class="w-100 h-100 object-cover"
-          referrerpolicy="no-referrer"
-        />
+  <img class="w-100 h-100 object-cover"
+  th:src="@{'/events/' + ${vm.event.eventId} + '/image'}"
+       th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+       alt="event hero" />
       </div>
 
-      <!-- tags -->
+  <!-- Tags section -->
         <div class="tags mb-3">
         <span class="tag-chip"
                 th:each="t,iter : ${vm.tags}"
@@ -35,7 +42,8 @@
         </div>
 
       <div class="row g-4">
-        <!-- left -->
+        <!-- Left column: event info, about, location, more events -->
+  <!-- left -->
         <div class="col-lg-8">
           <h2 class="fw-semibold mb-1" th:text="${vm.event.name}">
             Event name
@@ -47,10 +55,7 @@
               >Date</span
             >
             <span class="mx-2">•</span>
-            <span
-              ><span class="me-1">📍</span
-              ><span th:text="${vm.event.location}">Location</span></span
-            >
+            <span th:text="${vm.event.location}">Location</span></span>
             <span class="mx-2">•</span>
             <span
               th:text="${(vm.event.price == null or vm.event.price == 0) ? 'Free' : '$' + #numbers.formatDecimal(vm.event.price, 0, 'COMMA', 2, 'POINT')}"
@@ -58,6 +63,7 @@
             >
           </div>
 
+          <!-- About section -->
           <h5 class="mb-2">About</h5>
           <div class="card shadow-sm mb-4">
             <div class="card-body">
@@ -67,6 +73,7 @@
             </div>
           </div>
 
+          <!-- Location section -->
           <h5 class="mb-2">Location</h5>
           <div class="card shadow-sm mb-4">
             <div class="ratio ratio-16x9">
@@ -91,6 +98,7 @@
             </div>
           </div>
 
+          <!-- More Events section -->
           <h5 class="mb-2">More Events</h5>
           <div class="row g-3">
             <div
@@ -104,7 +112,8 @@
                 <div class="card h-100 shadow-sm">
                   <div class="ratio ratio-16x9">
                     <img
-                      th:src="${#strings.isEmpty(e.imageUrl)} ? @{/images/event-placeholder.jpg} : ${e.imageUrl}"
+                      th:src="@{'/events/' + ${e.eventId} + '/image'}"
+                      th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                       class="w-100 h-100 object-cover"
                       alt="event"
                       referrerpolicy="no-referrer"
@@ -133,13 +142,14 @@
           </div>
         </div>
 
-        <!-- right: organiser hard-coded for now -->
+  <!-- Right column: organiser/club info, ticket actions, share/report -->
         <div class="col-lg-4">
-          <div class="card shadow-sm mb-3">
+          <div class="card shadow-sm mb-3" th:if="${vm.club != null}">
             <div class="card-body">
-              <div class="d-flex align-items-center mb-3">
+              <a class="d-flex align-items-center mb-3 text-decoration-none text-reset" th:href="@{/clubs/{id}(id=${vm.club.clubId})}">
                 <img
-                  th:src="@{/images/club-placeholder.jpg}"
+                  th:src="${vm.club != null} ? @{'/clubs/' + ${vm.club.clubId} + '/image'} : @{/images/club-placeholder.jpg}"
+                  th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
                   class="rounded-circle me-3"
                   width="56"
                   height="56"
@@ -147,26 +157,70 @@
                   alt="club"
                 />
                 <div>
-                  <div class="fw-semibold">RMIT Club</div>
-                  <div class="small text-muted">Student Organisation</div>
+                  <div class="fw-semibold" th:text="${vm.club != null ? vm.club.name : 'Unknown Club'}">Club Name</div>
+                  <div class="small text-muted" th:text="${vm.club != null ? vm.club.description : 'Student Organisation'}">Club Description</div>
                 </div>
+              </a>
+
+              <div class="d-grid gap-2 mb-3" th:if="${!isOrganizer}">
+                <!-- Un-RSVP button for logged-in users who RSVPed -->
+                <form th:if="${session.userId != null and vm.event.userRsvped == true}" th:action="@{'/events/' + ${vm.event.eventId} + '/unrsvp'}" method="post">
+                  <button type="submit" class="btn btn-outline-danger w-100">Un-RSVP</button>
+                </form>
+                <form th:if="${vm.event.price != null and vm.event.price > 0}"
+                      th:action="@{'/events/' + ${vm.event.eventId} + '/pay'}"
+                      method="post">
+                  <input type="hidden" name="eventName" th:value="${vm.event.name}" />
+                  <input type="hidden" name="priceCents" th:value="${#numbers.formatInteger(vm.event.price * 100, 0)}" />
+                  <div class="mb-2">
+                    <label for="ticketQuantity" class="form-label">Number of Tickets</label>
+                    <input type="number" id="ticketQuantity" name="quantity" class="form-control" min="1" th:attr="max=${vm.event.capacity}" value="1" required />
+                  </div>
+                  <button type="submit" class="btn btn-danger w-100">Buy Tickets ›</button>
+                </form>
+                <th:block th:if="${vm != null and vm.event != null and (vm.event.price == null or vm.event.price == 0)}">
+                  <!-- Free ticket (logged-in) -->
+                  <form th:if="${session.userId != null}"
+                        th:action="@{'/events/' + ${vm.event.eventId} + '/tickets'}"
+                        method="get">
+                    <div class="mb-2">
+                      <label for="freeTicketQuantity" class="form-label">Number of Tickets</label>
+                      <input type="number" id="freeTicketQuantity" name="quantity" class="form-control" min="1" th:attr="max=${vm.event.capacity}" value="1" required />
+                    </div>
+                    <input type="hidden" name="payment" value="success" />
+                    <button type="submit" class="btn btn-danger w-100">Get Free Ticket</button>
+                  </form>
+
+                  <!-- Free ticket (guest) -> login then back to event -->
+                  <a class="btn btn-danger w-100"
+                    th:if="${session.userId == null}"
+                    th:href="@{/login(redirectTo=${'/events/' + vm.event.eventId})}">
+                    Get Free Ticket
+                  </a>
+                </th:block>
+              <!-- Logged-in: open the report modal -->
+              <button th:if="${!isOrganizer and session.userId != null}"
+                      type="button"
+                      class="btn btn-outline-warning"
+                      data-bs-toggle="modal"
+                      data-bs-target="#reportModal">
+                Report Event
+              </button>
+
+              <!-- Guest: go to login, then back to this event page -->
+              <a th:if="${!isOrganizer and session.userId == null}"
+                class="btn btn-outline-warning"
+                th:href="@{/login(redirectTo=${shareUrl})}">
+                Report Event
+              </a>
+
               </div>
 
-              <div class="d-grid gap-2 mb-3">
-                <a
-                  class="btn btn-danger"
-                  th:href="@{'/events/' + ${vm.event.eventId} + '/tickets'}"
-                  >Buy Tickets ›</a
-                >
-                <a class="btn btn-outline-secondary">Contact Host</a>
-              </div>
-
-              <div>
-                <div class="small text-muted mb-1">1,240 Members</div>
-                <p class="small mb-0">
-                  We host meetups and campus activities across the semester.
-                  Everyone is welcome—no experience needed.
-                </p>
+              <!-- Organizer controls -->
+              <div class="d-grid gap-2 mt-3" th:if="${isOrganizer}">
+                <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEventModal">Edit Event</button>
+                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteEventModal">Delete Event</button>
+                <a class="btn btn-outline-secondary" th:href="@{'/events/' + ${vm.event.eventId} + '/attendees.csv'}">Download Attendees (CSV)</a>
               </div>
 
               <!-- Share via DM -->
@@ -249,8 +303,120 @@
       </div>
     </main>
 
+  <!-- Report Modal: Report an event -->
+    <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" method="post" th:action="@{'/events/' + ${vm.event.eventId} + '/report'}">
+          <div class="modal-header">
+            <h5 class="modal-title" id="reportModalLabel">Report Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <label for="reportReason" class="form-label">Reason for reporting:</label>
+            <textarea class="form-control" id="reportReason" name="reason" rows="4" required placeholder="Describe the issue..."></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-warning">Submit Report</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Event Modal (organizer only) -->
+    <div class="modal fade" id="editEventModal" tabindex="-1" aria-labelledby="editEventModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <form class="modal-content" th:action="@{'/events/' + ${vm.event.eventId} + '/edit'}" method="post">
+          <div class="modal-header">
+            <h5 class="modal-title" id="editEventModalLabel">Edit Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Name <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control" required maxlength="200" th:value="${vm.event.name}" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Date & Time <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="date" class="form-control" required
+                       th:value="${#temporals.format(vm.event.date, 'yyyy-MM-dd''T''HH:mm')}" />
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-control" rows="4" th:text="${vm.event.description}"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Location <span class="text-danger">*</span></label>
+                <input type="text" name="location" class="form-control" required maxlength="200" th:value="${vm.event.location}" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Capacity <span class="text-danger">*</span></label>
+                <input type="number" name="capacity" min="0" class="form-control" required th:value="${vm.event.capacity}" />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Price (AUD) <span class="text-danger">*</span></label>
+                <input type="number" name="price" step="0.01" min="0" class="form-control" required th:value="${vm.event.price}" />
+              </div>
+              <!-- Image editing via upload is not available here; image is served from DB -->
+              <div class="col-12">
+                <label class="form-label">Tags <span class="text-danger">*</span></label>
+                <div class="d-flex flex-wrap gap-2" th:with="existing=${vm.tags != null ? vm.tags : {}}">
+                  <label class="badge rounded-pill bg-light border text-dark p-2" th:each="t : ${allTags}">
+                    <input class="form-check-input me-1" type="checkbox" name="tags" th:value="${t}"
+                           th:checked="${#lists.contains(existing, t)}" />
+                    <span th:text="${t}">Tag</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Event Modal (organizer only) -->
+    <div class="modal fade" id="deleteEventModal" tabindex="-1" aria-labelledby="deleteEventModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" th:action="@{'/events/' + ${vm.event.eventId} + '/delete'}" method="post">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteEventModalLabel">Delete Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <p>Are you sure you want to delete this event? This will notify attendees and remove all RSVPs.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Scripts -->
     <script
       th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"
     ></script>
+    <script>
+(function () {
+  // Auto-submit events search form when filters change
+  const eventForm = document.getElementById('eventSearchForm');
+  if (eventForm) {
+    ['navCategory', 'navPrice', 'navDates'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (sel) {
+        sel.addEventListener('change', () => {
+          eventForm.requestSubmit ? eventForm.requestSubmit() : eventForm.submit();
+        });
+      }
+    });
+  }
+})();
+</script>
   </body>
 </html>

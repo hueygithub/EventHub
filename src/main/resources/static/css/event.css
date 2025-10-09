@@ -23,3 +23,18 @@
 .text-shadow {
   text-shadow: 0 1px 2px rgba(0,0,0,.6);
 }
+
+.card.event-card{
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.card.event-card:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(24,38,62,.06);
+}
+
+.card.event-card .ratio{
+  border-top-left-radius: .75rem;
+  border-top-right-radius: .75rem;
+  overflow: hidden;
+}

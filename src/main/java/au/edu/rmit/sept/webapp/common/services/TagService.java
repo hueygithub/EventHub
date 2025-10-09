@@ -1,6 +1,6 @@
 package au.edu.rmit.sept.webapp.common.services;
 
-import au.edu.rmit.sept.webapp.common.repositories.TagRepository;
+import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -19,7 +19,6 @@ public class TagService {
         List<String> names = repo.findAllNames();
         // Ensure “All” is always first option
         List<String> out = new ArrayList<>();
-        out.add("All");
         if (names != null) out.addAll(names);
         return out;
     }

@@ -1,0 +1,361 @@
+.tickets-page {
+  width: 90%;
+  margin: 2rem auto;
+  padding-bottom: 2.5rem; /* ensure space after last card */
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tab-link {
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font-size: 1.35rem;            /* nudge up for parity with landing */
+  font-weight: 600;
+  color: #666;
+  transition: 0.2s;
+}
+
+.tab-link.active {
+  color: #000;
+  border-bottom: 2px solid #44678E;
+}
+
+.tab-content {
+  display: none;
+  padding-bottom: .5rem; /* avoid abrupt cutoff under lists */
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Ticket card layout */
+.ticket-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;    
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  /* let content define height to avoid clipping */
+}
+
+.ticket-image {
+  width: 280px;
+  height: 180px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.ticket-info {
+  flex: 1;
+  text-align: left;
+  margin-left: 1rem;
+}
+
+.ticket-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #3f4a59;
+  font-weight: bold;
+}
+
+.ticket-datetime {
+  margin: 0.3rem 0;
+  margin-bottom: .75rem;
+  font-size: 0.85rem;
+  color: #8c9198;
+  font-weight: bold;
+}
+
+.ticket-location {
+  /* margin: 0.3rem 0; */
+  font-size: 0.9rem;
+  color: #555;
+  gap: 20px; /* space between the icon and text */
+  display: flex;
+  
+}
+
+.ticket-location a {
+  color: #44678E;
+  text-decoration: none;
+}
+
+.ticket-location a:hover {
+  text-decoration: underline;
+}
+
+.ticket-type-line {
+  display: flex;
+  align-items: center; 
+  gap: 21.5px; 
+  font-size: 0.9rem;
+  color: #444a51;
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+.ticket-type-line .icon {
+  width: 20px;
+  height: 15px;
+  margin-left: 3px;
+}
+
+.icon {
+  width: 25px;
+  height: 25px;
+}
+
+.ticket-type-line p,
+.ticket-location p {
+  margin: 0;             /* remove default <p> spacing */
+  display: inline;       /* make text inline */
+}
+
+
+/* QR and gallery */
+.ticket-qr img {
+  width: 150px;
+  /* height: ; */
+  margin-right: 2rem;
+}
+
+.ticket-gallery {
+  text-align: right;
+}
+
+.gallery-link {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #44678E;
+  text-decoration: none;
+}
+
+.gallery-link:hover {
+  text-decoration: underline;
+}
+
+/* Upcoming Events */
+#upcoming {
+  display: block;
+}
+
+#upcoming > h2, #upcoming > h3 { font-size: 1.6rem; font-weight: 700; }
+
+#upcoming .ticket-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;    
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  /* auto height to prevent bottom cutoff */
+}
+
+#upcoming .ticket-image {
+  width: 280px;
+  height: 180px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+#upcoming .ticket-info {
+  flex: 1;
+  text-align: left;
+  margin-left: 1rem;
+}
+
+#upcoming .ticket-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #3f4a59;
+  font-weight: bold;
+}
+
+#upcoming .ticket-datetime {
+  margin: 0.3rem 0;
+  margin-bottom: .75rem;
+  font-size: 0.85rem;
+  color: #8c9198;
+  font-weight: bold;
+}
+
+#upcoming .ticket-location {
+  /* margin: 0.3rem 0; */
+  font-size: 0.9rem;
+  color: #555;
+  gap: 20px; /* space between the icon and text */
+  display: flex;
+  
+}
+
+#upcoming .ticket-location a {
+  color: #44678E;
+  text-decoration: none;
+}
+
+#upcoming .ticket-location a:hover {
+  text-decoration: underline;
+}
+
+#upcoming .ticket-type-line {
+  display: flex;
+  align-items: center; 
+  gap: 21.5px; 
+  font-size: 0.9rem;
+  color: #444a51;
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+#upcoming .ticket-type-line .icon {
+  width: 20px;
+  height: 15px;
+  margin-left: 3px;
+}
+
+#upcoming .icon {
+  width: 25px;
+  height: 25px;
+}
+
+#upcoming .ticket-type-line p,
+#upcoming .ticket-location p {
+  margin: 0;             /* remove default <p> spacing */
+  display: inline;       /* make text inline */
+}
+
+
+/* Past Events */
+#past {
+  display: block;
+}
+
+#past > h2, #past > h3 { font-size: 1.6rem; font-weight: 700; }
+
+#past .ticket-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;    
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  /* auto height to prevent bottom cutoff */
+}
+
+#past .ticket-image {
+  width: 280px;
+  height: 180px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+#past .ticket-info {
+  flex: 1;
+  text-align: left;
+  margin-left: 1rem;
+}
+
+#past .ticket-title {
+  margin: 0;
+  font-size: 1.25rem;
+  color: #3f4a59;
+  font-weight: bold;
+}
+
+#past .ticket-datetime {
+  margin: 0.3rem 0;
+  margin-bottom: .75rem;
+  font-size: 0.85rem;
+  color: #8c9198;
+  font-weight: bold;
+}
+
+/* Responsive: stack card on small screens */
+@media (max-width: 768px) {
+  .ticket-card,
+  #upcoming .ticket-card,
+  #past .ticket-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ticket-image,
+  #upcoming .ticket-image,
+  #past .ticket-image {
+    width: 100%;
+    height: 200px;
+  }
+  .ticket-info,
+  #upcoming .ticket-info,
+  #past .ticket-info {
+    margin-left: 0;
+    padding: 0 1rem 1rem;
+  }
+  .ticket-qr img { width: 120px; margin-right: 0; }
+}
+
+#past .ticket-location {
+  /* margin: 0.3rem 0; */
+  font-size: 0.9rem;
+  color: #555;
+  gap: 20px; /* space between the icon and text */
+  display: flex;
+  
+}
+
+#past .ticket-location a {
+  color: #44678E;
+  text-decoration: none;
+}
+
+#past .ticket-location a:hover {
+  text-decoration: underline;
+}
+
+#past .ticket-type-line {
+  display: flex;
+  align-items: center; 
+  gap: 21.5px; 
+  font-size: 0.9rem;
+  color: #444a51;
+  font-style: italic;
+  margin-bottom: 1rem;
+}
+
+#past .ticket-type-line .icon {
+  width: 20px;
+  height: 15px;
+  margin-left: 3px;
+}
+
+#past .icon {
+  width: 25px;
+  height: 25px;
+}
+
+#past .ticket-type-line p,
+#past .ticket-location p {
+  margin: 0;             /* remove default <p> spacing */
+  display: inline;       /* make text inline */
+}
+
+/* Make sure the page background fills the viewport on tickets page */
+body.bg-light { min-height: 100vh; }

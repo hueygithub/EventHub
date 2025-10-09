@@ -1,0 +1,38 @@
+<!--
+    Ticket Purchase Success Page
+    Displays a success message and redirects to the tickets page.
+    Template: event/ticket-success.html
+-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <!-- Head: Meta, title, stylesheets, favicon -->
+    <meta charset="UTF-8" />
+    <title>Ticket Purchase Success</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/nav.css}" />
+    <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
+</head>
+<body class="bg-light">
+    <!-- Navbar section -->
+    <div th:replace="~{common/navbar :: navbar}"></div>
+    <!-- Main content: Success message and redirect -->
+    <main class="container my-5">
+        <div class="alert alert-success text-center">
+            <!-- Success alert -->
+            <h2 class="mb-3">Ticket Purchase Successful!</h2>
+            <p>Your ticket has been purchased. You will be redirected to your tickets shortly.</p>
+            <a href="/tickets" class="btn btn-primary mt-3">Go to Tickets Now</a>
+        </div>
+    </main>
+    <!-- Redirect script -->
+    <script>
+        setTimeout(function() {
+            window.location.href = '/tickets';
+        }, 1000);
+    </script>
+    <!-- Scripts -->
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

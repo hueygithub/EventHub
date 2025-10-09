@@ -1,0 +1,322 @@
+@import url('https://fonts.googleapis.com/css2?family=Jersey+10&display=swap');
+
+
+body, html {
+  min-height: 100vh;
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #4D4D4D;
+    text-align: center;
+  overflow-x: hidden; /* prevent horizontal scroll from shadows/arrows */
+}
+
+h1, label {
+  font-family: 'Jersey 10', system-ui, -apple-system, "Segoe UI", Roboto;
+}
+
+.background-image {
+  position: fixed; /* cover viewport during scroll */
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100vh;
+    background-image: url('../images/blue\ clouds.jpg');
+    background-size: cover;
+    background-position: center;
+  background-repeat: no-repeat;
+    /* filter: brightness(50%); Dims the image for readability */
+    z-index: -1;
+}
+
+.shadow-wrapper {
+  display: inline-block;
+  filter: drop-shadow(4px 4px 3px rgba(0,0,0,0.15))
+          drop-shadow(-4px -4px 3px rgba(0,0,0,0.05));
+}
+
+.login-container {
+  position: relative;
+  background: #fff;
+  padding: 2rem;
+  width: 350px;
+  margin: 0 auto; /* centered by body flex */
+  max-height: calc(100vh - 40px); /* stay within viewport */
+  overflow: auto;                 /* scroll inside if content taller */
+  -webkit-overflow-scrolling: touch;
+  /*  pixel square corners */
+  clip-path: polygon(
+    0px 10px,  10px 10px, 10px 0,
+    
+    /* top-right corner */
+    calc(100% - 10px) 0, calc(100% - 10px) 10px, calc(100%) 10px,
+    
+    /* bottom-right corner */
+    100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px),  calc(100% - 10px) 100%, 
+    
+    /* bottom-left corner */
+    10px 100%, 10px calc(100% - 10px), 0px calc(100% - 10px)
+  );
+  filter: 
+    drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.4))
+    drop-shadow(8px 8px 0 rgba(0, 0, 0, 0.2));
+
+}
+
+
+.container-content {
+    padding: 10px 20px;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: normal;
+    text-align: center;
+}
+
+.input-group {
+    text-align: left;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: normal;
+}
+
+
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    color: #212121;
+    box-sizing: border-box;
+}
+
+.forgot-password, 
+.choose-avatar-instruction {
+    display: block;
+  text-align: center;
+    color: #BDBDBD;
+    text-decoration: none;
+    margin-top: 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    transition: 0.3s ease;
+
+}
+
+.forgot-password:hover {
+    color: #868686;
+    text-decoration: none;
+}
+
+.login-button {
+    width: 100%;
+    padding: 12px;
+    background-color: #44678E;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .08rem;
+    font-family: 'Jersey 10', system-ui, -apple-system, "Segoe UI", Roboto;
+    margin-bottom: 1rem;
+    transition: background-color 0.3s ease;
+}
+
+.login-button:hover {
+    background-color: #324b67;
+}
+
+.create-account-link {
+    font-size: 1.1rem;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.create-account-link a {
+    color: #7f7f7f;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.create-account-link a:hover {
+    color: #363535;
+    text-decoration: none;
+}
+
+/* Keep forgot password left-aligned on login page */
+.login-container .forgot-password-container {
+  text-align: left;
+  margin: 0.5rem 0;
+}
+.login-container .forgot-password-container .forgot-password {
+  text-align: left;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* forgot password page */
+.breadcrumb-link {
+  position: absolute;
+  top: 20px;
+  left: 30px;
+  /* display: inline-block; */
+  font-size: 1.1rem;
+  font-family: 'Jersey 10', system-ui, -apple-system, "Segoe UI", Roboto;
+  color: #7da1cb; 
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.breadcrumb-link:hover {
+  color: #627e9f; /* slightly darker on hover */
+  text-decoration: underline;
+}
+
+input[type="radio"][name="avatar"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.avatar-img {
+  border: 2px solid #ccc;
+  border-radius: 50%;
+  transition: border 0.2s, box-shadow 0.2s, transform 0.2s;
+  width: 64px;
+  height: 64px;
+  box-shadow: none;
+}
+
+input[type="radio"][name="avatar"]:checked + .avatar-img {
+  border: 4px solid #44678E;
+  box-shadow: 0 0 12px 2px #44678E55;
+  transform: scale(1.12);
+  background-color: #eaf1fa;
+}
+
+.avatar-scroll-left, .avatar-scroll-right {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 32px;
+  pointer-events: none;
+  z-index: 2;
+}
+.avatar-scroll-left {
+  left: 0;
+  background: linear-gradient(to right, #fff 80%, transparent 100%);
+}
+.avatar-scroll-right {
+  right: 0;
+  background: linear-gradient(to left, #fff 80%, transparent 100%);
+}
+.avatar-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  color: #44678e99;
+  z-index: 3;
+  cursor: pointer;
+  user-select: none;
+  opacity: 0.7;
+  text-shadow: 0 1px 4px #fff, 0 0 6px #fff;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.avatar-arrow-left {
+  left: -14px;
+}
+.avatar-arrow-right {
+  right: -14px;
+}
+
+/* INTERESTS PAGE */
+
+
+.tag-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* keeps both sides aligned visually */
+  gap: 0.5rem;
+}
+
+
+.tag {
+  position: relative;
+  padding: 0.5rem 1rem;
+  /* border: 2px solid #4a90e2; */
+  /* background-color: #121212; */
+  color: #ffffff;
+  cursor: pointer;
+  transition: 0.2s;
+  font-weight: bold;
+  font-size: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto;
+  border-radius: 50px; 
+  /* filter: brightness(90%);  */
+
+}
+
+.tag:hover {
+  background-color: #e0f0ff;
+  transform: scale(1.05);
+  /* border-radius: 5px; */
+}
+
+/* Selected state */
+.tag.selected {
+  /* background-color: #4a90e2; */
+  filter: brightness; 
+  color: #fffdfd;
+  transform: scale(1.1);
+  border-radius: 5px;
+  transition: 0.2s;
+  /* border-color: #357ab8; */
+
+}
+
+.sub-heading {
+  margin-bottom: 2rem;
+  margin-top: -1rem;
+  font-weight: bold;
+  /* letter-spacing: .08em; */
+  /* text-transform: uppercase; */
+  color: #BDBDBD;
+  font-size: 1.2rem;
+}
+
+/* --- Larger, accessible typography for login page --- */
+.login-container h1 { font-size: 2.25rem; }
+.login-container label { font-size: 1.1rem; }
+.login-container .input-group { font-size: 1.05rem; }
+.login-container input[type="text"],
+.login-container input[type="email"],
+.login-container input[type="password"] {
+  font-size: 1.05rem;
+  padding: 12px;
+}
+.login-container .forgot-password { font-size: 0.85rem; }
+.login-container .create-account-link { font-size: 1.05rem; }
+.login-container .login-button {
+  font-size: 1.4rem;
+  padding: 12px;
+}

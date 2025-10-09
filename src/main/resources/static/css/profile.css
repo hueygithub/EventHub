@@ -1,0 +1,355 @@
+/* =========================
+   Profile Page Styles
+   ========================= */
+
+/* Scope container override to only profile page */
+/* Use a dedicated class for profile page layout to avoid affecting navbar */
+.profile-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* -------- Cover (white card, stronger shadow) -------- */
+.profile-cover { padding: 24px 0 8px; }
+
+.cover-card {
+  background: #fff;
+  border: 1px solid #e8ebf3;             /* soft outline */
+  border-radius: 18px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;   /* avatar | identity | actions */
+  gap: 20px;
+  align-items: center;
+  /* ↑ stronger, longer shadow so it reads as a card on white */
+  box-shadow:
+    0 10px 30px rgba(24, 38, 62, .12),
+    0 2px 6px rgba(24, 38, 62, .06);
+}
+
+.avatar-xl { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; }
+.avatar-sm { width: 28px; height: 28px; border-radius: 50%; }
+
+.identity .name {
+  font-family: "Jersey 10", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(28px, 4vw, 40px);
+  margin: 4px 0 8px;
+}
+
+/* Preference tags (pills) */
+.pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.pill  {
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+
+/* Pastel pill colors (derived from landing palette) */
+.tag-accent { background: #fbe7e7; color: #7c2f2f; } /* peach/pink */
+.tag-mint   { background: #e6f6f4; color: #22665f; } /* mint       */
+.tag-lav    { background: #ece8ff; color: #4a3ca6; } /* lavender   */
+.tag-sage   { background: #eef2e6; color: #3c5a2c; } /* soft green */
+
+.cover-actions { margin-left: auto; align-self: start; }
+@media (max-width: 640px) {
+  .cover-card { grid-template-columns: auto 1fr; }
+  .cover-actions { grid-column: 1 / -1; margin-top: 8px; }
+}
+
+/* -------- Tabs -------- */
+.profile-tabs { margin-top: 12px; }
+.tabs {
+  display: flex;
+  gap: 16px;
+  border-bottom: 1px solid #e5e2ec;
+}
+.tabs a {
+  padding: 12px 6px;
+  text-decoration: none;
+  color: #6b6b78;
+  position: relative;
+  font-weight: 600;
+}
+.tabs a.active { color: #222; }
+.tabs a.active::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 3px;
+  background: #ef9797;            /* accent underline */
+  border-radius: 3px 3px 0 0;
+}
+
+/* -------- Section wrappers -------- */
+.panel { margin: 24px 0; }
+
+.section-title {
+  font-family: "Jersey 10", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: clamp(22px, 3vw, 28px);
+  margin: 0 0 12px;
+}
+
+/* Box under each section heading — bigger shadow so it pops */
+.box {
+  background: #fff;
+  border: 1px solid #e8ebf3;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow:
+    0 12px 34px rgba(24, 38, 62, .10),
+    0 2px 6px rgba(24, 38, 62, .05);
+}
+
+.empty { color: #8a8796; }
+
+/* -------- Badges -------- */
+.badges { display: flex; gap: 16px; flex-wrap: wrap; min-height: 72px; align-items: center; }
+.profile-container .badge {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 10px;
+  align-items: center;
+  background: #fff;
+  padding: 10px 12px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(24, 38, 62, .10);
+}
+.badge img { width: 48px; height: 48px; }
+.badge-name { font-weight: 600; }
+
+/* -------- Event cards (slightly more depth) -------- */
+.card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 1100px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 780px)  { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px)  { .card-grid { grid-template-columns: 1fr; } }
+
+.event-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 10px 26px rgba(24, 38, 62, .12),
+    0 2px 6px rgba(24, 38, 62, .05);
+}
+.event-card .thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block; }
+.event-card .meta { padding: 10px 12px; }
+.event-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+.event-card .sub { font-size: 13px; color: #777; }
+
+/* -------- Clubs row -------- */
+.club-row { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.club-row img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; box-shadow: 0 6px 18px rgba(24, 38, 62, .12); }
+
+/* -------- Notifications -------- */
+.notif-list {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.notif-list li {
+  background: #fff;
+  padding: 12px 14px;
+  border-radius: 12px;
+  display: flex; gap: 12px; align-items: center;
+  box-shadow:
+    0 10px 26px rgba(24, 38, 62, .12),
+    0 2px 6px rgba(24, 38, 62, .05);
+}
+
+/* Note:
+   The pink/peach button style is reused from .btn-accent in landing.css.
+   Use <a class="btn btn-accent btn-sm"> for the Edit profile action. */
+
+/* badge css */
+  .badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    align-items: stretch;
+  }
+  .badge-pill {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border-radius: 2rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    padding: 0.5rem 1.2rem 0.5rem 0.7rem;
+    min-width: 180px;
+    max-width: 320px;
+    transition: box-shadow 0.2s;
+    border: 1px solid #e3e8ee;
+  }
+  .badge-pill:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    border-color: #b6c2d1;
+  }
+  .badge-img-wrap {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #e3e8ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    overflow: hidden;
+  }
+  .badge-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #d1d5db;
+  }
+  .badge-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .badge-name {
+    font-weight: 600;
+    font-size: 1.08rem;
+    color: #2d3748;
+    margin-bottom: 0.1rem;
+  }
+  .badge-desc {
+    font-size: 0.95rem;
+    color: #6b7280;
+    line-height: 1.2;
+  }
+
+  /* Modal polish */
+#editProfileModal .modal-content { border-radius: 16px; box-shadow: 0 22px 60px rgba(24,38,62,.18); }
+#editProfileModal .form-text { color:#6b7280; }
+
+/* --- Mini avatar picker (modal) --- */
+.avatar-mini-wrap { position: relative; }
+
+.avatar-carousel-mini {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.875rem;           /* a bit tighter than signup */
+  padding: 0.25rem 0;
+  scroll-behavior: smooth;
+}
+
+.avatar-option-mini {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar-option-mini input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.avatar-img-mini {
+  width: 56px;             /* smaller than signup (64px) */
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #ccc;
+  transition: border .2s, box-shadow .2s, transform .2s;
+  background: #fff;
+}
+
+.avatar-img-mini:hover { border: 2px solid #44678E; }
+
+.selected-avatar-mini {
+  border: 4px solid #44678E !important;
+  box-shadow: 0 0 10px 2px #44678E55;
+  transform: scale(1.08);
+}
+
+/* subtle gradient fades on edges */
+.avatar-fade-left-mini,
+.avatar-fade-right-mini {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  z-index: 2;
+}
+.avatar-fade-left-mini  { left: 0;  background: linear-gradient(to right, #fff 80%, transparent 100%); }
+.avatar-fade-right-mini { right: 0; background: linear-gradient(to left,  #fff 80%, transparent 100%); }
+
+/* arrows */
+.avatar-arrow-mini {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  color: #44678e99;
+  z-index: 3;
+  cursor: pointer;
+  user-select: none;
+  opacity: .8;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.avatar-arrow-mini-left  { left: -10px; }
+.avatar-arrow-mini-right { right: -10px; }
+
+/* Modal polish (kept) */
+#editProfileModal .modal-content { border-radius: 16px; box-shadow: 0 22px 60px rgba(24,38,62,.18); }
+#editProfileModal .form-text { color:#6b7280; }
+
+/* --- Mini avatar picker: make it scroll within the modal --- */
+.avatar-mini-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;                 /* <- critical: clip the long strip */
+}
+
+.avatar-carousel-mini {
+  display: flex;
+  gap: 0.875rem;
+  padding: 0.25rem 0;
+  overflow-x: auto;                 /* horizontal scroll inside */
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  -ms-overflow-style: none;         /* hide scrollbar (IE/Edge) */
+  scrollbar-width: none;            /* hide scrollbar (Firefox) */
+}
+.avatar-carousel-mini::-webkit-scrollbar { display: none; } /* hide scrollbar (WebKit) */
+
+/* keep arrows inside the modal edges */
+.avatar-arrow-mini-left  { left: 6px; }
+.avatar-arrow-mini-right { right: 6px; }
+
+/* optional: prevent super-wide modal from stretching the rail too much */
+@media (min-width: 576px) {
+  #editProfileModal .modal-dialog { max-width: 560px; } /* tune if you like */
+}
+
+#tagPicker .tag-pill { line-height: 1; cursor: pointer; }
+#tagPicker .pill { transition: transform .05s ease, background-color .15s ease; cursor: pointer;}
+#tagPicker .pill:hover { transform: translateY(-1px); }
+#tagPicker #tpAll { padding-top: .25rem; padding-bottom: .25rem; }
+
+/* Match landing 'about' hover style for pink buttons on profile */
+.profile-cover .btn-accent:hover,
+.cover-actions .btn-accent:hover {
+  background: #fff;
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px rgba(239,151,151,.20);
+  filter: none; /* cancel the default .btn-accent brightness tweak */
+}
+
+/* Extra–small button */
+.btn-xs{
+  padding: .18rem .55rem;   /* tighter */
+  font-size: .82rem;        /* smaller text */
+  line-height: 1.1;
+  border-radius: .5rem;     /* a bit less round */
+}
