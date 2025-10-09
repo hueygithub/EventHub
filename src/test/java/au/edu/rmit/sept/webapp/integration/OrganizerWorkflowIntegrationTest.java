@@ -124,7 +124,7 @@ class OrganizerWorkflowIntegrationTest {
                     .sessionAttr("userId", regularUserId))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + testClubId))
-                .andExpect(flash().attribute("message", "You are not allowed to create events for this club or data was invalid."));
+                .andExpect(flash().attribute("error", "You are not allowed to create events for this club or data was invalid."));
 
             // Then: Event should not be created
             List<EventModel> events = eventService.getAllEvents();
@@ -146,7 +146,7 @@ class OrganizerWorkflowIntegrationTest {
                     .sessionAttr("userId", organizerUserId))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + testClubId))
-                .andExpect(flash().attributeExists("message"));
+                .andExpect(flash().attributeExists("error"));
 
             // Then: Event should not be created due to validation failure
             List<EventModel> events = eventService.getAllEvents();
@@ -235,7 +235,7 @@ class OrganizerWorkflowIntegrationTest {
                     .sessionAttr("userId", organizerUserId))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/events/" + testEventId))
-                .andExpect(flash().attributeExists("message"));
+                .andExpect(flash().attributeExists("error"));
         }
     }
 
@@ -400,7 +400,7 @@ class OrganizerWorkflowIntegrationTest {
                     .sessionAttr("userId", regularUserId))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/" + testClubId))
-                .andExpect(flash().attribute("message", "You are not allowed to delete this club."));
+                .andExpect(flash().attribute("error", "You are not allowed to delete this club."));
         }
     }
 
@@ -460,7 +460,7 @@ class OrganizerWorkflowIntegrationTest {
                     .sessionAttr("userId", organizer1))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/clubs/2"))
-                .andExpect(flash().attribute("message", "You are not allowed to create events for this club or data was invalid."));
+                .andExpect(flash().attribute("error", "You are not allowed to create events for this club or data was invalid."));
         }
     }
 }
