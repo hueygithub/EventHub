@@ -31,7 +31,11 @@ INSERT INTO `users` (`Name`, `Email`, `Password`, `ImageURL`) VALUES
 ('Liam Parker','liam@example.com','$2a$10$demoHashG','https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Sophia Tran','sophia@example.com','$2a$10$demoHashH','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
 ('Ethan Wu','ethan@example.com','$2a$10$demoHashI','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
-('Mia Rodriguez','mia@example.com','$2a$10$demoHashJ','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400');
+('Mia Rodriguez','mia@example.com','$2a$10$demoHashJ','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400'),
+-- Additional users for pending organizer requests
+('Alex Kim','alex@example.com','$2a$10$demoHashK','https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('Sarah Johnson','sarah@example.com','$2a$10$demoHashL','https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=400'),
+('David Wilson','david@example.com','$2a$10$demoHashM','https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=400');
 
 -- Admins
 INSERT INTO `admin` (`Name`,`Email`,`Password`) VALUES
@@ -70,7 +74,9 @@ INSERT INTO `club` (`Name`,`Description`) VALUES
 INSERT INTO `userclub` (`UserID`,`ClubID`,`Status`) VALUES
 (1,1,'organiser'),(2,1,'member'),(3,2,'organiser'),(4,2,'member'),(5,3,'organiser'),(6,3,'member'),
 (7,1,'member'),(7,2,'member'),(8,2,'member'),(9,3,'organiser'),(10,1,'member'),
-(1,16,'member'),(2,16,'member'),(3,16,'member'),(4,16,'member'),(5,16,'member');
+(1,16,'member'),(2,16,'member'),(3,16,'member'),(4,16,'member'),(5,16,'member'),
+-- Pending organizer requests for admin testing
+(11,4,'pendingorganiser'),(12,5,'pendingorganiser'),(13,6,'pendingorganiser');
 
 -- Events
 INSERT INTO `event`
@@ -146,10 +152,16 @@ INSERT INTO `image` (`EventID`,`Image`,`Status`) VALUES
 (3,NULL,'visible'),
 (5,NULL,'visible');
 
--- Reports
-INSERT INTO `report` (`UserID`,`AdminID`,`EventID`,`CommentID`,`ImageID`,`Reason`,`Status`) VALUES
-(3,1,1,1,1,'Inappropriate comment spotted','pending'),
-(6,2,2,2,2,'Possible misleading info','approved');
+-- Reports (Event and Club reports for admin testing)
+INSERT INTO `report` (`EventID`,`ClubID`,`UserID`,`Reason`,`Status`) VALUES
+-- Event reports
+(1,NULL,2,'Inappropriate content','pending'),
+(2,NULL,4,'Event cancelled without notice','pending'),
+(3,NULL,5,'Misleading event description','approved'),
+-- Club reports  
+(NULL,1,3,'Offensive club name','pending'),
+(NULL,2,5,'Club promoting hate speech','pending'),
+(NULL,3,6,'Inappropriate club activities','rejected');
 
 -- Notifications
 INSERT INTO `notification` (`Type`,`Message`,`UserID`) VALUES
