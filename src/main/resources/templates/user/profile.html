@@ -280,7 +280,7 @@
         <div class="badges-row" th:if="${badges != null and !#lists.isEmpty(badges)}">
           <div class="badge-pill" th:each="b : ${badges}">
             <div class="badge-img-wrap">
-              <img src="/images/badge-logo.png" alt="Badge logo" class="badge-img" />
+              <img th:src="${b.imageURL}" alt="Badge logo" class="badge-img" />
             </div>
             <div class="badge-info">
               <div class="badge-name" th:text="${b.name}">Badge</div>

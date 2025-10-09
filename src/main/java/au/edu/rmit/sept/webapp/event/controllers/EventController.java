@@ -302,23 +302,23 @@ public String listEvents(
     // Validate location (non-blank, reasonable length)
     if (location != null) location = location.trim();
     if (location == null || location.isBlank() || location.length() > 200) {
-            ra.addFlashAttribute("message", "Invalid location. Please enter a location up to 200 characters.");
+            ra.addFlashAttribute("error", "Invalid location. Please enter a location up to 200 characters.");
             return "redirect:/events/" + id;
         }
         // Validate required numeric fields
         if (capacity == null || capacity < 0) {
-            ra.addFlashAttribute("message", "Capacity must be zero or greater.");
+            ra.addFlashAttribute("error", "Capacity must be zero or greater.");
             return "redirect:/events/" + id;
         }
         if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
-            ra.addFlashAttribute("message", "Price is required and must be zero or more.");
+            ra.addFlashAttribute("error", "Price is required and must be zero or more.");
             return "redirect:/events/" + id;
         }
         // Validate against Address provider
         boolean validGeo = false;
         try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
         if (!validGeo) {
-            ra.addFlashAttribute("message", "Please enter a valid place or address.");
+            ra.addFlashAttribute("error", "Please enter a valid place or address.");
             return "redirect:/events/" + id;
         }
     boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price);
@@ -330,7 +330,7 @@ public String listEvents(
         .distinct()
         .toList();
     if (clean.isEmpty()) {
-        ra.addFlashAttribute("message", "Please select at least one tag.");
+        ra.addFlashAttribute("error", "Please select at least one tag.");
         return "redirect:/events/" + id;
     }
     // Replace tags using only predefined tags (ignore unknowns downstream)
