@@ -353,3 +353,67 @@
   line-height: 1.1;
   border-radius: .5rem;     /* a bit less round */
 }
+
+/* Organizer Dashboard look (Figma-like) */
+.org-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.org-club-card, .org-event-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e8ebf3;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(20,24,40,.05);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.org-club-card:hover, .org-event-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(20,24,40,.08);
+}
+
+.org-club-thumb, .org-event-thumb { aspect-ratio: 16/9; background:#f6f7fb; }
+.org-club-thumb img, .org-event-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+.org-card-meta { padding: 10px 12px 14px; }
+.icon-pen {
+  position: absolute; right: 10px; bottom: 10px;
+  border: 1px solid #dfe3ee; background:#fff; border-radius: 10px;
+  font-size: 14px; padding: 6px 8px; line-height: 1; cursor: pointer;
+}
+.icon-pen:hover { background:#f4f6fb; }
+
+.kebab { position: absolute; right: 10px; top: 10px; }
+.club-logo-sm {
+  width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border:1px solid #e8ebf3;
+}
+
+/* Organizer grid: club tile + events rail */
+.org-card-grid{
+  display:grid;
+  grid-template-columns: 260px 1fr;
+  gap:16px;
+  align-items:stretch;
+}
+
+.org-club-card{ position:relative; background:#fff; border:1px solid #e8ebf3; border-radius:16px; padding:12px; }
+.org-club-thumb img{ width:100%; height:180px; object-fit:cover; border-radius:12px; }
+.org-card-meta h4{ font-size:1rem; }
+
+.org-events-scroller{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns: 260px;        /* card width */
+  gap:16px;
+  overflow-x:auto;
+  padding:4px 4px 8px;
+  scroll-snap-type:x proximity;
+}
+.org-event-card{ scroll-snap-align:start; background:#fff; border:1px solid #e8ebf3; border-radius:16px; padding:0; }
+.org-event-thumb img{ width:100%; height:180px; object-fit:cover; border-radius:16px 16px 0 0; }
+.org-empty-card{
+  display:flex; align-items:center; justify-content:center;
+  border:1px dashed #d7dbe7; border-radius:16px; color:#7b8194; background:#fafbff;
+}
