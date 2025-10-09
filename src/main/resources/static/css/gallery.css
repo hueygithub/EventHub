@@ -162,7 +162,7 @@ h2 {
     color: gold;
 }
 
-/* Ratings for posted comments */
+
 .star-rating-display {
     display: flex;
     flex-direction: row;
@@ -193,4 +193,17 @@ h2 {
     background: linear-gradient(45deg, #ff6347, #ff4500);
     transform: translateY(-2px);
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.placeholder-tile {
+  background-color: #e9ecef;
+  border-radius: 0.5rem;
+  width: 100%;
+  aspect-ratio: 4 / 3; 
+}
+
+
+.card-img-top {
+  object-fit: cover;
+  height: 100%;
 }
