@@ -335,6 +335,7 @@ public class ClubService {
             return false;
         }
     } // <-- correctly closes createPastGallery(..)
+    }
 
     /**
      * Checks if a user is already a member or organizer of a club.
