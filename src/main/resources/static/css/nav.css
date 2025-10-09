@@ -1,4 +1,6 @@
-.brand-mid { font-size: 1.75rem; line-height: 1.1; white-space: nowrap; }
+@import url('https://fonts.googleapis.com/css2?family=Jersey+10&display=swap');
+
+.brand-mid { font-size: 3rem; line-height: 1.1; white-space: nowrap; }
 
 /* --- search bar --- */
 .searchbar {
