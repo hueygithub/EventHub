@@ -9,7 +9,6 @@
   <link rel="stylesheet" th:href="@{/css/gallery.css}">
 </head>
 <body class="bg-light">
-
   <div th:replace="~{common/navbar :: navbar}"></div>
 
   <main class="container py-4 gallery-page">
@@ -25,21 +24,15 @@
       </div>
     </div>
 
-    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
-    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-
     <section class="mb-4">
       <h2 class="mb-2">Gallery</h2>
-
-      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3"
-           th:if="${images != null and !#lists.isEmpty(images)}">
+      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3" th:if="${images != null and !#lists.isEmpty(images)}">
         <div class="col" th:each="url : ${images}">
           <div class="card h-100">
             <img th:src="${url}" class="card-img-top" alt="event image" referrerpolicy="no-referrer">
           </div>
         </div>
       </div>
-
       <div th:if="${images == null or #lists.isEmpty(images)}">
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
           <div class="col" th:each="i : ${#numbers.sequence(1,8)}">
@@ -51,8 +44,12 @@
     </section>
 
     <section class="comments-section">
-      <h2 class="mb-2">Comments</h2>
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <h2 class="mb-0">Comments</h2>
+        <span class="badge bg-secondary" th:text="${commentCount}">0</span>
+      </div>
 
+      <!-- new comment box -->
       <div th:if="${userId != null}" class="mb-3">
         <form method="post" th:action="@{'/events/' + ${eventId} + '/gallery/comment'}" class="comment-form">
           <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
@@ -63,7 +60,7 @@
             <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
             <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
           </div>
-          <textarea class="comment-textbox" name="content" rows="1" placeholder="Write a comment..." maxlength="2000" required></textarea>
+          <textarea class="comment-textbox" name="content" rows="1" placeholder="Share your thoughts on this event..." maxlength="2000" required></textarea>
           <button class="btn post-button btn-success" type="submit">Post</button>
         </form>
       </div>
@@ -71,24 +68,32 @@
         Please <a href="/login">log in</a> to comment.
       </div>
 
-      <div th:if="${comments == null or #lists.isEmpty(comments)}" class="text-muted">
-        No comments yet.
-      </div>
+      <h6 class="text-muted mt-3">Posted comments</h6>
 
-      <div th:if="${comments != null and !#lists.isEmpty(comments)}">
-        <div class="comment" th:each="c : ${comments}">
-          <img class="comment-avatar" src="/images/default-avatar.png" alt="avatar" onerror="this.style.visibility='hidden'">
-          <div class="comment-body">
-            <div class="d-flex align-items-center">
-              <div class="star-rating-display me-2">
-                <span th:each="i : ${#numbers.sequence(1, (c.rating != null ? c.rating : 0))}" class="filled-star">★</span>
-                <span th:each="i : ${#numbers.sequence(1, (5 - (c.rating != null ? c.rating : 0)))}" class="empty-star">☆</span>
+      <div class="row g-3" th:if="${comments != null and !#lists.isEmpty(comments)}">
+        <div class="col-12 col-md-6" th:each="c : ${comments}">
+          <div class="comment">
+            <img class="comment-avatar"
+                 th:src="${c.avatarUrl != null && !#strings.isEmpty(c.avatarUrl) ? c.avatarUrl : '/images/default-avatar.png'}"
+                 alt="avatar"
+                 onerror="this.src='/images/default-avatar.png'">
+            <div class="comment-body">
+              <div class="d-flex justify-content-between">
+                <div class="comment-author"
+                     th:text="${c.author != null ? c.author : (c.userId != null ? 'User #' + c.userId : 'User')}">User</div>
+                <div class="comment-rating">
+                  <span th:each="i : ${#numbers.sequence(1, (c.rating != null ? c.rating : 0))}">★</span>
+                  <span th:each="i : ${#numbers.sequence(1, (5 - (c.rating != null ? c.rating : 0)))}">☆</span>
+                </div>
               </div>
-              <span class="comment-author" th:text="${c.userId != null ? 'User #' + c.userId : 'User'}">User</span>
+              <div class="comment-content" th:text="${c.comment}">Comment</div>
             </div>
-            <div class="comment-content" th:text="${c.comment}">Comment</div>
           </div>
         </div>
+      </div>
+
+      <div th:if="${comments == null or #lists.isEmpty(comments)}" class="text-muted">
+        No comments yet.
       </div>
     </section>
   </main>

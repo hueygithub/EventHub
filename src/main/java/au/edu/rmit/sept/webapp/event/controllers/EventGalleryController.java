@@ -40,31 +40,24 @@ public class EventGalleryController {
         try {
             var e = eventReadRepository.getEventBasic(eventId);
 
-            // Image URLs (always set model attr)
-            List<Long> ids = imageRepository.findVisibleImageIdsByEvent(eventId);
+            var ids = imageRepository.findVisibleImageIdsByEvent(eventId);
             List<String> imageUrls = new ArrayList<>(ids != null ? ids.size() : 0);
-            if (ids != null) {
-                for (Long id : ids) imageUrls.add("/events/" + eventId + "/images/" + id);
-            }
+            if (ids != null) for (Long id : ids) imageUrls.add("/events/" + eventId + "/images/" + id);
 
-            // Comments list (always set model attr)
             var comments = feedbackRepository.listByEvent(eventId);
             if (comments == null) comments = java.util.List.of();
 
-            // Organizer check
             Long userId = getUserId(session);
             boolean isOrganizer = (userId != null) && eventReadRepository.isUserOrganizerForEvent(userId, eventId);
 
-            // Safe date formatting
-            String dateText = (e.date() != null)
-                    ? e.date().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
-                    : "Date not available";
-
             model.addAttribute("eventId", eventId);
-            model.addAttribute("eventName", e.name() != null ? e.name() : "Event");
-            model.addAttribute("eventDate", dateText);
+            model.addAttribute("eventName", e.name());
+            model.addAttribute("eventDate", e.date() != null
+                    ? e.date().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
+                    : "Date not available");
             model.addAttribute("images", imageUrls);
             model.addAttribute("comments", comments);
+            model.addAttribute("commentCount", comments.size());
             model.addAttribute("isOrganizer", isOrganizer);
             model.addAttribute("userId", userId);
 
