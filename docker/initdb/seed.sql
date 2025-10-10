@@ -31,7 +31,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Users (omit ImageURL; defaults to NULL)
 INSERT INTO `users` (`Name`, `Email`, `Password`) VALUES
-('Alya Neem',     'alya@example.com',   '$2a$10$demoHashA'),
+('Alya Neem',     'alya@example.com',   '{noop}password'),
 ('Samir Patel',   'samir@example.com',  '$2a$10$demoHashB'),
 ('Jade Lee',      'jade@example.com',   '$2a$10$demoHashC'),
 ('Marcus Chen',   'marcus@example.com', '$2a$10$demoHashD'),
