@@ -15,7 +15,7 @@ public class ImageRepository {
 
     public List<Long> findVisibleImageIdsByEvent(int eventId) {
         String sql = "SELECT ImageID FROM image WHERE EventID = ? AND Status = 'visible' ORDER BY ImageID ASC";
-        return jdbc.query(sql, ps -> ps.setInt(1, eventId), (rs, i) -> rs.getLong("ImageID"));
+        return jdbc.query(sql, ps -> ps.setInt(1, eventId), (rs, i) -> rs.getLong(1));
     }
 
     public boolean imageBelongsToEvent(long imageId, int eventId) {
@@ -29,13 +29,9 @@ public class ImageRepository {
     public byte[] fetchImageBytes(long imageId) {
         return jdbc.queryForObject(
             "SELECT Image FROM image WHERE ImageID = ? AND Status = 'visible'",
-            (rs, i) -> rs.getBytes("Image"),
+            (rs, i) -> rs.getBytes(1),
             imageId
         );
-    }
-
-    public void insertEventImage(int eventId, byte[] data) {
-        jdbc.update("INSERT INTO image (EventID, Image, Status) VALUES (?, ?, 'visible')", eventId, data);
     }
 
     public void batchInsertEventImages(int eventId, List<byte[]> images) {

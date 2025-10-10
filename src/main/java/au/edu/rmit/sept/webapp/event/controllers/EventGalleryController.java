@@ -36,33 +36,43 @@ public class EventGalleryController {
     }
 
     @GetMapping("/{eventId}/gallery")
-    public String viewGallery(@PathVariable int eventId, Model model, HttpSession session) {
-        // Event basic info
-        EventReadRepository.EventBasic e = eventReadRepository.getEventBasic(eventId);
+    public String viewGallery(@PathVariable int eventId, Model model, HttpSession session, RedirectAttributes ra) {
+        try {
+            var e = eventReadRepository.getEventBasic(eventId);
 
-        // Images as URLs to streaming endpoint
-        List<Long> ids = imageRepository.findVisibleImageIdsByEvent(eventId);
-        List<String> imageUrls = new ArrayList<>(ids.size());
-        for (Long id : ids) {
-            imageUrls.add("/events/" + eventId + "/images/" + id);
+            // Image URLs (always set model attr)
+            List<Long> ids = imageRepository.findVisibleImageIdsByEvent(eventId);
+            List<String> imageUrls = new ArrayList<>(ids != null ? ids.size() : 0);
+            if (ids != null) {
+                for (Long id : ids) imageUrls.add("/events/" + eventId + "/images/" + id);
+            }
+
+            // Comments list (always set model attr)
+            var comments = feedbackRepository.listByEvent(eventId);
+            if (comments == null) comments = java.util.List.of();
+
+            // Organizer check
+            Long userId = getUserId(session);
+            boolean isOrganizer = (userId != null) && eventReadRepository.isUserOrganizerForEvent(userId, eventId);
+
+            // Safe date formatting
+            String dateText = (e.date() != null)
+                    ? e.date().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
+                    : "Date not available";
+
+            model.addAttribute("eventId", eventId);
+            model.addAttribute("eventName", e.name() != null ? e.name() : "Event");
+            model.addAttribute("eventDate", dateText);
+            model.addAttribute("images", imageUrls);
+            model.addAttribute("comments", comments);
+            model.addAttribute("isOrganizer", isOrganizer);
+            model.addAttribute("userId", userId);
+
+            return "event/gallery";
+        } catch (Exception ex) {
+            ra.addFlashAttribute("error", "Unable to load this gallery.");
+            return "redirect:/";
         }
-
-        // Comments
-        var comments = feedbackRepository.listByEvent(eventId);
-
-        // Organizer?
-        Long userId = getUserId(session);
-        boolean isOrganizer = (userId != null) && eventReadRepository.isUserOrganizerForEvent(userId, eventId);
-
-        model.addAttribute("eventId", eventId);
-        model.addAttribute("eventName", e.name());
-        model.addAttribute("eventDate", e.date().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")));
-        model.addAttribute("images", imageUrls);
-        model.addAttribute("comments", comments);
-        model.addAttribute("isOrganizer", isOrganizer);
-        model.addAttribute("userId", userId);
-
-        return "event/gallery";
     }
 
     @GetMapping("/{eventId}/images/{imageId}")
@@ -72,14 +82,11 @@ public class EventGalleryController {
                 return ResponseEntity.notFound().build();
             }
             byte[] bytes = imageRepository.fetchImageBytes(imageId);
-            if (bytes == null || bytes.length == 0) {
-                return ResponseEntity.notFound().build();
-            }
-            MediaType type = sniffContentType(bytes);
+            if (bytes == null || bytes.length == 0) return ResponseEntity.notFound().build();
             return ResponseEntity.ok()
-                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
-                    .contentType(type)
-                    .body(new ByteArrayResource(bytes));
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
+                .contentType(sniffContentType(bytes))
+                .body(new ByteArrayResource(bytes));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("Failed to load image");
         }
@@ -91,36 +98,35 @@ public class EventGalleryController {
                             HttpSession session,
                             RedirectAttributes ra) {
         Long userId = getUserId(session);
-        if (userId == null) {
-            return "redirect:/login";
-        }
+        if (userId == null) return "redirect:/login";
         if (!eventReadRepository.isUserOrganizerForEvent(userId, eventId)) {
-            ra.addFlashAttribute("error", "Only organizers can add photos.");
+            ra.addFlashAttribute("error", "Only organizers can add images.");
             return "redirect:/events/" + eventId + "/gallery";
         }
         try {
             List<byte[]> toInsert = new ArrayList<>();
-            for (MultipartFile f : photos) {
-                if (f == null || f.isEmpty()) continue;
-                if (!isSupportedImageContentType(f.getContentType())) {
-                    ra.addFlashAttribute("error", "Unsupported file type: " + safeContentType(f.getContentType()));
-                    continue;
+            if (photos != null) {
+                for (MultipartFile f : photos) {
+                    if (f == null || f.isEmpty()) continue;
+                    if (!isSupportedImageContentType(f.getContentType())) {
+                        ra.addFlashAttribute("error", "Unsupported file: " + safe(f.getOriginalFilename()));
+                        continue;
+                    }
+                    if (f.getSize() > 5L * 1024 * 1024) {
+                        ra.addFlashAttribute("error", "File too large (max 5MB): " + safe(f.getOriginalFilename()));
+                        continue;
+                    }
+                    toInsert.add(f.getBytes());
                 }
-                // 5MB enforced by Spring config; add explicit check as well
-                if (f.getSize() > (5L * 1024 * 1024)) {
-                    ra.addFlashAttribute("error", "File too large (max 5MB): " + StringUtils.cleanPath(f.getOriginalFilename()));
-                    continue;
-                }
-                toInsert.add(f.getBytes());
             }
-            if (!toInsert.isEmpty()) {
-                imageRepository.batchInsertEventImages(eventId, toInsert);
-                ra.addFlashAttribute("message", "Photos added successfully.");
+            if (toInsert.isEmpty()) {
+                ra.addFlashAttribute("error", "No valid images to upload.");
             } else {
-                ra.addFlashAttribute("error", "No valid photos to upload.");
+                imageRepository.batchInsertEventImages(eventId, toInsert);
+                ra.addFlashAttribute("message", "Images added.");
             }
-        } catch (Exception ex) {
-            ra.addFlashAttribute("error", "Failed to upload photos. Please try again.");
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", "Upload failed.");
         }
         return "redirect:/events/" + eventId + "/gallery";
     }
@@ -132,20 +138,16 @@ public class EventGalleryController {
                              HttpSession session,
                              RedirectAttributes ra) {
         Long userId = getUserId(session);
-        if (userId == null) {
-            return "redirect:/login";
-        }
+        if (userId == null) return "redirect:/login";
         try {
-            int r = (rating == null) ? 3 : rating;
-            if (r < 1) r = 1;
-            if (r > 5) r = 5;
+            int r = rating == null ? 3 : Math.max(1, Math.min(5, rating));
             String c = content == null ? "" : content.trim();
             if (c.isEmpty()) {
                 ra.addFlashAttribute("error", "Comment cannot be empty.");
-                return "redirect:/events/" + eventId + "/gallery";
+            } else {
+                feedbackRepository.addFeedback(eventId, userId, r, c);
+                ra.addFlashAttribute("message", "Comment posted.");
             }
-            feedbackRepository.addFeedback(eventId, userId, r, c);
-            ra.addFlashAttribute("message", "Comment posted.");
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Failed to post comment.");
         }
@@ -154,8 +156,7 @@ public class EventGalleryController {
 
     private Long getUserId(HttpSession session) {
         Object o = session.getAttribute("userId");
-        if (o instanceof Number n) return n.longValue();
-        return null;
+        return (o instanceof Number n) ? n.longValue() : null;
     }
 
     private static boolean isSupportedImageContentType(String ct) {
@@ -165,30 +166,14 @@ public class EventGalleryController {
             || ct.equalsIgnoreCase(MediaType.IMAGE_GIF_VALUE)
             || ct.equalsIgnoreCase("image/webp");
     }
+    private static String safe(String s) { return s == null ? "" : StringUtils.cleanPath(s); }
 
-    private static String safeContentType(String ct) {
-        return ct == null ? "unknown" : ct;
-    }
-
-    // Simple magic-bytes sniffing for common formats
-    private static MediaType sniffContentType(byte[] bytes) {
-        if (bytes.length >= 8) {
-            // PNG: 89 50 4E 47 0D 0A 1A 0A
-            if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) {
-                return MediaType.IMAGE_PNG;
-            }
-            // JPEG: FF D8 ... FF D9
-            if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8) {
-                return MediaType.IMAGE_JPEG;
-            }
-            // GIF: GIF87a or GIF89a
-            if (bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F') {
-                return MediaType.IMAGE_GIF;
-            }
-            // WEBP: "RIFF"...."WEBP"
-            if (bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F') {
-                return MediaType.parseMediaType("image/webp");
-            }
+    private static MediaType sniffContentType(byte[] b) {
+        if (b.length >= 4) {
+            if ((b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8) return MediaType.IMAGE_JPEG;
+            if ((b[0] & 0xFF) == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) return MediaType.IMAGE_PNG;
+            if (b[0] == 'G' && b[1] == 'I' && b[2] == 'F') return MediaType.IMAGE_GIF;
+            if (b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F') return MediaType.parseMediaType("image/webp");
         }
         return MediaType.APPLICATION_OCTET_STREAM;
     }

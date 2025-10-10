@@ -7,44 +7,30 @@
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/gallery.css}">
-  <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
 </head>
 <body class="bg-light">
 
   <div th:replace="~{common/navbar :: navbar}"></div>
 
-  <main class="container py-4">
+  <main class="container py-4 gallery-page">
     <div class="d-flex justify-content-between align-items-center mb-3">
-      <div>
-        <h1 class="h3 mb-1" th:text="${eventName}">Event</h1>
-        <p class="text-muted mb-0" th:text="${eventDate}">Date</p>
+      <div class="event-info text-start">
+        <div class="event-name" th:text="${eventName}">Event</div>
+        <div class="event-date" th:text="${eventDate}">Date</div>
       </div>
-
-      <!-- Organizer-only button to open upload modal -->
       <div th:if="${isOrganizer}">
-        <button type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#addPhotosModal">
-          Add Photos
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addPhotosModal">
+          Add image
         </button>
       </div>
     </div>
 
-    <div th:if="${#fields.hasErrors('*')}" class="alert alert-danger" role="alert">
-      <span th:errors="*">Error</span>
-    </div>
     <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
-    <!-- Gallery section -->
-    <section aria-labelledby="gallery-heading" class="mb-4">
-      <div class="d-flex align-items-center gap-2 mb-2">
-        <h4 id="gallery-heading" class="mb-0">Gallery</h4>
-        <span class="badge bg-secondary" th:text="${images != null ? #lists.size(images) : 0}">0</span>
-      </div>
+    <section class="mb-4">
+      <h2 class="mb-2">Gallery</h2>
 
-      <!-- When images exist -->
       <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3"
            th:if="${images != null and !#lists.isEmpty(images)}">
         <div class="col" th:each="url : ${images}">
@@ -54,83 +40,76 @@
         </div>
       </div>
 
-      <!-- Empty gallery placeholders -->
-      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3"
-           th:if="${images == null or #lists.isEmpty(images)}">
-        <div class="col" th:each="i : ${#numbers.sequence(1,8)}">
-          <div class="placeholder-tile w-100"></div>
+      <div th:if="${images == null or #lists.isEmpty(images)}">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+          <div class="col" th:each="i : ${#numbers.sequence(1,8)}">
+            <div class="placeholder-tile w-100"></div>
+          </div>
         </div>
         <p class="text-muted small mt-2">No photos yet.</p>
       </div>
     </section>
 
-    <!-- Comments -->
     <section class="comments-section">
-      <h4 class="mb-3">Comments</h4>
+      <h2 class="mb-2">Comments</h2>
 
-      <!-- Empty comment box (when logged in) always visible regardless of existing comments -->
       <div th:if="${userId != null}" class="mb-3">
-        <form method="post" th:action="@{'/events/' + ${eventId} + '/gallery/comment'}" class="row g-2">
+        <form method="post" th:action="@{'/events/' + ${eventId} + '/gallery/comment'}" class="comment-form">
           <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-          <div class="col-md-2">
-            <select class="form-select" name="rating" aria-label="Rating from 1 to 5" required>
-              <option th:each="i : ${#numbers.sequence(1,5)}"
-                      th:value="${i}"
-                      th:text="${i}"
-                      th:selected="${i == 3}"></option>
-            </select>
+          <div class="star-rating" aria-label="Choose rating">
+            <input type="radio" id="star5" name="rating" value="5"><label for="star5">★</label>
+            <input type="radio" id="star4" name="rating" value="4"><label for="star4">★</label>
+            <input type="radio" id="star3" name="rating" value="3" checked><label for="star3">★</label>
+            <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
+            <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
           </div>
-          <div class="col-md-8">
-            <input class="form-control" type="text" name="content" placeholder="Share your thoughts..." maxlength="2000" required>
-          </div>
-          <div class="col-md-2 d-grid">
-            <button class="btn btn-success" type="submit">Post</button>
-          </div>
+          <textarea class="comment-textbox" name="content" rows="1" placeholder="Write a comment..." maxlength="2000" required></textarea>
+          <button class="btn post-button btn-success" type="submit">Post</button>
         </form>
       </div>
       <div th:if="${userId == null}" class="alert alert-info">
         Please <a href="/login">log in</a> to comment.
       </div>
 
-      <h6 class="text-muted mt-3">Posted comments</h6>
-      <div class="list-group" th:if="${comments != null and !#lists.isEmpty(comments)}">
-        <div class="list-group-item" th:each="c : ${comments}">
-          <div class="d-flex justify-content-between">
-            <strong th:text="${c.author != null ? c.author : 'User'}">User</strong>
-            <div>
-              <span th:each="i : ${#numbers.sequence(1,5)}"
-                    th:text="${i <= c.rating} ? '★' : '☆'"
-                    class="text-warning"></span>
-            </div>
-          </div>
-          <div th:text="${c.comment}" class="mt-1"></div>
-        </div>
-      </div>
       <div th:if="${comments == null or #lists.isEmpty(comments)}" class="text-muted">
         No comments yet.
+      </div>
+
+      <div th:if="${comments != null and !#lists.isEmpty(comments)}">
+        <div class="comment" th:each="c : ${comments}">
+          <img class="comment-avatar" src="/images/default-avatar.png" alt="avatar" onerror="this.style.visibility='hidden'">
+          <div class="comment-body">
+            <div class="d-flex align-items-center">
+              <div class="star-rating-display me-2">
+                <span th:each="i : ${#numbers.sequence(1, (c.rating != null ? c.rating : 0))}" class="filled-star">★</span>
+                <span th:each="i : ${#numbers.sequence(1, (5 - (c.rating != null ? c.rating : 0)))}" class="empty-star">☆</span>
+              </div>
+              <span class="comment-author" th:text="${c.userId != null ? 'User #' + c.userId : 'User'}">User</span>
+            </div>
+            <div class="comment-content" th:text="${c.comment}">Comment</div>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Organizer-only upload modal -->
+  <!-- Organizer-only modal -->
   <div class="modal fade" id="addPhotosModal" tabindex="-1" aria-labelledby="addPhotosModalLabel" aria-hidden="true" th:if="${isOrganizer}">
     <div class="modal-dialog">
       <div class="modal-content">
         <form method="post" th:action="@{'/events/' + ${eventId} + '/gallery/photos'}" enctype="multipart/form-data">
           <div class="modal-header">
-            <h5 class="modal-title" id="addPhotosModalLabel">Add photos</h5>
+            <h5 class="modal-title" id="addPhotosModalLabel">Add images</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
             <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-            <div class="mb-2">
-              <input class="form-control" type="file" name="photos" accept="image/*" multiple required>
-              <small class="text-muted">Supported: JPG, PNG, GIF, WEBP. Max 5MB each.</small>
-            </div>
+            <input class="form-control" type="file" name="photos" accept="image/*" multiple required>
+            <small class="text-muted">JPG, PNG, GIF, WEBP. Max 5MB each.</small>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary">Add photos</button>
+            <button type="submit" class="btn btn-primary">Add</button>
           </div>
         </form>
       </div>

@@ -39,6 +39,11 @@ h2 {
     font-family: 'Jersey 10',  Arial, sans-serif;
 }
 
+.gallery-page h2 {
+  text-align: left;
+  color: #4c5557;
+  font-family: 'Jersey 10', Arial, sans-serif;
+}
 
 /* Grid for images */
 .image-grid {
@@ -202,6 +207,10 @@ h2 {
   aspect-ratio: 4 / 3; 
 }
 
+.gallery-page .card-img-top {
+  object-fit: cover;
+  height: 100%;
+}
 
 .card-img-top {
   object-fit: cover;
