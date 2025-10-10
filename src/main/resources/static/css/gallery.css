@@ -120,8 +120,11 @@ h2 {
 
 .comment-rating {
     color: #e6a21f;
-    white-space: nowrap;
-    margin-top: 3px;
+}
+
+.comment-rating span {
+    font-size: 1.1rem;
+    line-height: 1;
 }
 
 /* comment textbox */

@@ -74,16 +74,14 @@
         <div class="col-12 col-md-6" th:each="c : ${comments}">
           <div class="comment">
             <img class="comment-avatar"
-                 th:src="${c.avatarUrl != null && !#strings.isEmpty(c.avatarUrl) ? c.avatarUrl : '/images/default-avatar.png'}"
-                 alt="avatar"
+                 th:src="${c.avatarUrl}" alt="avatar"
                  onerror="this.src='/images/default-avatar.png'">
             <div class="comment-body">
               <div class="d-flex justify-content-between">
-                <div class="comment-author"
-                     th:text="${c.author != null ? c.author : (c.userId != null ? 'User #' + c.userId : 'User')}">User</div>
+                <div class="comment-author" th:text="${c.author}">User</div>
                 <div class="comment-rating">
-                  <span th:each="i : ${#numbers.sequence(1, (c.rating != null ? c.rating : 0))}">★</span>
-                  <span th:each="i : ${#numbers.sequence(1, (5 - (c.rating != null ? c.rating : 0)))}">☆</span>
+                  <span th:each="i : ${#numbers.sequence(1,5)}"
+                        th:text="${i <= (c.rating != null ? c.rating : 0)} ? '★' : '☆'">☆</span>
                 </div>
               </div>
               <div class="comment-content" th:text="${c.comment}">Comment</div>

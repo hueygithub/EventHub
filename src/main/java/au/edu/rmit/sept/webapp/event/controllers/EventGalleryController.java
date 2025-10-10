@@ -85,7 +85,7 @@ public class EventGalleryController {
         }
     }
 
-    @PostMapping("/{eventId}/gallery/photos")
+    @PostMapping(value = "/{eventId}/gallery/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String addPhotos(@PathVariable int eventId,
                             @RequestParam("photos") List<MultipartFile> photos,
                             HttpSession session,
