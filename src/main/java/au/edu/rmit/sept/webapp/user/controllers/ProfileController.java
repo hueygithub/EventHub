@@ -11,7 +11,8 @@ import au.edu.rmit.sept.webapp.user.repositories.TagRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.UserRepository;
-import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;     // <-- NEW
+import au.edu.rmit.sept.webapp.user.support.AvatarCatalog;   
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -69,6 +70,12 @@ public class ProfileController {
         return avatarCatalog.all();
     }
 
+    private void hydrateOrganizerFlags(Model model, long userId) {
+        boolean hasRole = clubRepo.userHasAnyOrganizerRole(userId);
+        model.addAttribute("isOrganizer", hasRole);
+        model.addAttribute("organizerClubCount", hasRole ? 1 : 0); // optional
+    }
+
     // ----- Pages -----
 
     @GetMapping("/profile")
@@ -77,15 +84,17 @@ public class ProfileController {
                               Model model) {
 
         Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) return "redirect:/login";
+
         String userName  = (String) session.getAttribute("userName");
         String userImage = (String) session.getAttribute("userImage");
-
-        if (userId == null) return "redirect:/login";
 
         model.addAttribute("currentUserName", userName);
         model.addAttribute("currentUserImage", userImage);
         model.addAttribute("allTags", tagRepository.findAll());
         model.addAttribute("tab", tab);
+
+        hydrateOrganizerFlags(model, userId);
 
         // Always fetch user tags for all tabs
         var userTags = tagRepo.findNamesByUserId(userId);
@@ -121,8 +130,36 @@ public class ProfileController {
         } else if ("notifications".equals(tab)) {
             var notifs = notificationRepo.listByUser(userId);
             model.addAttribute("notifications", notifs != null ? notifs : List.of());
-        }
+        } else if ("organizer".equals(tab)) {
+            if (!clubRepo.userHasAnyOrganizerRole(userId)) {
+                return "redirect:/profile?tab=overview";
+            }
+            model.addAttribute("isOrganizer", true);
 
+            var organizerClubs = clubRepo.findClubsForUser(userId).stream()
+                .filter(au.edu.rmit.sept.webapp.club.models.ClubModel::isOrganizer)
+                .toList();
+
+            // events per club (key is Integer because your ClubID is Integer)
+            var eventsByClub = new java.util.HashMap<Integer,
+                java.util.List<au.edu.rmit.sept.webapp.event.models.EventModel>>();
+            for (var c : organizerClubs) {
+                eventsByClub.put(c.getClubId(),
+                    eventRepo.findUpcomingEventsForClub(c.getClubId())); // keep your existing repo call
+            }
+
+            // member counts per club
+            var memberCounts = new java.util.HashMap<Integer, Integer>();
+            for (var c : organizerClubs) {
+                memberCounts.put(c.getClubId(), clubRepo.countApprovedMembers(c.getClubId()));
+            }
+
+            model.addAttribute("organizerClubs", organizerClubs);
+            model.addAttribute("eventsByClub", eventsByClub);
+            model.addAttribute("memberCounts", memberCounts);
+            model.addAttribute("eventTags",
+                tagRepo.findAll().stream().map(t -> t.getName()).toList());
+        }
         return "user/profile";
     }
 
@@ -189,16 +226,20 @@ public class ProfileController {
     }
 
     // ----- Profile update (HTMX fragment return) -----
-
-    @PostMapping("/profile/update")                               // <-- no multipart
     @Transactional
-    public String updateProfile(@RequestParam String name,
-                                @RequestParam(required = false) String tags,
-                                @RequestParam(required = false) String avatar, // <-- preset avatar path
+    @PostMapping("/profile/update")
+    public String updateProfile(@RequestParam("name") String name,
+                                @RequestParam(value = "tags", required = false) String tags,
+                                @RequestParam(value = "avatar", required = false) String avatar,
                                 HttpSession session,
-                                Model model) {
+                                Model model, 
+                                @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
 
-        Long userId = requireUserId(session);
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId == null) {
+            model.addAttribute("error", "You must be logged in.");
+            return (hxRequest != null) ? "user/profile :: coverCard" : "redirect:/login";
+        }
 
         // 1) Update display name
         String cleanName = name == null ? "" : name.trim();
@@ -233,7 +274,7 @@ public class ProfileController {
         model.addAttribute("userTags", tagRepo.findNamesByUserId(userId));
         model.addAttribute("allClubs", clubRepo.findActiveClubsUserNotOrganizer(userId));
 
-        // Return ONLY the cover card fragment for hx-swap="outerHTML"
-        return "user/profile :: coverCard";
+        // Return cover fragment if HTMX, else redirect to profile page
+        return (hxRequest != null) ? "user/profile :: coverCard" : "redirect:/profile?tab=overview";
     }
 }

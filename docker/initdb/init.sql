@@ -28,7 +28,7 @@ CREATE TABLE badge (
     BadgeID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
     Description TEXT,
-    ImageURL VARCHAR(512) NULL
+    ImageURL VARCHAR(512) NOT NULL DEFAULT '/images/badges/default-badge.png'
 ) ENGINE=InnoDB;
 
 CREATE TABLE userbadge (
@@ -170,4 +170,21 @@ CREATE TABLE notification (
     Message TEXT,
     UserID BIGINT,
     FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE pasteventgallery (
+    GalleryID BIGINT AUTO_INCREMENT PRIMARY KEY,
+    ClubID INT NOT NULL,
+    Title VARCHAR(150) NOT NULL,
+    CoverImageUrl VARCHAR(512) NOT NULL,
+    CreatedAt DATETIME NOT NULL,
+    FOREIGN KEY (ClubID) REFERENCES club(ClubID) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE pasteventimage (
+    ImageID BIGINT AUTO_INCREMENT PRIMARY KEY,
+    GalleryID BIGINT NOT NULL,
+    ImageUrl VARCHAR(512) NOT NULL,
+    SortOrder INT DEFAULT 0,
+    FOREIGN KEY (GalleryID) REFERENCES pasteventgallery(GalleryID) ON DELETE CASCADE
 ) ENGINE=InnoDB;

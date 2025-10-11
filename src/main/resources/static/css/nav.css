@@ -1,4 +1,6 @@
-.brand-mid { font-size: 1.75rem; line-height: 1.1; white-space: nowrap; }
+@import url('https://fonts.googleapis.com/css2?family=Jersey+10&display=swap');
+
+.brand-mid { font-size: 3rem; line-height: 1.1; white-space: nowrap; }
 
 /* --- search bar --- */
 .searchbar {
@@ -101,3 +103,34 @@
 .navbar .navbar-nav > .nav-item:not(.dropdown):hover > .nav-link {
   background: #f5f2fa !important; /* same lavender you’re using elsewhere */
 }
+
+/* Compact notification badge in navbar */
+.navbar .nav-badge-compact{
+  /* lock size regardless of parent font-scale */
+  font-size: .65rem;          /* ~10.4px on a 16px root */
+  line-height: 1;
+  padding: .15em .35em;
+  min-width: 1.2em;           /* keeps a nice circle/oval */
+  text-align: center;
+}
+
+/* (optional) if something on profile page targets .badge with !important */
+.profile-container .nav-badge-compact{
+  font-size: .65rem !important;
+}
+
+/* Navbar notifications badge — fixed, slightly larger circle */
+#navNotifCount{
+  width: 1.1rem;          /* bump the circle size */
+  height: 1.1rem;
+  display: inline-flex;   /* center the digit */
+  align-items: center;
+  justify-content: center;
+  padding: 0;             /* keep it perfectly round */
+  font-size: .72rem;      /* readable "0" without looking chunky */
+  line-height: 1;
+  border-radius: 999px;   /* ensure circle even if classes change */
+}
+
+/* if profile.css has .profile-container .badge rules, make sure navbar wins */
+.navbar #navNotifCount{ font-size: .72rem !important; }

@@ -6,18 +6,20 @@
  * Maps to /events endpoints and provides API for event suggestions.
  */
 package au.edu.rmit.sept.webapp.event.controllers;
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.MediaType;
 
-import au.edu.rmit.sept.webapp.event.models.EventCalendar;
-import au.edu.rmit.sept.webapp.event.models.EventModel;
-import au.edu.rmit.sept.webapp.club.models.ClubModel;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,23 +27,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
-import au.edu.rmit.sept.webapp.event.services.EventService;
+import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 import au.edu.rmit.sept.webapp.common.services.TagService;
+import au.edu.rmit.sept.webapp.event.models.EventModel;
+import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
+import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.event.services.RsvpService;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
 
 @Controller
 public class EventController {
@@ -289,6 +287,7 @@ public String listEvents(
                             @RequestParam String location,
                             @RequestParam Integer capacity,
                             @RequestParam(required = false) BigDecimal price,
+                            @RequestParam(name = "imageUrl", required = false) String imageUrl,
                             @RequestParam(name = "tags", required = false) List<String> tags,
                             HttpSession session,
                             RedirectAttributes ra) {
@@ -301,23 +300,23 @@ public String listEvents(
     // Validate location (non-blank, reasonable length)
     if (location != null) location = location.trim();
     if (location == null || location.isBlank() || location.length() > 200) {
-            ra.addFlashAttribute("message", "Invalid location. Please enter a location up to 200 characters.");
+            ra.addFlashAttribute("error", "Invalid location. Please enter a location up to 200 characters.");
             return "redirect:/events/" + id;
         }
         // Validate required numeric fields
         if (capacity == null || capacity < 0) {
-            ra.addFlashAttribute("message", "Capacity must be zero or greater.");
+            ra.addFlashAttribute("error", "Capacity must be zero or greater.");
             return "redirect:/events/" + id;
         }
         if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
-            ra.addFlashAttribute("message", "Price is required and must be zero or more.");
+            ra.addFlashAttribute("error", "Price is required and must be zero or more.");
             return "redirect:/events/" + id;
         }
         // Validate against Address provider
         boolean validGeo = false;
         try { validGeo = locationValidationService.isValidLocation(location); } catch (Exception ignore) {}
         if (!validGeo) {
-            ra.addFlashAttribute("message", "Please enter a valid place or address.");
+            ra.addFlashAttribute("error", "Please enter a valid place or address.");
             return "redirect:/events/" + id;
         }
     boolean ok = service.updateEventDetails(userId, id, name, description, dt, location, capacity, price);
@@ -329,7 +328,7 @@ public String listEvents(
         .distinct()
         .toList();
     if (clean.isEmpty()) {
-        ra.addFlashAttribute("message", "Please select at least one tag.");
+        ra.addFlashAttribute("error", "Please select at least one tag.");
         return "redirect:/events/" + id;
     }
     // Replace tags using only predefined tags (ignore unknowns downstream)
@@ -413,6 +412,40 @@ public String listEvents(
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
                 .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
                 .body(csv);
+    }
+
+    @GetMapping("/gallery")
+    public String showGallery(Model model, HttpSession session) {
+
+        // Event info
+        String eventName = "Professional Baking Workshop";
+        String eventDate = "Friday, 12 September 2025";
+
+        // Add to model
+        model.addAttribute("eventName", eventName);
+        model.addAttribute("eventDate", eventDate);
+
+        List<String> imageFiles = List.of(
+        "cooking_1.jpg",
+        "cooking_2.jpg",
+        "cooking_3.jpg",
+        "cooking_4.jpg",
+        "cooking_11.jpg",
+        "cooking_12.jpg",
+        "cooking_13.jpg"
+        );
+
+        // Dummy comments
+        List<GalleryComment> comments = List.of(
+            new GalleryComment("clown.png", "Alice Wonderland", "Loved this event!", 3),
+            new GalleryComment("deer.png", "Bob James", "Had a great time", 4),
+            new GalleryComment("bear.png", "Charlie Brown", "Looking forward to next year", 5)
+        );
+
+        model.addAttribute("images", imageFiles);
+        model.addAttribute("comments", comments);
+
+        return "event/gallery"; // gallery.html in templates
     }
 
     @GetMapping("/calendar")

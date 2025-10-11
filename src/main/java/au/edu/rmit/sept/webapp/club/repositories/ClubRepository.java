@@ -194,7 +194,7 @@ public class ClubRepository {
                    (CASE WHEN uc.Status = 'organiser' THEN 1 ELSE 0 END) AS IsOrganizer
             FROM userclub uc
             JOIN club c ON c.ClubID = uc.ClubID
-            WHERE uc.UserID = ? AND c.Status = 'active'
+            WHERE uc.UserID = ? AND c.Status = 'active' AND uc.Status IN ('organiser', 'member')
             ORDER BY IsOrganizer DESC, c.Name ASC
         """;
         return jdbc.query(sql, (rs, i) -> {
@@ -269,7 +269,8 @@ public class ClubRepository {
                 (rs, i) -> rs.getLong(1), badgeName);
         Long badgeId;
         if (found.isEmpty()) {
-            jdbc.update("INSERT INTO badge (Name, Description, ImageURL) VALUES (?, ?, NULL)", badgeName, badgeDesc);
+            String defaultImageURL = "/images/badges/organizer-badge.png"; // Default image URL for badges
+            jdbc.update("INSERT INTO badge (Name, Description, ImageURL) VALUES (?, ?, ?)", badgeName, badgeDesc, defaultImageURL);
             badgeId = jdbc.queryForObject("SELECT BadgeID FROM badge WHERE Name = ?", Long.class, badgeName);
         } else {
             badgeId = found.get(0);
@@ -320,4 +321,34 @@ public class ClubRepository {
         String sql = "UPDATE club SET Status = 'deleted' WHERE ClubID = ? AND Status <> 'deleted'";
         return jdbc.update(sql, clubId);
     }
+
+    public int countActiveOrganizerRolesForUser(long userId) {
+    String sql = """
+        SELECT COUNT(*)
+        FROM userclub uc
+        JOIN club c ON c.ClubID = uc.ClubID
+        WHERE uc.UserID = ? 
+          AND uc.Status = 'organiser'
+          AND c.Status = 'active'
+        """;
+        Integer n = jdbc.queryForObject(sql, Integer.class, userId);
+        return n == null ? 0 : n;
+    }
+
+    public boolean userHasAnyOrganizerRole(long userId) {
+        String sql = "SELECT EXISTS(SELECT 1 FROM userclub WHERE UserID = ? AND Status = 'organiser')";
+        Boolean b = jdbc.queryForObject(sql, Boolean.class, userId);
+        return Boolean.TRUE.equals(b);
+    }
+
+    public int countApprovedMembers(int clubId) {
+        String sql = """
+            SELECT COUNT(*) FROM userclub
+            WHERE ClubID = ? AND Status IN ('member','approved','organiser')
+        """;
+        Integer n = jdbc.queryForObject(sql, Integer.class, clubId);
+        return n != null ? n : 0;
+    }
 }
+
+

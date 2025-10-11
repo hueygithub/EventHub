@@ -1,6 +1,4 @@
-
-
-    /**
+/**
      * Repository for RSVP data access using JdbcTemplate.
      * Handles RSVP creation, deletion, ticket quantity, and event-user queries.
      */
@@ -119,5 +117,50 @@ public class RsvpRepository {
     public List<Integer> findEventIdsByUser(long userId) {
     String sql = "SELECT EventID FROM `rsvp` WHERE `UserID` = ?";
         return jdbc.queryForList(sql, Integer.class, userId);
+    }
+
+    /**
+     * Finds the club ID associated with a given event ID.
+     * @param eventId Event ID
+     * @return Club ID or null if not found
+     */
+    public Integer findClubIdByEventId(int eventId) {
+        String sql = "SELECT ClubID FROM clubevent WHERE EventID = ?";
+        try {
+            return jdbc.queryForObject(sql, Integer.class, eventId);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Counts the number of RSVPs a user has for events in a specific club.
+     * @param userId User ID
+     * @param clubId Club ID
+     * @return Number of RSVPs
+     */
+    public int countRsvpsForUserInClub(long userId, int clubId) {
+        String sql = "SELECT COUNT(*) FROM rsvp r " +
+                     "JOIN clubevent ce ON r.EventID = ce.EventID " +
+                     "WHERE r.UserID = ? AND ce.ClubID = ?";
+        try {
+            return jdbc.queryForObject(sql, Integer.class, userId, clubId);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /**
+     * Finds the name of a club by its ID.
+     * @param clubId Club ID
+     * @return Club name or null if not found
+     */
+    public String findClubNameById(int clubId) {
+        String sql = "SELECT Name FROM club WHERE ClubID = ?";
+        try {
+            return jdbc.queryForObject(sql, String.class, clubId);
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

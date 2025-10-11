@@ -3,7 +3,8 @@
   <nav class="navbar nav-gap navbar-expand-lg bg-white border-bottom py-3 py-lg-3">
     <div class="container d-flex align-items-center gap-2 px-3 px-lg-3">
 
-      <a class="navbar-brand fw-bold brand-mid me-2" th:href="@{/}">EventHub</a>
+      <a th:href="@{/}"><img th:src="@{/images/favicon.png}" type="image/png" width = "60" heigh = "60"></a>
+      <a class="navbar-brand brand-mid me-2" th:href="@{/}" style = "font-family: 'Jersey 10', system-ui, -apple-system, 'Segoe UI', Roboto;">EventHub </a>
 
       <!-- Search wrapper (relative) -->
       <div class="searchbar-wrap me-3 d-none d-sm-flex">
@@ -76,11 +77,10 @@
               <path d="M13.73 21a2 2 0 01-3.46 0"></path>
             </svg>
             <span id="navNotifCount"
-                  class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle"
-                  style="font-size:.65rem;"
-                  hx-get="/profile/notifications/count"
-                  hx-trigger="load, notifications-updated from:body"
-                  hx-swap="innerHTML">0</span>
+              class="badge rounded-pill text-bg-danger position-absolute top-0 start-100 translate-middle nav-badge-compact"
+              hx-get="/profile/notifications/count"
+              hx-trigger="load, notifications-updated from:body"
+              hx-swap="innerHTML">0</span>
           </a>
         </li>
     </div>

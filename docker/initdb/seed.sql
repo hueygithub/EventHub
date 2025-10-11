@@ -31,7 +31,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Users (omit ImageURL; defaults to NULL)
 INSERT INTO `users` (`Name`, `Email`, `Password`) VALUES
-('Alya Neem',     'alya@example.com',   '$2a$10$demoHashA'),
+('Alya Neem',     'alya@example.com',   '{noop}password'),
 ('Samir Patel',   'samir@example.com',  '$2a$10$demoHashB'),
 ('Jade Lee',      'jade@example.com',   '$2a$10$demoHashC'),
 ('Marcus Chen',   'marcus@example.com', '$2a$10$demoHashD'),
@@ -138,7 +138,7 @@ INSERT INTO `event`
 (1,'RUSU End of Semester Party','Celebrate the end of semester with live music and food.','2025-09-12 19:00:00','Alumni Courtyard, Melbourne',400,0.00,'active'),
 (1,'Trivia Night','Campus-wide trivia with prizes for top teams.','2025-09-18 18:30:00','Building 80, Level 2',120,5.00,'active'),
 (1,'Hackathon Kickoff','24-hour student hackathon. Teams welcome.','2025-10-03 18:00:00','Innovation Hub',200,0.00,'active'),
-(3,'Cultural Food Fest','Taste dishes from student clubs around the world.','2025-10-10 12:00:00','Main Lawn',800,2.00,'active'),
+(3,'Cultural Food Fest','Taste dishes from student clubs around the world.','2025-10-10 12:00:00','Main Lawn',800,0.00,'active'),
 (5,'Outdoor Movie Night','Bring a blanket. Popcorn provided.','2025-10-17 19:30:00','Sports Field',500,0.00,'active'),
 (2,'Balibo (2009) – Special Screening + In-Conversation','Film screening with post-viewing discussion.','2025-09-03 18:00:00','Campus Theatre',100,0.00,'active'),
 (3,'Sustainable Fashion: Same Same, But Different','First-year fashion students remanufacture stock into sustainable garments.','2025-09-08 14:00:00','Design Studio, City',50,0.00,'active'),
@@ -146,11 +146,49 @@ INSERT INTO `event`
 (4,'RMIT Games Day (Monthly)','Gaming tournament event by RMIT & Kanga Esports.','2025-10-05 12:00:00','Gaming Hub, City',100,0.00,'active'),
 (2,'RMIT Study Expo','Campus tour & career guidance expo for students.','2025-10-14 16:30:00','Megaflex, Building 8',200,0.00,'active'),
 (5,'City North Shared Futures Festival','Art installations, workshops, music, mixed-reality and more.','2025-10-03 17:00:00','Cardigan St, City North',500,0.00,'active'),
-(6,'Melbourne Fringe Opening Night Gala','Fringe festival opening showcase & performances.','2025-09-30 19:30:00','The Capitol, Melbourne',300,32.00,'active');
+(6,'Melbourne Fringe Opening Night Gala','Fringe festival opening showcase & performances.','2025-09-30 19:30:00','The Capitol, Melbourne',300,32.00,'active'),
+(1,'Aerospace Networking Night','Meet industry professionals in aerospace.','2025-11-01 18:00:00','Building 10, Room 101',150,0.00,'active'),
+(1,'Rocket Design Workshop','Learn the basics of rocket design.','2025-11-15 10:00:00','Engineering Lab',50,10.00,'active'),
+(3,'Afghan Cultural Night','Celebrate Afghan culture with music and food.','2025-11-20 19:00:00','Main Hall',200,5.00,'active'),
+(5,'Astronomy Stargazing Night','Explore the stars with telescopes.','2025-11-25 20:00:00','Observatory',100,0.00,'active'),
+(6,'Jewish Festival Celebration','Join us for a night of celebration and tradition.','2025-12-01 18:30:00','Community Center',150,0.00,'active'),
+(1,'Aerospace Career Fair','Explore career opportunities in aerospace.','2025-11-05 10:00:00','Building 10, Room 102',200,0.00,'active'),
+(1,'Drone Racing Championship','Compete in an exciting drone race.','2025-11-10 14:00:00','Sports Field',100,5.00,'active'),
+(1,'Satellite Design Workshop','Learn about satellite design and technology.','2025-11-18 09:00:00','Engineering Lab',50,15.00,'active'),
+(1,'Aerospace Alumni Meetup','Connect with alumni in the aerospace industry.','2025-11-22 18:00:00','Alumni Hall',150,0.00,'active'),
+(1,'Rocket Launch Demo','Watch a live rocket launch demonstration.','2025-11-30 16:00:00','Open Field',300,0.00,'active'),
+(1,'Aerospace Innovation Talk','Hear from leading innovators in aerospace.','2025-12-05 11:00:00','Lecture Hall 1',200,0.00,'active'),
+(1,'Wind Tunnel Testing Workshop','Hands-on experience with wind tunnel testing.','2025-12-10 13:00:00','Lab 3',30,20.00,'active'),
+(1,'Aerospace Quiz Night','Test your knowledge of aerospace trivia.','2025-12-15 19:00:00','Building 80, Room 2',100,0.00,'active'),
+(1,'Aerospace Design Competition','Showcase your aerospace design skills.','2025-12-20 10:00:00','Innovation Hub',50,10.00,'active'),
+(1,'Aerospace End-of-Year Party','Celebrate the year with fellow aerospace enthusiasts.','2025-12-25 18:00:00','Main Hall',200,0.00,'active'),
+
+(3,'Afghan Music Night','Enjoy traditional Afghan music and performances.','2025-11-05 19:00:00','Cultural Center',150,5.00,'active'),
+(3,'Afghan Poetry Reading','Experience the beauty of Afghan poetry.','2025-11-10 18:00:00','Library Hall',100,0.00,'active'),
+(3,'Afghan Cuisine Workshop','Learn to cook traditional Afghan dishes.','2025-11-15 10:00:00','Community Kitchen',30,10.00,'active'),
+(3,'Afghan History Talk','Discover the rich history of Afghanistan.','2025-11-20 14:00:00','Lecture Hall 2',200,0.00,'active'),
+(3,'Afghan Film Screening','Watch a classic Afghan film.','2025-11-25 18:30:00','Campus Theatre',120,0.00,'active'),
+(3,'Afghan Art Exhibition','Explore traditional and modern Afghan art.','2025-12-01 09:00:00','Art Gallery',300,0.00,'active'),
+(3,'Afghan Dance Workshop','Learn traditional Afghan dance moves.','2025-12-05 16:00:00','Dance Studio',50,5.00,'active'),
+(3,'Afghan Culture Night','Celebrate Afghan culture with food, music, and dance.','2025-12-10 18:00:00','Main Hall',200,10.00,'active'),
+(3,'Afghan Literature Discussion','Discuss famous Afghan literary works.','2025-12-15 11:00:00','Library Room 3',50,0.00,'active'),
+(3,'Afghan New Year Celebration','Ring in the Afghan New Year with festivities.','2025-12-20 19:00:00','Cultural Center',300,0.00,'active'),
+
+(2,'Afghan Tea Night','Enjoy a relaxing evening with traditional Afghan tea.','2025-11-10 18:00:00','Cultural Center',100,0.00,'active'),
+(2,'Afghan Storytelling Night','Experience the art of Afghan storytelling.','2025-11-15 19:00:00','Library Hall',80,0.00,'active'),
+(4,'African Drumming Workshop','Learn the basics of African drumming.','2025-11-20 17:00:00','Music Room',50,5.00,'active'),
+(4,'African Cuisine Tasting','Sample delicious African dishes.','2025-11-25 12:00:00','Main Lawn',150,10.00,'active'),
+(5,'Astronomy Lecture Series','Explore the wonders of the universe.','2025-12-01 14:00:00','Lecture Hall 3',200,0.00,'active'),
+(5,'Astronomy Photography Workshop','Learn to capture the night sky.','2025-12-05 20:00:00','Observatory',50,15.00,'active'),
+(6,'Jewish Cultural Festival','Celebrate Jewish culture with music and food.','2025-12-10 18:00:00','Community Center',200,0.00,'active'),
+(6,'Jewish History Lecture','Discover the rich history of the Jewish people.','2025-12-15 16:00:00','Lecture Hall 2',150,0.00,'active');
 
 -- Clubs ↔ Events
 INSERT INTO `clubevent` (`ClubID`,`EventID`) VALUES
-(1,1),(1,3),(2,4),(3,5),(1,2),(16,6),(16,7),(16,8),(16,9),(16,10),(16,11),(16,12);
+(1,1),(1,3),(2,4),(3,5),(1,2),(16,6),(16,7),(16,8),(16,9),(16,10),(16,11),(16,12),
+(1,13),(1,14),(1,15),(1,16),(1,17),(1,18),(1,19),(1,20),(1,21),(1,22),
+(3,23),(3,24),(3,25),(3,26),(3,27),(3,28),(3,29),(3,30),(3,32),
+(2,33),(2,34),(4,35),(4,36),(5,37),(5,38),(6,39),(6,40);
 
 -- RSVPs
 INSERT INTO `rsvp` (`UserID`,`EventID`) VALUES

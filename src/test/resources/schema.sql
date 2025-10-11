@@ -6,7 +6,7 @@
 -- User-related tables
 -- ----------------------
 CREATE TABLE IF NOT EXISTS `users` (
-    `UserID` INT AUTO_INCREMENT PRIMARY KEY,
+    `UserID` BIGINT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(512) NOT NULL,
     `Email` VARCHAR(150) UNIQUE NOT NULL,
     `Password` VARCHAR(255) NOT NULL,
@@ -42,17 +42,18 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    `ImageData` BLOB,
-    `ImageContentType` VARCHAR(100),
-    `ImageFilename` VARCHAR(255),
-    `Status` VARCHAR(20) DEFAULT 'active'
+    `ImageData` LONGBLOB NULL,
+    `ImageContentType` VARCHAR(100) NULL,
+    `ImageFilename` VARCHAR(255) NULL,
+    `Status` VARCHAR(20) DEFAULT 'active',
+    CHECK (`Status` IN ('active','pending','deleted'))
 );
 
 CREATE TABLE IF NOT EXISTS `userclub` (
-    `UserID` INT,
+    `UserID` BIGINT,
     `ClubID` INT,
     `Status` VARCHAR(20) DEFAULT 'member',
-    CHECK (`Status` IN ('member','organiser')),
+    CHECK (`Status` IN ('member','organiser','pendingorganiser')),
     PRIMARY KEY (`UserID`, `ClubID`),
     FOREIGN KEY (`UserID`) REFERENCES `users`(`UserID`) ON DELETE CASCADE,
     FOREIGN KEY (`ClubID`) REFERENCES `club`(`ClubID`) ON DELETE CASCADE
@@ -72,9 +73,7 @@ CREATE TABLE IF NOT EXISTS `event` (
     `Price` DECIMAL(10,2) DEFAULT 0.00,
     `Status` VARCHAR(20) DEFAULT 'active',
     CHECK (`Status` IN ('active','cancelled','deleted')),
-    `ImageData` BLOB,
-    `ImageContentType` VARCHAR(100),
-    `ImageFilename` VARCHAR(255),
+    `ImageURL` VARCHAR(512),
     FOREIGN KEY (`Organiser`) REFERENCES `users`(`UserID`) ON DELETE CASCADE
 );
 
@@ -214,11 +213,11 @@ CREATE TABLE IF NOT EXISTS `club` (
     `ClubID` INT AUTO_INCREMENT PRIMARY KEY,
     `Name` VARCHAR(150) NOT NULL,
     `Description` TEXT,
-    
-    `ImageData` BLOB,
-    `ImageContentType` VARCHAR(100),
-    `ImageFilename` VARCHAR(255),
-    `Status` VARCHAR(20) DEFAULT 'active'
+    `ImageData` LONGBLOB NULL,
+    `ImageContentType` VARCHAR(100) NULL,
+    `ImageFilename` VARCHAR(255) NULL,
+    `Status` VARCHAR(20) DEFAULT 'active',
+    CHECK (`Status` IN ('active','pending','deleted'))
 );
 
 CREATE TABLE IF NOT EXISTS `userclub` (
@@ -245,10 +244,7 @@ CREATE TABLE IF NOT EXISTS `event` (
     `Price` DECIMAL(10,2) DEFAULT 0.00,
     `Status` VARCHAR(20) DEFAULT 'active',
     CHECK (`Status` IN ('active','cancelled','deleted')),
-    
-    `ImageData` BLOB,
-    `ImageContentType` VARCHAR(100),
-    `ImageFilename` VARCHAR(255),
+    `ImageURL` VARCHAR(512),
     FOREIGN KEY (`Organiser`) REFERENCES `users`(`UserID`) ON DELETE CASCADE
 );
 

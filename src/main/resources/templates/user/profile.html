@@ -20,17 +20,18 @@
   <link rel="stylesheet" th:href="@{/css/profile.css}">
 
   <!-- CSRF meta (for HTMX) -->
-  <meta th:if="${_csrf != null}" th:name="_csrf" th:content="${_csrf.token}"/>
-  <meta th:if="${_csrf != null}" th:name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <meta th:if="${_csrf != null}" name="_csrf"        th:content="${_csrf.token}"/>
+  <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
+
 </head>
 <body class="bg-white profile-page">
-
-  <!-- Flash messages (auto-hide) -->
-  <div class="container mt-3" style="max-width: 700px;">
-    <div th:if="${error}" class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
-  </div>
-
+  <!-- Navbar -->
   <div th:replace="~{common/navbar :: navbar}"></div>
+
+  <!-- Flash messages -->
+  <div th:if="${error}" class="container mt-3" style="max-width:700px;">
+    <div class="alert alert-danger text-center mb-3 flash-message" th:text="${error}"></div>
+  </div>
 
   <!-- Cover -->
   <section class="profile-cover">
@@ -142,15 +143,13 @@
   </section>
 
   <!-- Edit Profile Modal -->
-  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
       <form
-        th:action="@{/profile/update}"
-        method="post"
         hx-post="/profile/update"
         hx-target="#coverCard"
-        hx-swap="outerHTML"
-        hx-trigger="submit">
+        hx-swap="outerHTML">
 
         <div class="modal-header">
           <h5 class="modal-title" id="editProfileLabel">Edit profile</h5>
@@ -166,12 +165,10 @@
             <label class="form-label d-block">Profile photo</label>
 
             <div class="d-flex align-items-center gap-3">
-              <!-- Live preview (current/selected) -->
               <img id="modalAvatarPreview" class="avatar-xl"
                    th:src="${#strings.isEmpty(currentUserImage) ? '/images/user-placeholder.png' : currentUserImage}"
                    alt="Current avatar">
 
-              <!-- Mini carousel -->
               <div class="avatar-mini-wrap position-relative flex-grow-1">
                 <div class="avatar-fade-left-mini"></div>
                 <div class="avatar-fade-right-mini"></div>
@@ -200,42 +197,36 @@
             <input type="text" class="form-control" name="name" th:value="${currentUserName}" required maxlength="60">
           </div>
 
-          <!-- Tags -->
+          <!-- Tags (picker) -->
           <div class="mb-3" id="tagPicker">
             <label class="form-label">Interests / tags</label>
 
-            <!-- Search/filter -->
-            <input type="text" class="form-control mb-2" id="tpSearch"
-                  placeholder="Search tags… (max 8 selected)">
+            <input type="text" class="form-control mb-2" id="tpSearch" placeholder="Search tags… (max 8 selected)">
 
-            <!-- Selected preview -->
             <div id="tpSelected" class="d-flex flex-wrap gap-2 mb-2"></div>
 
-            <!-- All tag options -->
-            <div id="tpAll" class="d-flex flex-wrap gap-2"
-                style="max-height:180px;overflow:auto;padding-right:.25rem;">
+            <div id="tpAll" class="d-flex flex-wrap gap-2" style="max-height:180px;overflow:auto;padding-right:.25rem;">
               <label class="form-check form-check-inline tag-pill"
-                    th:each="t : ${allTags}"
-                    th:data-name="${t.name}">
+                     th:each="t : ${allTags}"
+                     th:data-name="${t.name}">
                 <input class="form-check-input d-none tp-checkbox" type="checkbox"
-                      th:value="${t.name}"
-                      th:checked="${userTags != null} ? ${userTags.contains(t.name)} : false">
+                       th:value="${t.name}"
+                       th:checked="${userTags != null and userTags.contains(t.name)}">
                 <span class="pill tag-sage user-select-none px-3 py-1 rounded-5 border">
                   <span th:text="${t.name}">Tag</span>
                 </span>
               </label>
             </div>
 
-            <!-- Hidden value for backend (comma-separated) -->
             <input type="hidden" name="tags" id="tpHidden"
-                  th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"/>
+                   th:value="${(userTags != null and !#lists.isEmpty(userTags)) ? #strings.listJoin(userTags, ', ') : ''}"/>
 
             <div class="form-text">
               Pick from existing tags. You can select up to 8.
               <span class="ms-1" id="tpHint"></span>
             </div>
           </div>
-          </div>
+        </div> <!-- /modal-body -->
 
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -243,8 +234,9 @@
         </div>
 
       </form>
-    </div></div>
+    </div>
   </div>
+</div>
 
   <!-- Tiny toast for success -->
   <div class="position-fixed top-0 start-50 translate-middle-x p-3" style="z-index:1080;">
@@ -255,6 +247,8 @@
       </div>
     </div>
   </div>
+
+  <!-- DEBUG userId=[[${session.userId}]] isOrganizer=[[${isOrganizer}]] -->
 
   <!-- Tabs -->
   <nav class="profile-tabs">
@@ -269,6 +263,11 @@
               hx-trigger="notifications-updated from:body"
               hx-swap="outerHTML">0</span>
       </a>
+      <a th:if="${isOrganizer}"
+        th:href="@{/profile(tab='organizer')}"
+        th:classappend="${tab}=='organizer' ? 'active' : ''">
+        Organizer Dashboard
+      </a>
     </div>
   </nav>
 
@@ -281,7 +280,7 @@
         <div class="badges-row" th:if="${badges != null and !#lists.isEmpty(badges)}">
           <div class="badge-pill" th:each="b : ${badges}">
             <div class="badge-img-wrap">
-              <img src="/images/badge-logo.png" alt="Badge logo" class="badge-img" />
+              <img th:src="${b.imageURL}" alt="Badge logo" class="badge-img" />
             </div>
             <div class="badge-info">
               <div class="badge-name" th:text="${b.name}">Badge</div>
@@ -402,6 +401,299 @@
     </section>
   </main>
 
+  <!-- ORGANIZER DASHBOARD -->
+<main class="profile-container" th:if="${tab}=='organizer'">
+  <section class="panel">
+    <h2 class="section-title">Manage Club Events</h2>
+
+    <div class="box">
+      <div th:if="${organizerClubs != null and !#lists.isEmpty(organizerClubs)}">
+
+        <div th:each="c : ${organizerClubs}" class="mb-5">
+          <!-- Club header -->
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <img class="club-logo-sm"
+                   th:src="@{'/clubs/' + ${c.clubId} + '/image'}"
+                   th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+                   alt="">
+              <div>
+                <h3 class="h5 mb-0" th:text="${c.name}">Club Name</h3>
+                <div class="text-muted small">Organizer access</div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm"
+                      data-bs-toggle="modal" data-bs-target="#editClubModal"
+                      th:attr="data-club-id=${c.clubId},data-club-name=${c.name},data-club-desc=${c.description}">
+                Edit Club
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm"
+                      data-bs-toggle="modal" data-bs-target="#deleteClubModal"
+                      th:attr="data-club-id=${c.clubId},data-club-name=${c.name}">
+                Delete Club
+              </button>
+              <button type="button" class="btn btn-accent btn-sm"
+                      data-bs-toggle="modal" data-bs-target="#createEventModal"
+                      th:attr="data-club-id=${c.clubId},data-club-name=${c.name}">
+                + New Event
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid: left club tile + events -->
+          <div class="org-card-grid">
+          <!-- Club tile -->
+          <article class="org-club-card">
+            <div class="org-club-thumb">
+              <img th:src="@{'/clubs/' + ${c.clubId} + '/image'}"
+                  th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
+                  alt="">
+            </div>
+            <div class="org-card-meta">
+              <h4 class="mb-1" th:text="${c.name}">&lt;Club Name&gt;</h4>
+              <div class="text-muted small">
+                <span th:text="${memberCounts[c.clubId] != null ? memberCounts[c.clubId] : 0}">0</span> Members
+              </div>
+            </div>
+            <button type="button" class="icon-pen"
+                    data-bs-toggle="modal" data-bs-target="#editClubModal"
+                    th:attr="data-club-id=${c.clubId},data-club-name=${c.name},data-club-desc=${c.description}">
+              ✎
+            </button>
+          </article>
+
+          <!-- Events rail -->
+          <div class="org-events-scroller">
+            <article class="org-event-card" role="button"
+                    th:each="e : ${eventsByClub[c.clubId]}"
+                    title="Edit event"
+                    data-bs-toggle="modal" data-bs-target="#editEventModal"
+                    th:attr="data-event-id=${e.eventId},
+                              data-event-name=${e.name},
+                              data-event-date=${#temporals.format(e.date,'yyyy-MM-dd''T''HH:mm')},
+                              data-event-location=${e.location},
+                              data-event-capacity=${e.capacity},
+                              data-event-price=${e.price},
+                              data-club-id=${c.clubId}">
+              <div class="org-event-thumb">
+                <img th:src="@{'/events/' + ${e.eventId} + '/image'}"
+                    th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                    alt="">
+              </div>
+              <div class="org-card-meta">
+                <h4 class="mb-1 text-truncate" th:text="${e.name}">Event Name</h4>
+                <div class="text-muted small"
+                    th:text="${#temporals.format(e.date,'EEE, dd MMM yyyy h:mm a')}">Date</div>
+                <div class="text-muted small text-truncate"
+                    th:text="${e.location}">Location</div>
+              </div>
+            </article>
+
+            <!-- optional: show a 'no events' tile if empty -->
+            <div class="org-empty-card"
+                th:if="${eventsByClub[c.clubId] == null or #lists.isEmpty(eventsByClub[c.clubId])}">
+              No events yet
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="empty" th:unless="${organizerClubs != null and !#lists.isEmpty(organizerClubs)}">
+        You’re not an organizer of any clubs yet.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SHARED MODALS (generic, prefilled via JS) ========== -->
+
+  <!-- Edit Club -->
+  <div class="modal fade" id="editClubModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Club</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="_csrf" th:if="${_csrf != null}" th:value="${_csrf.token}">
+          <input type="hidden" name="clubId">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input class="form-control" name="name" required maxlength="150">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="4"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Club -->
+  <div class="modal fade" id="deleteClubModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">Delete Club</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="_csrf" th:if="${_csrf != null}" th:value="${_csrf.token}">
+          <input type="hidden" name="clubId">
+          <p class="mb-0">Are you sure you want to delete <strong id="dcName">this club</strong>? This can’t be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Event -->
+  <div class="modal fade" id="createEventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post" enctype="multipart/form-data">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="_csrf" th:if="${_csrf != null}" th:value="${_csrf.token}">
+          <input type="hidden" name="clubId">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input class="form-control" name="name" required maxlength="200">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="4" required maxlength="2000"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Date and Time</label>
+            <input type="datetime-local" class="form-control" name="date" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input class="form-control" name="location" required maxlength="200">
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Capacity</label>
+              <input type="number" class="form-control" name="capacity" min="0" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Price (AUD)</label>
+              <input type="number" class="form-control" name="price" min="0" step="0.01" required>
+            </div>
+          </div>
+          <div class="mb-3 mt-3">
+            <label class="form-label">Event Photo (optional)</label>
+            <input type="file" class="form-control" name="image" accept="image/*">
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Tags</label>
+            <div class="d-flex flex-wrap gap-2">
+              <label class="badge rounded-pill bg-light border text-dark p-2"
+                     th:each="t : ${eventTags}">
+                <input class="form-check-input me-1" type="checkbox" name="tags" th:value="${t}">
+                <span th:text="${t}">Tag</span>
+              </label>
+            </div>
+            <div class="form-text">Select at least one tag.</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">Create Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Event -->
+  <div class="modal fade" id="editEventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <form class="modal-content" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Name</label>
+              <input class="form-control" name="name" required maxlength="200">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Date &amp; Time</label>
+              <input type="datetime-local" class="form-control" name="date" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea class="form-control" name="description" rows="4"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Location</label>
+              <input class="form-control" name="location" required maxlength="200">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Capacity</label>
+              <input type="number" class="form-control" name="capacity" min="0" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Price (AUD)</label>
+              <input type="number" class="form-control" name="price" min="0" step="0.01" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Tags</label>
+              <div class="d-flex flex-wrap gap-2">
+                <label class="badge rounded-pill bg-light border text-dark p-2"
+                       th:each="t : ${eventTags}">
+                  <input class="form-check-input me-1" type="checkbox" name="tags" th:value="${t}">
+                  <span th:text="${t}">Tag</span>
+                </label>
+              </div>
+              <div class="form-text">Select at least one tag.</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Event -->
+  <div class="modal fade" id="deleteEventModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <form class="modal-content" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title">Delete Event</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Are you sure you want to delete this event? Attendees will be notified and RSVPs removed.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
   <!-- Scripts -->
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
   <!-- HTMX -->
@@ -432,28 +724,31 @@
   <!-- After HTMX swap: close modal on success + sync navbar -->
   <script>
     document.body.addEventListener('htmx:afterSwap', function (evt) {
-      if (evt.detail.target && evt.detail.target.id === 'coverCard') {
-        const cover = document.getElementById('coverCard');
-        const hasError = !!cover.querySelector('.alert-danger');
+      // Was this the /profile/update request?
+      const url = evt.detail?.xhr?.responseURL || "";
+      if (!url.includes("/profile/update")) return;
 
-        // Sync navbar immediately from the swapped cover
-        const newName = cover.querySelector('.identity .name')?.textContent?.trim();
-        const newImg  = cover.querySelector('img.avatar-xl')?.getAttribute('src');
+      // If the cover swapped in has no error, close modal + show toast
+      const cover = document.getElementById('coverCard');
+      const hasError = !!(cover && cover.querySelector('.alert-danger'));
 
-        const navNameEl = document.getElementById('navUserName');
-        const navImgEl  = document.getElementById('navAvatar');
-        if (newName && navNameEl) navNameEl.textContent = newName;
-        if (newImg  && navImgEl)  navImgEl.src = newImg;
+      // Sync navbar (name & avatar) from the new cover
+      const newName = cover?.querySelector('.identity .name')?.textContent?.trim();
+      const newImg  = cover?.querySelector('img.avatar-xl')?.getAttribute('src');
+      const navNameEl = document.getElementById('navUserName');
+      const navImgEl  = document.getElementById('navAvatar');
+      if (newName && navNameEl) navNameEl.textContent = newName;
+      if (newImg  && navImgEl)  navImgEl.src = newImg;
 
-        if (!hasError) {
-          const modalEl = document.getElementById('editProfileModal');
-          if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
-          const toastEl = document.getElementById('saveToast');
-          if (toastEl) bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 1800 }).show();
-        }
-
-        document.body.dispatchEvent(new Event('notifications-updated'));
+      if (!hasError) {
+        const modalEl = document.getElementById('editProfileModal');
+        if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+        const toastEl = document.getElementById('saveToast');
+        if (toastEl) bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 1800 }).show();
       }
+
+      // In case other bits listen for this
+      document.body.dispatchEvent(new Event('notifications-updated'));
     });
   </script>
 
@@ -589,6 +884,101 @@
 })();
 </script>
 
+<script>
+(function () {
+  // Helpers
+  function setFormAction(form, url) { if (form) form.setAttribute('action', url); }
+
+  // ----- Edit Club -----
+  document.addEventListener('show.bs.modal', function (evt) {
+    const m = evt.target;
+    if (m.id !== 'editClubModal') return;
+    const btn = evt.relatedTarget;
+    const clubId = btn?.getAttribute('data-club-id');
+    const name   = btn?.getAttribute('data-club-name') || '';
+    const desc   = btn?.getAttribute('data-club-desc') || '';
+
+    setFormAction(m.querySelector('form'), `/clubs/${clubId}/edit`);
+    m.querySelector('input[name="clubId"]').value = clubId || '';
+    m.querySelector('input[name="name"]').value = name;
+    m.querySelector('textarea[name="description"]').value = desc;
+  });
+
+  // ----- Delete Club -----
+  document.addEventListener('show.bs.modal', function (evt) {
+    const m = evt.target;
+    if (m.id !== 'deleteClubModal') return;
+    const btn = evt.relatedTarget;
+    const clubId = btn?.getAttribute('data-club-id');
+    const name   = btn?.getAttribute('data-club-name') || '';
+    setFormAction(m.querySelector('form'), `/clubs/${clubId}/delete`);
+    const n = m.querySelector('#dcName'); if (n) n.textContent = name;
+    m.querySelector('input[name="clubId"]').value = clubId || '';
+  });
+
+  // ----- Create Event -----
+  document.addEventListener('show.bs.modal', function (evt) {
+    const m = evt.target;
+    if (m.id !== 'createEventModal') return;
+    const btn = evt.relatedTarget;
+    const clubId = btn?.getAttribute('data-club-id');
+    setFormAction(m.querySelector('form'), `/clubs/${clubId}/events/create`);
+    m.querySelector('input[name="clubId"]').value = clubId || '';
+    // clear fields
+    ['name','description','date','location','capacity','price'].forEach(n=>{
+      const el = m.querySelector(`[name="${n}"]`); if (el) el.value = '';
+    });
+    // uncheck all tags
+    m.querySelectorAll('input[name="tags"]').forEach(c => c.checked = false);
+  });
+
+  // ----- Edit Event -----
+  document.addEventListener('show.bs.modal', function (evt) {
+    const m = evt.target;
+    if (m.id !== 'editEventModal') return;
+    const btn = evt.relatedTarget;
+    const id   = btn?.getAttribute('data-event-id');
+    const name = btn?.getAttribute('data-event-name') || '';
+    const when = btn?.getAttribute('data-event-date') || '';
+    const loc  = btn?.getAttribute('data-event-location') || '';
+    const cap  = btn?.getAttribute('data-event-capacity') || '';
+    const price= btn?.getAttribute('data-event-price') || '';
+
+    setFormAction(m.querySelector('form'), `/events/${id}/edit`);
+    m.querySelector('input[name="name"]').value = name;
+    m.querySelector('input[name="date"]').value = when;
+    m.querySelector('input[name="location"]').value = loc;
+    m.querySelector('input[name="capacity"]').value = cap;
+    m.querySelector('input[name="price"]').value = price;
+    // Tags: default to none; Organizer can re-pick (server requires ≥1)
+    m.querySelectorAll('input[name="tags"]').forEach(c => c.checked = false);
+  });
+
+  // ----- Delete Event -----
+  document.addEventListener('show.bs.modal', function (evt) {
+    const m = evt.target;
+    if (m.id !== 'deleteEventModal') return;
+    const btn = evt.relatedTarget;
+    const id  = btn?.getAttribute('data-event-id');
+    setFormAction(m.querySelector('form'), `/events/${id}/delete`);
+  });
+
+  // Basic client guard: at least one tag when submitting event forms
+  function mustHaveTag(form) {
+    form.addEventListener('submit', (e) => {
+      const any = Array.from(form.querySelectorAll('input[name="tags"]')).some(cb => cb.checked);
+      if (!any) {
+        e.preventDefault();
+        alert('Please select at least one tag.');
+      }
+    });
+  }
+  ['createEventModal','editEventModal'].forEach(id => {
+    const f = document.querySelector(`#${id} form`);
+    if (f) mustHaveTag(f);
+  });
+})();
+</script>
 
 </body>
 </html>
