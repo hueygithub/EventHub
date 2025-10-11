@@ -1,5 +1,6 @@
 package au.edu.rmit.sept.webapp.event.controllers;
 
+import au.edu.rmit.sept.webapp.common.services.CommentUserReportService;
 import au.edu.rmit.sept.webapp.common.repositories.ImageRepository;
 import au.edu.rmit.sept.webapp.event.repositories.EventReadRepository;
 import au.edu.rmit.sept.webapp.event.repositories.FeedbackRepository;
@@ -26,13 +27,16 @@ public class EventGalleryController {
     private final ImageRepository imageRepository;
     private final FeedbackRepository feedbackRepository;
     private final EventReadRepository eventReadRepository;
+    private final CommentUserReportService cuReportService;
 
     public EventGalleryController(ImageRepository imageRepository,
                                   FeedbackRepository feedbackRepository,
-                                  EventReadRepository eventReadRepository) {
+                                  EventReadRepository eventReadRepository,
+                                  CommentUserReportService cuReportService) {
         this.imageRepository = imageRepository;
         this.feedbackRepository = feedbackRepository;
         this.eventReadRepository = eventReadRepository;
+        this.cuReportService = cuReportService;
     }
 
     @GetMapping("/{eventId}/gallery")
@@ -61,6 +65,42 @@ public class EventGalleryController {
             ra.addFlashAttribute("error", "Unable to load this gallery.");
             return "redirect:/";
         }
+    }
+
+    @PostMapping("/{eventId}/gallery/report/comment")
+    public String reportComment(@PathVariable int eventId,
+                                @RequestParam("commentId") int commentId,
+                                @RequestParam("reason") String reason,
+                                HttpSession session,
+                                RedirectAttributes ra) {
+        Long userId = getUserId(session);
+        if (userId == null) return "redirect:/login";
+        String r = reason == null ? "" : reason.trim();
+        if (r.isEmpty()) {
+            ra.addFlashAttribute("error", "Reason is required.");
+            return "redirect:/events/" + eventId + "/gallery";
+        }
+        cuReportService.reportComment(eventId, commentId, userId, r);
+        ra.addFlashAttribute("message", "Report submitted.");
+        return "redirect:/events/" + eventId + "/gallery";
+    }
+
+    @PostMapping("/{eventId}/gallery/report/user")
+    public String reportUser(@PathVariable int eventId,
+                             @RequestParam("targetUserId") long targetUserId,
+                             @RequestParam("reason") String reason,
+                             HttpSession session,
+                             RedirectAttributes ra) {
+        Long userId = getUserId(session);
+        if (userId == null) return "redirect:/login";
+        String r = reason == null ? "" : reason.trim();
+        if (r.isEmpty()) {
+            ra.addFlashAttribute("error", "Reason is required.");
+            return "redirect:/events/" + eventId + "/gallery";
+        }
+        cuReportService.reportUser(targetUserId, userId, r);
+        ra.addFlashAttribute("message", "Report submitted.");
+        return "redirect:/events/" + eventId + "/gallery";
     }
 
     @GetMapping("/{eventId}/images/{imageId}")
