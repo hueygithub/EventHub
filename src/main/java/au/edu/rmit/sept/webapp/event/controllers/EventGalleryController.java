@@ -15,10 +15,13 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 @Controller
 @RequestMapping("/events")
@@ -28,15 +31,18 @@ public class EventGalleryController {
     private final FeedbackRepository feedbackRepository;
     private final EventReadRepository eventReadRepository;
     private final CommentUserReportService cuReportService;
+    private final JdbcTemplate jdbc;
 
     public EventGalleryController(ImageRepository imageRepository,
                                   FeedbackRepository feedbackRepository,
                                   EventReadRepository eventReadRepository,
-                                  CommentUserReportService cuReportService) {
+                                  CommentUserReportService cuReportService,
+                                  JdbcTemplate jdbc) {
         this.imageRepository = imageRepository;
         this.feedbackRepository = feedbackRepository;
         this.eventReadRepository = eventReadRepository;
         this.cuReportService = cuReportService;
+        this.jdbc = jdbc;
     }
 
     @GetMapping("/{eventId}/gallery")
@@ -56,6 +62,16 @@ public class EventGalleryController {
                     ? e.date().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
                     : "Date not available");
             model.addAttribute("images", imageUrls);
+            List<Map<String,Object>> imageList = new ArrayList<>(ids != null ? ids.size() : 0);
+            if (ids != null) {
+                for (Long id : ids) {
+                    Map<String,Object> m = new HashMap<>();
+                    m.put("id", id);
+                    m.put("url", "/events/" + eventId + "/images/" + id);
+                    imageList.add(m);
+                }
+            }
+            model.addAttribute("imageList", imageList);
             model.addAttribute("comments", comments);
             model.addAttribute("commentCount", comments.size());
             model.addAttribute("isOrganizer", isOrganizer);
@@ -179,6 +195,34 @@ public class EventGalleryController {
             }
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Failed to post comment.");
+        }
+        return "redirect:/events/" + eventId + "/gallery";
+    }
+
+    @PostMapping("/{eventId}/images/{imageId}/delete")
+    public String deleteImage(@PathVariable int eventId,
+                              @PathVariable long imageId,
+                              HttpSession session,
+                              RedirectAttributes ra) {
+        Long userId = getUserId(session);
+        if (userId == null) return "redirect:/login";
+        if (!eventReadRepository.isUserOrganizerForEvent(userId, eventId)) {
+            ra.addFlashAttribute("error", "Only organizers can delete images.");
+            return "redirect:/events/" + eventId + "/gallery";
+        }
+        try {
+            if (!imageRepository.imageBelongsToEvent(imageId, eventId)) {
+                ra.addFlashAttribute("error", "Image not found.");
+                return "redirect:/events/" + eventId + "/gallery";
+            }
+            int affected = imageRepository.deleteImage(imageId, eventId);
+            if (affected > 0) {
+                ra.addFlashAttribute("message", "Image deleted.");
+            } else {
+                ra.addFlashAttribute("error", "Failed to delete image.");
+            }
+        } catch (Exception e) {
+            ra.addFlashAttribute("error", "Failed to delete image.");
         }
         return "redirect:/events/" + eventId + "/gallery";
     }

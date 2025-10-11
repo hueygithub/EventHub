@@ -53,4 +53,16 @@ public class ImageRepository {
             imageId, eventId
         );
     }
+
+    public int deleteImage(long imageId, int eventId) {
+        try {
+            return jdbc.update("UPDATE image SET Status=? WHERE ImageID=? AND EventID=? AND (Status IS NULL OR Status <> ?)", "deleted", imageId, eventId, "deleted");
+        } catch (Exception ex) {
+            try {
+                return jdbc.update("DELETE FROM image WHERE ImageID=? AND EventID=?", imageId, eventId);
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+    }
 }

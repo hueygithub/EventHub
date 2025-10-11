@@ -31,14 +31,20 @@
 
     <section class="mb-4">
       <h2 class="mb-2">Gallery</h2>
-      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3" th:if="${images != null and !#lists.isEmpty(images)}">
-        <div class="col" th:each="url : ${images}">
-          <div class="card h-100">
-            <img th:src="${url}" class="card-img-top" alt="event image" referrerpolicy="no-referrer">
+      <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3" th:if="${imageList != null and !#lists.isEmpty(imageList)}">
+        <div class="col" th:each="img : ${imageList}">
+          <div class="card h-100 position-relative">
+            <img th:src="${img.url}" class="card-img-top" alt="event image" referrerpolicy="no-referrer">
+            <div th:if="${isOrganizer}" class="position-absolute top-0 end-0 m-2">
+              <form method="post" th:action="@{'/events/' + ${eventId} + '/images/' + ${img.id} + '/delete'}">
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+              </form>
+            </div>
           </div>
         </div>
       </div>
-      <div th:if="${images == null or #lists.isEmpty(images)}">
+      <div th:if="${imageList == null or #lists.isEmpty(imageList)}">
         <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
           <div class="col" th:each="i : ${#numbers.sequence(1,8)}">
             <div class="placeholder-tile w-100"></div>
