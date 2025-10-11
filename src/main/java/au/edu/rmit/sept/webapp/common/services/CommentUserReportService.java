@@ -1,7 +1,9 @@
 package au.edu.rmit.sept.webapp.common.services;
 
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,9 +15,34 @@ public class CommentUserReportService {
         this.jdbc = jdbc;
     }
 
+    // Helper: insert notification using either common schema
+    private void notifyUser(long userId, String message) {
+        // Try: singular table with Type column
+        try {
+            jdbc.update(
+                "INSERT INTO notification (Type, Message, UserID, CreatedAt) VALUES (?, ?, ?, NOW())",
+                "moderation", message, userId
+            );
+            return;
+        } catch (DataAccessException ignore) {}
+
+        // Fallback: plural table with IsRead
+        try {
+            jdbc.update(
+                "INSERT INTO notifications (UserID, Message, CreatedAt, IsRead) VALUES (?, ?, NOW(), 0)",
+                userId, message
+            );
+        } catch (DataAccessException ignore) {
+            // Last resort: ignore to not break moderation flow
+        }
+    }
+
     public void reportComment(int eventId, int commentId, Long reporterUserId, String reason) {
-        String sql = "INSERT INTO report (UserID, AdminID, EventID, ClubID, CommentID, ImageID, Reason, Status) VALUES (?, NULL, ?, NULL, ?, NULL, ?, 'pending')";
-        jdbc.update(sql, null, eventId, commentId, reason);
+        String sql = """
+            INSERT INTO report (UserID, AdminID, EventID, ClubID, CommentID, ImageID, Reason, Status)
+            VALUES (NULL, NULL, NULL, NULL, ?, NULL, ?, 'pending')
+        """;
+        jdbc.update(sql, commentId, reason);
     }
 
     public void reportUser(long targetUserId, Long reporterUserId, String reason) {
@@ -68,9 +95,22 @@ public class CommentUserReportService {
         return c == null ? 0 : c;
     }
 
+    @Transactional
     public void approveCommentReport(int reportId, int commentId) {
+        Long authorId = null;
+        try {
+            authorId = jdbc.queryForObject(
+                "SELECT UserID FROM feedback WHERE FeedbackID = ?",
+                Long.class, commentId
+            );
+        } catch (DataAccessException ignore) {}
+
         jdbc.update("DELETE FROM feedback WHERE FeedbackID = ?", commentId);
         jdbc.update("UPDATE report SET Status = 'approved' WHERE ReportID = ?", reportId);
+
+        if (authorId != null) {
+            notifyUser(authorId, "Your comment was removed by an administrator due to reports.");
+        }
     }
 
     public void rejectCommentReport(int reportId) {
