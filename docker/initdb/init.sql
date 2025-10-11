@@ -46,7 +46,6 @@ CREATE TABLE club (
     ClubID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(150) NOT NULL,
     Description TEXT,
-    -- Single stored image (optional)
     ImageData LONGBLOB NULL,
     ImageContentType VARCHAR(100) NULL,
     ImageFilename VARCHAR(255) NULL,
