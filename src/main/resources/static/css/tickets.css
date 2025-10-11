@@ -44,7 +44,7 @@
   overflow: hidden;
   /* width: 120px; adjust width */
   height: 40px; /* adjust height */
-  
+  float: right;
 }
 
 .toggle-item {

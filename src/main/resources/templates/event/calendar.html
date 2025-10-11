@@ -24,15 +24,15 @@
 
   <main class="container py-4">
     <!-- Ticket/Calendar Toggle -->
-      <div class="ticket-calendar-toggle d-inline-flex align-items-center">
-        <a th:href="@{/tickets}" class="toggle-item active" id="ticket-toggle">
-          <img src="/images/event-icons/ticket-star-icon.png" alt="Tickets" class="toggle-icon-ticket"/>
-        </a>
-        <span class="divider"></span>
-        <a th:href="@{/calendar}" class="toggle-item" id="calendar-toggle">
-          <img src="/images/event-icons/calendar-icon.png" alt="Calendar" class="toggle-icon-calendar"/>
-        </a>
-      </div>
+    <div class="ticket-calendar-toggle d-inline-flex align-items-center">
+      <a th:href="@{/tickets}" class="toggle-item" id="ticket-toggle">
+        <img src="/images/event-icons/ticket-star-icon.png" alt="Tickets" class="toggle-icon-ticket"/>
+      </a>
+      <span class="divider"></span>
+      <a th:href="@{/calendar}" class="toggle-item active" id="calendar-toggle">
+        <img src="/images/event-icons/calendar-icon.png" alt="Calendar" class="toggle-icon-calendar"/>
+      </a>
+    </div>
     <div id="calendar"></div>
     
   </main>
@@ -72,7 +72,6 @@
   });
   /*]]>*/
   </script>
-
 
 </body>
 </html>
