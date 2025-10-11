@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
 import au.edu.rmit.sept.webapp.common.services.TagService;
-import au.edu.rmit.sept.webapp.event.models.EventCalendar;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.models.EventSuggestDTO;
 import au.edu.rmit.sept.webapp.event.models.GalleryComment;
@@ -450,19 +450,30 @@ public String listEvents(
         return "event/gallery"; // gallery.html in templates
     }
 
-    @GetMapping("/calendar")
+   @GetMapping("/calendar")
     public String showCalendar(Model model, HttpSession session) {
-        // Dummy events
-        List<EventCalendar> events = List.of(
-            new EventCalendar("Cooking Workshop", "2025-10-05"),
-            new EventCalendar("Baking Class", "2025-10-12"),
-            new EventCalendar("Charity Bake Sale", "2025-10-20")
-        );
+        Object userIdObj = session.getAttribute("userId");
+        Long userId = null;
+        if (userIdObj instanceof Long l) userId = l;
+        else if (userIdObj instanceof Integer i) userId = i.longValue();
+        else if (userIdObj instanceof String s) {
+            try { userId = Long.valueOf(s); } catch (NumberFormatException ignore) {}
+        }
+
+        List<EventModel> events = List.of();
+        if (userId != null) {
+            // Combine upcoming + past
+            List<EventModel> upcoming = service.getUpcomingEventsForUser(userId);
+            List<EventModel> past = service.getPastEventsForUser(userId);
+            events = new ArrayList<>();
+            events.addAll(upcoming);
+            events.addAll(past);
+        }
 
         model.addAttribute("events", events);
-
-        return "event/calendar"; // calendar.html in templates/event/
+        return "event/calendar"; // points to calendar.html
     }
+
 
 }
 
