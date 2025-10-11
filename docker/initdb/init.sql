@@ -123,21 +123,23 @@ CREATE TABLE usertag (
 -- ----------------------
 -- Feedback / Reports
 -- ----------------------
-CREATE TABLE feedback (
+CREATE TABLE IF NOT EXISTS feedback (
     FeedbackID INT AUTO_INCREMENT PRIMARY KEY,
-    EventID INT,
+    EventID INT NOT NULL,
     UserID BIGINT,
-    Rating INT CHECK (Rating BETWEEN 1 AND 5),
-    Comment TEXT,
-    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE,
-    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE CASCADE
+    Rating INT NOT NULL CHECK (Rating BETWEEN 1 AND 5),
+    Comment VARCHAR(2000) NOT NULL,
+    CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (UserID) REFERENCES users(UserID) ON DELETE SET NULL,
+    FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE image (
+CREATE TABLE IF NOT EXISTS image (
     ImageID INT AUTO_INCREMENT PRIMARY KEY,
-    EventID INT,
-    Image LONGBLOB,
-    Status ENUM('visible','hidden','removed') DEFAULT 'visible',
+    EventID INT NOT NULL,
+    Image LONGBLOB NOT NULL,
+    Status ENUM('visible','deleted') DEFAULT 'visible',
+    CreatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (EventID) REFERENCES event(EventID) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 

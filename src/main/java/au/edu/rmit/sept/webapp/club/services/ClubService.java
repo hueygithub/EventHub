@@ -4,7 +4,7 @@ import au.edu.rmit.sept.webapp.club.models.ClubModel;
 import au.edu.rmit.sept.webapp.club.models.PendingOrganizerRequest;
 import au.edu.rmit.sept.webapp.club.repositories.ClubRepository;
 import au.edu.rmit.sept.webapp.user.repositories.UserClubRepository;
-import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository; // added
+import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.event.repositories.RsvpRepository;
 import au.edu.rmit.sept.webapp.club.repositories.PastEventGalleryRepository;
@@ -21,7 +21,7 @@ public class ClubService {
 
     private final ClubRepository clubRepository;
     private final UserClubRepository userClubRepository;
-    private final NotificationRepository notificationRepository; // added
+    private final NotificationRepository notificationRepository;
     private final EventRepository eventRepository;
     private final RsvpRepository rsvpRepository;
     private final PastEventGalleryRepository pastEventGalleryRepository;
@@ -31,10 +31,10 @@ public class ClubService {
                        NotificationRepository notificationRepository,
                        EventRepository eventRepository,
                        RsvpRepository rsvpRepository,
-                       PastEventGalleryRepository pastEventGalleryRepository) { // added
+                       PastEventGalleryRepository pastEventGalleryRepository) {
         this.clubRepository = clubRepository;
         this.userClubRepository = userClubRepository;
-        this.notificationRepository = notificationRepository; // assign
+        this.notificationRepository = notificationRepository;
         this.eventRepository = eventRepository;
         this.rsvpRepository = rsvpRepository;
         this.pastEventGalleryRepository = pastEventGalleryRepository;
@@ -78,14 +78,14 @@ public class ClubService {
                 }
             }
         } catch (Exception ignored) { }
-    // Notify the user their organiser request was approved
-    try {
-        String clubName = clubRepository.getClubNameById(clubId);
-        String message = (clubName == null || clubName.isBlank())
-            ? "Your organiser request was approved."
-            : "You have been approved as an organiser for '" + clubName + "'.";
-        notificationRepository.create("organiser_approved", message, userId);
-    } catch (Exception ignored) { }
+        // Notify approval
+        try {
+            String clubName = clubRepository.getClubNameById(clubId);
+            String message = (clubName == null || clubName.isBlank())
+                    ? "Your organiser request was approved."
+                    : "You have been approved as an organiser for '" + clubName + "'.";
+            notificationRepository.create("organiser_approved", message, userId);
+        } catch (Exception ignored) { }
     }
 
     /** Reject: delete pending row; if nothing deleted, fall back to 'member'. */
@@ -95,15 +95,14 @@ public class ClubService {
         if (deleted == 0) {
             clubRepository.updateUserclubStatus(userId, clubId, "member");
         }
-        // Create a notification to inform the user of rejection
-        // Fetch club name for a clearer message (lightweight query)
+        // Notify rejection
         String clubName = null;
         try {
             clubName = clubRepository.findById(clubId) != null ? clubRepository.findById(clubId).getName() : null;
         } catch (Exception ignored) { }
-        String message = clubName == null ?
-                "Your organiser request was rejected." :
-                "Your request to become organiser for '" + clubName + "' was rejected.";
+        String message = clubName == null
+                ? "Your organiser request was rejected."
+                : "Your request to become organiser for '" + clubName + "' was rejected.";
         notificationRepository.create("organiser_rejected", message, userId);
     }
 
@@ -135,7 +134,7 @@ public class ClubService {
         if (userId == null) return false;
         // Prevent organisers from leaving their club to avoid orphaning organiser role
         if (clubRepository.isUserOrganizerOfClub(userId, clubId)) {
-            return false; // block
+            return false;
         }
         return clubRepository.removeUserFromClub(userId, clubId);
     }
@@ -186,7 +185,7 @@ public class ClubService {
         return clubRepository.searchExcludingUser(q, category, userId);
     }
 
-    /** For autocomplete UIs (you already return Map<String,Object> here). */
+    /** For autocomplete UIs. */
     public List<Map<String, Object>> suggestClubs(String q) {
         return clubRepository.suggestClubs(q);
     }
@@ -198,17 +197,12 @@ public class ClubService {
 
     /* ------------------------------------- Updates ------------------------------------- */
 
-    /**
-     * Update club details (name, description) if user is organiser.
-     * @return true if updated, false otherwise
-     */
+    /** Update club details (name, description) if user is organiser. */
     @Transactional
     public boolean updateClubDetails(Long userId, int clubId, String name, String description) {
         if (userId == null) return false;
-        // Authorize: must be organiser of this club
         if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
 
-        // Basic validation/normalization
         String nm = name == null ? null : name.trim();
         if (nm == null || nm.isEmpty()) return false;
         String desc = description == null ? null : description.trim();
@@ -216,47 +210,38 @@ public class ClubService {
         return rows > 0;
     }
 
-    /**
-     * Delete a club (soft delete) if user is organiser.
-     * @return true if deleted, false otherwise
-     */
+    /** Delete a club (soft delete) if user is organiser. */
     @Transactional
     public boolean deleteClub(Long userId, int clubId) {
         if (userId == null) return false;
         if (!clubRepository.isUserOrganizerOfClub(userId, clubId)) return false;
-        // Soft delete the club
+
         int changed = clubRepository.softDeleteClub(clubId);
         if (changed <= 0) return false;
 
-        // Gather club name for nicer messages (best-effort)
-    String clubName = clubRepository.getClubNameById(clubId);
+        String clubName = clubRepository.getClubNameById(clubId);
 
-        // Collect all users who were members/organisers BEFORE removing memberships
         java.util.List<Long> userIds = java.util.Collections.emptyList();
         try { userIds = clubRepository.listMemberIdsByClub(clubId); } catch (Exception ignored) { }
 
-        // Remove all memberships
         try { clubRepository.deleteAllMembershipsForClub(clubId); } catch (Exception ignored) { }
+        try { clubRepository.removeOrganizerBadgeForClub(clubId); } catch (Exception ignored) { }
 
-    // Remove organiser badge for this club from all users (and the badge if unused)
-    try { clubRepository.removeOrganizerBadgeForClub(clubId); } catch (Exception ignored) { }
-
-        // Notify affected users
         if (userIds != null && !userIds.isEmpty()) {
             String msg = clubName == null
-                ? "A club you were a member of was deleted and you were removed."
-                : "The club '" + clubName + "' was deleted and you were removed from it.";
+                    ? "A club you were a member of was deleted and you were removed."
+                    : "The club '" + clubName + "' was deleted and you were removed from it.";
             for (Long uid : userIds) {
                 if (uid != null) {
                     notificationRepository.create("club_deleted", msg, uid);
                 }
             }
         }
-
         return true;
     }
 
     /* --------------------------------- Images --------------------------------- */
+
     /** Store club image bytes and metadata. */
     @Transactional
     public void setClubImage(int clubId, byte[] data, String contentType, String filename) {
@@ -270,12 +255,14 @@ public class ClubService {
         return clubRepository.fetchClubImage(clubId);
     }
 
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    /* --------------------------------- Past Event Gallery --------------------------------- */
+
+    @Transactional(readOnly = true)
     public List<PastEventGallery> listPastGalleries(int clubId) {
         return pastEventGalleryRepository.findByClubId(clubId);
     }
 
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public boolean createPastGallery(Long userId,
                                      int clubId,
                                      String title,
@@ -320,7 +307,6 @@ public class ClubService {
             for (var f : valid) {
                 String orig = f.getOriginalFilename();
                 String ext = (orig != null && orig.lastIndexOf('.') >= 0) ? orig.substring(orig.lastIndexOf('.')).toLowerCase() : firstExt;
-                // Defensive: enforce allowed
                 if (!ext.matches("\\.(jpg|jpeg|png)")) ext = ".jpg";
                 String filename = "img_" + idx + ext;
                 java.nio.file.Path dest = galleryDir.resolve(filename);
@@ -331,7 +317,6 @@ public class ClubService {
                 idx++;
             }
             if (storedUrls.isEmpty()) {
-                // cleanup & abort
                 try { java.nio.file.Files.deleteIfExists(galleryDir); } catch (Exception ignore) {}
                 return false;
             }
@@ -349,24 +334,21 @@ public class ClubService {
         } catch (Exception e) {
             return false;
         }
-    }
+    } // <-- correctly closes createPastGallery(..)
+    
 
     /**
      * Checks if a user is already a member or organizer of a club.
-     * @param userId The ID of the user.
-     * @param clubId The ID of the club.
-     * @return True if the user is already a member or organizer, false otherwise.
+     * Uses repository checks that already exist in your codebase.
      */
     @Transactional(readOnly = true)
     public boolean isUserAlreadyOrganizerOrMember(Long userId, int clubId) {
-        return userClubRepository.existsByIdUserIdAndIdClubId(userId, clubId);
+        return clubRepository.isUserMemberOfClub(userId, clubId)
+            || clubRepository.isUserOrganizerOfClub(userId, clubId);
     }
 
     /**
      * Adds a notification for a user who has requested to become an organizer for a new or existing club.
-     * @param userId The ID of the user.
-     * @param clubId The ID of the club.
-     * @param isNewClub Indicates if the club is newly created.
      */
     @Transactional
     public void addNotificationForOrganizerRequest(Long userId, int clubId, boolean isNewClub) {
@@ -374,12 +356,12 @@ public class ClubService {
         String message;
         if (isNewClub) {
             message = (clubName == null || clubName.isBlank())
-                ? "Your new club has been created and your request to become an organizer is pending approval."
-                : "Your new club '" + clubName + "' has been created and your request to become an organizer is pending approval.";
+                    ? "Your new club has been created and your request to become an organizer is pending approval."
+                    : "Your new club '" + clubName + "' has been created and your request to become an organizer is pending approval.";
         } else {
             message = (clubName == null || clubName.isBlank())
-                ? "Your request to become an organizer is pending approval."
-                : "Your request to become an organizer for '" + clubName + "' is pending approval.";
+                    ? "Your request to become an organizer is pending approval."
+                    : "Your request to become an organizer for '" + clubName + "' is pending approval.";
         }
         notificationRepository.create("organizer_request_pending", message, userId);
     }
