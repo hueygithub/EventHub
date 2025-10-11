@@ -39,15 +39,19 @@ public class AdminController {
 
         model.addAttribute("clubRequests", clubService.getPendingOrganizers());
         // Stats
-    model.addAttribute("reportedClubs", reportService.countPendingClubReports());
-    model.addAttribute("reportedEvents", reportService.countPendingEventReports());
-    model.addAttribute("reportedUsers", 0);
-    model.addAttribute("reportedComments", 0);
+        model.addAttribute("reportedClubs", reportService.countPendingClubReports());
+        model.addAttribute("reportedEvents", reportService.countPendingEventReports());
+        model.addAttribute("reportedUsers", 0);
+        model.addAttribute("reportedComments", 0);
         model.addAttribute("clubRequestsCount", clubService.getPendingOrganizers().size());
 
-    // Pending Reports data for tables
-    model.addAttribute("eventReports", reportService.getPendingEventReports());
-    model.addAttribute("clubReports", reportService.getPendingClubReports());
+        // Pending Reports data for tables
+        model.addAttribute("eventReports", reportService.getPendingEventReports());
+        model.addAttribute("clubReports", reportService.getPendingClubReports());
+
+        // New sections: wire as empty lists for now (replace with service calls when available)
+        model.addAttribute("commentReports", java.util.List.of());
+        model.addAttribute("userReports", java.util.List.of());
 
         session.setAttribute("isAdmin", true);
         return "admin/dashboard";
@@ -61,9 +65,9 @@ public class AdminController {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         clubService.approveOrganizer(userId, clubId);
         // HTMX: returning empty 200 so hx-swap outerHTML:empty removes the row; also trigger stats refresh
-    return ResponseEntity.ok()
-        .header("HX-Refresh", "true")
-        .body("");
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
     }
 
     /** Reject -> delete pending row (or revert to member) */
@@ -73,9 +77,9 @@ public class AdminController {
                                          HttpSession session) {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         clubService.rejectOrganizer(userId, clubId);
-    return ResponseEntity.ok()
-        .header("HX-Refresh", "true")
-        .body("");
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
     }
 
     /** Small fragment endpoint to refresh the top stats card row */
@@ -97,9 +101,9 @@ public class AdminController {
                                                      HttpSession session) {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         reportService.approveEventReport(reportId, eventId);
-    return ResponseEntity.ok()
-        .header("HX-Refresh", "true")
-        .body("");
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
     }
 
     @PostMapping("/reports/event/reject")
@@ -107,9 +111,9 @@ public class AdminController {
                                                     HttpSession session) {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         reportService.rejectEventReport(reportId);
-    return ResponseEntity.ok()
-        .header("HX-Refresh", "true")
-        .body("");
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
     }
 
     @PostMapping("/reports/club/approve")
@@ -118,9 +122,9 @@ public class AdminController {
                                                     HttpSession session) {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         reportService.approveClubReport(reportId, clubId);
-    return ResponseEntity.ok()
-        .header("HX-Refresh", "true")
-        .body("");
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
     }
 
     @PostMapping("/reports/club/reject")
@@ -128,8 +132,52 @@ public class AdminController {
                                                    HttpSession session) {
         if (notAdmin(session)) return ResponseEntity.status(401).body("");
         reportService.rejectClubReport(reportId);
-    return ResponseEntity.ok()
-        .header("HX-Refresh", "true")
-        .body("");
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
+    }
+
+    // --- NEW: HTMX admin actions for comment reports ---
+    @PostMapping("/reports/comment/approve")
+    public ResponseEntity<String> approveCommentReport(@RequestParam int reportId,
+                                                       @RequestParam int commentId,
+                                                       HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        // TODO: integrate with reportService.approveCommentReport(reportId, commentId);
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
+    }
+
+    @PostMapping("/reports/comment/reject")
+    public ResponseEntity<String> rejectCommentReport(@RequestParam int reportId,
+                                                      HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        // TODO: integrate with reportService.rejectCommentReport(reportId);
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
+    }
+
+    // --- NEW: HTMX admin actions for user account reports ---
+    @PostMapping("/reports/user/approve")
+    public ResponseEntity<String> approveUserReport(@RequestParam int reportId,
+                                                    @RequestParam long userId,
+                                                    HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        // TODO: integrate with reportService.approveUserReport(reportId, userId);
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
+    }
+
+    @PostMapping("/reports/user/reject")
+    public ResponseEntity<String> rejectUserReport(@RequestParam int reportId,
+                                                   HttpSession session) {
+        if (notAdmin(session)) return ResponseEntity.status(401).body("");
+        // TODO: integrate with reportService.rejectUserReport(reportId);
+        return ResponseEntity.ok()
+            .header("HX-Refresh", "true")
+            .body("");
     }
 }
