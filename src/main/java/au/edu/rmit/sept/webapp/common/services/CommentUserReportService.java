@@ -117,8 +117,21 @@ public class CommentUserReportService {
         jdbc.update("UPDATE report SET Status = 'rejected' WHERE ReportID = ?", reportId);
     }
 
+    @Transactional
     public void approveUserReport(int reportId, long userId) {
         jdbc.update("UPDATE report SET Status = 'approved' WHERE ReportID = ?", reportId);
+        String email = null;
+        try { email = jdbc.queryForObject("SELECT Email FROM users WHERE UserID = ?", String.class, userId); } catch (DataAccessException ignore) {}
+        try { jdbc.update("DELETE FROM report WHERE CommentID IN (SELECT FeedbackID FROM feedback WHERE UserID = ?)", userId); } catch (DataAccessException ignore) {}
+        try { jdbc.update("DELETE FROM feedback WHERE UserID = ?", userId); } catch (DataAccessException ignore) {}
+        try { jdbc.update("DELETE FROM report WHERE UserID = ?", userId); } catch (DataAccessException ignore) {}
+        try { jdbc.update("UPDATE users SET IsActive = 0 WHERE UserID = ?", userId); } catch (DataAccessException ignore) {}
+        try { jdbc.update("UPDATE users SET Status = 'banned' WHERE UserID = ?", userId); } catch (DataAccessException ignore) {}
+        try { jdbc.update("UPDATE users SET Password = CONCAT(UUID(), ':', UUID()) WHERE UserID = ?", userId); } catch (DataAccessException ignore) {}
+        if (email != null) {
+            try { jdbc.update("DELETE FROM spring_session WHERE PRINCIPAL_NAME = ?", email); } catch (DataAccessException ignore) {}
+        }
+        try { jdbc.update("DELETE FROM users WHERE UserID = ?", userId); } catch (DataAccessException ignore) {}
     }
 
     public void rejectUserReport(int reportId) {
