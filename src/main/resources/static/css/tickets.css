@@ -37,6 +37,45 @@
   display: block;
 }
 
+/* Ticket/Calendar Toggle */
+.ticket-calendar-toggle {
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  overflow: hidden;
+  /* width: 120px; adjust width */
+  height: 40px; /* adjust height */
+  
+}
+
+.toggle-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  background-color: #f8f9fa;
+  transition: background-color 0.2s;
+  padding: 1rem;
+}
+
+.toggle-item.active {
+  background-color: #bcc6d5; /* bootstrap primary blue */
+  /* padding: 1rem; */
+}
+
+.toggle-item img.toggle-icon-ticket {
+  width: 25px;
+}
+
+.toggle-item img.toggle-icon-calendar {
+  height: 25px; 
+}
+
+.divider {
+  width: 1px;
+}
+
+
 /* Ticket card layout */
 .ticket-card {
   display: flex;

@@ -33,13 +33,26 @@
         <p class="text-muted mb-0">You haven't RSVP'd to any events.</p>
       </div>
 
-      <!-- Tabs and content only when there is at least one ticket -->
-      <div th:if="${!(#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents))}">
-        <!-- Tabs for switching between upcoming and past events -->
+      <div class="d-flex justify-content-between align-items-center">
+       
+        <!-- Tabs for upcoming/past events -->
         <div class="tabs">
           <button class="tab-link active" type="button" onclick="openTab(event, 'upcoming')">Upcoming Events</button>
           <button class="tab-link" type="button" onclick="openTab(event, 'past')">Past Events</button>
         </div>
+
+        <!-- Ticket/Calendar Toggle -->
+        <div class="ticket-calendar-toggle d-inline-flex align-items-center">
+          <a th:href="@{/tickets}" class="toggle-item active" id="ticket-toggle">
+            <img src="/images/event-icons/ticket-star-icon.png" alt="Tickets" class="toggle-icon-ticket"/>
+          </a>
+          <span class="divider"></span>
+          <a th:href="@{/calendar}" class="toggle-item" id="calendar-toggle">
+            <img src="/images/event-icons/calendar-icon.png" alt="Calendar" class="toggle-icon-calendar"/>
+          </a>
+        </div>
+      </div>
+
 
         <!-- Upcoming Events tab content -->
         <div id="upcoming" class="tab-content active" style="display: block;">

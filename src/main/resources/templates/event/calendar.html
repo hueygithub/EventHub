@@ -14,6 +14,8 @@
 
   <link rel="stylesheet" th:href="@{/css/nav.css}">
   <link rel="stylesheet" th:href="@{/css/calendar.css}">
+  <link rel="stylesheet" th:href="@{/css/tickets.css}">
+
 </head>
 <body class="bg-light">
 
@@ -21,8 +23,18 @@
   <div th:replace="~{common/navbar :: navbar}"></div>
 
   <main class="container py-4">
-    <h1>Event Calendar</h1>
+    <!-- Ticket/Calendar Toggle -->
+      <div class="ticket-calendar-toggle d-inline-flex align-items-center">
+        <a th:href="@{/tickets}" class="toggle-item active" id="ticket-toggle">
+          <img src="/images/event-icons/ticket-star-icon.png" alt="Tickets" class="toggle-icon-ticket"/>
+        </a>
+        <span class="divider"></span>
+        <a th:href="@{/calendar}" class="toggle-item" id="calendar-toggle">
+          <img src="/images/event-icons/calendar-icon.png" alt="Calendar" class="toggle-icon-calendar"/>
+        </a>
+      </div>
     <div id="calendar"></div>
+    
   </main>
 
   <!-- Bootstrap JS -->
