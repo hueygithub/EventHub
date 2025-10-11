@@ -46,4 +46,11 @@ public class ImageRepository {
             }
         );
     }
+
+    public void deleteImageForEvent(long imageId, int eventId) {
+        jdbc.update(
+            "DELETE FROM image WHERE ImageID = ? AND EventID = ?",
+            imageId, eventId
+        );
+    }
 }

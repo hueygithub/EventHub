@@ -39,17 +39,13 @@ public class EventGalleryController {
     public String viewGallery(@PathVariable int eventId, Model model, HttpSession session, RedirectAttributes ra) {
         try {
             var e = eventReadRepository.getEventBasic(eventId);
-
             var ids = imageRepository.findVisibleImageIdsByEvent(eventId);
             List<String> imageUrls = new ArrayList<>(ids != null ? ids.size() : 0);
             if (ids != null) for (Long id : ids) imageUrls.add("/events/" + eventId + "/images/" + id);
-
             var comments = feedbackRepository.listByEvent(eventId);
             if (comments == null) comments = java.util.List.of();
-
             Long userId = getUserId(session);
             boolean isOrganizer = (userId != null) && eventReadRepository.isUserOrganizerForEvent(userId, eventId);
-
             model.addAttribute("eventId", eventId);
             model.addAttribute("eventName", e.name());
             model.addAttribute("eventDate", e.date() != null
@@ -60,7 +56,6 @@ public class EventGalleryController {
             model.addAttribute("commentCount", comments.size());
             model.addAttribute("isOrganizer", isOrganizer);
             model.addAttribute("userId", userId);
-
             return "event/gallery";
         } catch (Exception ex) {
             ra.addFlashAttribute("error", "Unable to load this gallery.");
@@ -87,7 +82,7 @@ public class EventGalleryController {
 
     @PostMapping(value = "/{eventId}/gallery/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public String addPhotos(@PathVariable int eventId,
-                            @RequestParam("photos") List<MultipartFile> photos,
+                            @RequestParam("photos") MultipartFile[] photos,
                             HttpSession session,
                             RedirectAttributes ra) {
         Long userId = getUserId(session);
@@ -97,16 +92,17 @@ public class EventGalleryController {
             return "redirect:/events/" + eventId + "/gallery";
         }
         try {
-            List<byte[]> toInsert = new ArrayList<>();
+            java.util.List<byte[]> toInsert = new java.util.ArrayList<>();
             if (photos != null) {
                 for (MultipartFile f : photos) {
                     if (f == null || f.isEmpty()) continue;
-                    if (!isSupportedImageContentType(f.getContentType())) {
+                    String ct = f.getContentType();
+                    if (!isSupportedImageContentType(ct)) {
                         ra.addFlashAttribute("error", "Unsupported file: " + safe(f.getOriginalFilename()));
                         continue;
                     }
-                    if (f.getSize() > 5L * 1024 * 1024) {
-                        ra.addFlashAttribute("error", "File too large (max 5MB): " + safe(f.getOriginalFilename()));
+                    if (f.getSize() > 50L * 1024 * 1024) {
+                        ra.addFlashAttribute("error", "File too large (max 50MB): " + safe(f.getOriginalFilename()));
                         continue;
                     }
                     toInsert.add(f.getBytes());
@@ -116,7 +112,7 @@ public class EventGalleryController {
                 ra.addFlashAttribute("error", "No valid images to upload.");
             } else {
                 imageRepository.batchInsertEventImages(eventId, toInsert);
-                ra.addFlashAttribute("message", "Images added.");
+                ra.addFlashAttribute("message", "Images added successfully.");
             }
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Upload failed.");
@@ -154,11 +150,9 @@ public class EventGalleryController {
 
     private static boolean isSupportedImageContentType(String ct) {
         if (ct == null) return false;
-        return ct.equalsIgnoreCase(MediaType.IMAGE_JPEG_VALUE)
-            || ct.equalsIgnoreCase(MediaType.IMAGE_PNG_VALUE)
-            || ct.equalsIgnoreCase(MediaType.IMAGE_GIF_VALUE)
-            || ct.equalsIgnoreCase("image/webp");
+        return ct.toLowerCase().startsWith("image/");
     }
+
     private static String safe(String s) { return s == null ? "" : StringUtils.cleanPath(s); }
 
     private static MediaType sniffContentType(byte[] b) {

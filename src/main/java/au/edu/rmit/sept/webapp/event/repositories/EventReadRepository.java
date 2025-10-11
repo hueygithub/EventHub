@@ -57,7 +57,7 @@ public class EventReadRepository {
               JOIN userclub uc ON uc.ClubID = ce.ClubID
               WHERE ce.EventID = ?
                 AND uc.UserID = ?
-                AND uc.Status = 'organiser'
+                AND LOWER(uc.Status) IN ('organiser','organizer')
             )
         """;
         Boolean b = jdbc.queryForObject(sql, Boolean.class, eventId, userId);
