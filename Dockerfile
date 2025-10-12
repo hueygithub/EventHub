@@ -9,6 +9,11 @@ COPY pom.xml .
 COPY .mvn/ .mvn
 COPY mvnw .
 
+# Ensure the Maven wrapper script is executable and has correct line endings
+RUN chmod +x mvnw \
+    && sed -i 's/\r$//' mvnw || true
+
+
 # Go offline (best-effort, won't fail build if some plugins skip)
 RUN ./mvnw -q dependency:go-offline || true
 

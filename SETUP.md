@@ -35,7 +35,7 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 What `make` does:
 
 1. Builds the Docker image for the web app (if not already built).
-2. Starts all required services (MySQL, Adminer, web app) in detached mode via Docker Compose.
+2. Starts all required services (MySQL, Adminer, and the web app) in detached mode via Docker Compose.
 3. Waits for the services to become available:
    - Web App: [http://localhost:8080](http://localhost:8080)
    - Adminer: [http://localhost:9000](http://localhost:9000)
@@ -57,33 +57,29 @@ Login fields:
 | Password | user     |
 | Database | eventhub |
 
-### Makefile Commands
+### Updated Makefile Commands
 
-| Command                | What it does                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| make (or make up-open) | Build image, start services (DB, Adminer, DEV, PROD), wait for readiness, open browser tabs |
-| make build             | Build / rebuild the web app Docker image only                                               |
-| make start-dev         | Start the DEV stack (DB, Adminer, DEV app), wait for readiness, open browser tabs           |
-| make start-prod        | Start the PROD stack (DB, Adminer, PROD app), wait for readiness, open browser tabs         |
-| make stop              | Stop containers but keep them and volumes (data preserved)                                  |
-| make down              | Full teardown: containers, network, volumes, then prune dangling Docker artifacts           |
-| make logs              | Follow combined Docker Compose logs                                                         |
-| make wait-url          | Wait for a specific URL to become available (used internally)                               |
-| make open-dev          | Open the DEV app URL in the browser                                                         |
-| make open-prod         | Open the PROD app URL in the browser                                                        |
-| make open-adminer      | Open the Adminer URL in the browser                                                         |
-| make run-local         | Run the app locally with the DEV profile, using the Dockerized database                     |
-| make run-docker        | Start all services using Docker and open the URLs                                           |
+| Command                | What it does                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| make (or make up-open) | Build image, start services (DB, Adminer, App), wait for readiness, open browser tabs |
+| make build             | Build / rebuild the web app Docker image only                                         |
+| make start             | Start the database, webapp, and adminer (detached)                                    |
+| make stop              | Stop containers but keep them and volumes (data preserved)                            |
+| make down              | Full teardown: containers, network, volumes, then prune dangling Docker artifacts     |
+| make logs              | Follow combined Docker Compose logs                                                   |
+| make pull              | Pull the latest images for all services                                               |
+| make wait              | Wait for services to become ready                                                     |
+| make open              | Open browser tabs for the web app and Adminer                                         |
+| make up-open           | Build, start, wait, and open browser tabs                                             |
 
 ### Default Behavior
 
 Running `make` (or `make up-open`) now performs the following steps:
 
 1. Builds the Docker image for the web app (if not already built).
-2. Starts all required services (MySQL, Adminer, DEV app, PROD app) in detached mode via Docker Compose.
+2. Starts all required services (MySQL, Adminer, and the web app) in detached mode via Docker Compose.
 3. Waits for the services to become available:
-   - DEV app: [http://localhost:8081](http://localhost:8081)
-   - PROD app: [http://localhost:8082](http://localhost:8082)
+   - Web App: [http://localhost:8080](http://localhost:8080)
    - Adminer: [http://localhost:9000](http://localhost:9000)
 4. Opens the URLs in your default browser.
 
