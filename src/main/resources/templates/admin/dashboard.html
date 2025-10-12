@@ -47,18 +47,34 @@
         </button>
       </li>
       <li class="nav-item" role="presentation">
-  <button class="nav-link" id="tab-events" data-bs-toggle="tab" data-bs-target="#pane-events" type="button" role="tab" aria-controls="pane-events" aria-selected="false">
-    Reported Events
-    <span class="badge rounded-pill text-bg-primary ms-2"
-    th:text="${eventReports != null ? #lists.size(eventReports) : 0}">0</span>
-  </button>
+        <button class="nav-link" id="tab-events" data-bs-toggle="tab" data-bs-target="#pane-events" type="button" role="tab" aria-controls="pane-events" aria-selected="false">
+          Reported Events
+          <span class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${eventReports != null ? #lists.size(eventReports) : 0}">0</span>
+        </button>
       </li>
       <li class="nav-item" role="presentation">
-  <button class="nav-link" id="tab-clubs" data-bs-toggle="tab" data-bs-target="#pane-clubs" type="button" role="tab" aria-controls="pane-clubs" aria-selected="false">
-    Reported Clubs
-    <span class="badge rounded-pill text-bg-primary ms-2"
-    th:text="${clubReports != null ? #lists.size(clubReports) : 0}">0</span>
-  </button>
+        <button class="nav-link" id="tab-clubs" data-bs-toggle="tab" data-bs-target="#pane-clubs" type="button" role="tab" aria-controls="pane-clubs" aria-selected="false">
+          Reported Clubs
+          <span class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${clubReports != null ? #lists.size(clubReports) : 0}">0</span>
+        </button>
+      </li>
+      <!-- NEW: Reported Comments -->
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-comments" data-bs-toggle="tab" data-bs-target="#pane-comments" type="button" role="tab" aria-controls="pane-comments" aria-selected="false">
+          Reported Comments
+          <span class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${commentReports != null ? #lists.size(commentReports) : 0}">0</span>
+        </button>
+      </li>
+      <!-- NEW: Reported Users -->
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-users" data-bs-toggle="tab" data-bs-target="#pane-users" type="button" role="tab" aria-controls="pane-users" aria-selected="false">
+          Reported Users
+          <span class="badge rounded-pill text-bg-primary ms-2"
+                th:text="${userReports != null ? #lists.size(userReports) : 0}">0</span>
+        </button>
       </li>
     </ul>
 
@@ -199,6 +215,97 @@
             <td colspan="4" class="text-center text-muted">No reported clubs.</td>
           </tr>
         </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NEW: Reported Comments Pane -->
+      <div class="tab-pane fade" id="pane-comments" role="tabpanel" aria-labelledby="tab-comments" tabindex="0">
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle shadow-sm">
+            <thead class="table-light">
+              <tr>
+                <th>Report ID</th>
+                <th>Comment</th>
+                <th>Reason</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${commentReports}">
+                <td th:text="${r.reportId}">1</td>
+                <td th:text="${r.commentText}">Comment text...</td>
+                <td th:text="${r.reason}">Reason text...</td>
+                <td>
+                  <form th:action="@{/admin/reports/comment/approve}" method="post" class="d-inline"
+                        th:attr="hx-post=@{/admin/reports/comment/approve}"
+                        hx-target="closest tr" hx-swap="delete">
+                    <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                    <input type="hidden" name="commentId" th:value="${r.commentId}"/>
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button class="btn btn-danger btn-sm" type="submit">Approve (Remove comment)</button>
+                  </form>
+
+                  <form th:action="@{/admin/reports/comment/reject}" method="post" class="d-inline ms-1"
+                        th:attr="hx-post=@{/admin/reports/comment/reject}"
+                        hx-target="closest tr" hx-swap="delete">
+                    <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Reject</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(commentReports)}">
+                <td colspan="4" class="text-center text-muted">No reported comments.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NEW: Reported Users Pane -->
+      <div class="tab-pane fade" id="pane-users" role="tabpanel" aria-labelledby="tab-users" tabindex="0">
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle shadow-sm">
+            <thead class="table-light">
+              <tr>
+                <th>Report ID</th>
+                <th>User</th>
+                <th>Reason</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${userReports}">
+                <td th:text="${r.reportId}">1</td>
+                <td>
+                  <span class="fw-semibold" th:text="${r.userName}">User Name</span>
+                  <small class="text-muted ms-2">#<span th:text="${r.userId}">0</span></small>
+                </td>
+                <td th:text="${r.reason}">Reason text...</td>
+                <td>
+                  <form th:action="@{/admin/reports/user/approve}" method="post" class="d-inline"
+                        th:attr="hx-post=@{/admin/reports/user/approve}"
+                        hx-target="closest tr" hx-swap="delete">
+                    <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                    <input type="hidden" name="userId" th:value="${r.userId}"/>
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button class="btn btn-danger btn-sm" type="submit">Approve (Ban/Deactivate)</button>
+                  </form>
+
+                  <form th:action="@{/admin/reports/user/reject}" method="post" class="d-inline ms-1"
+                        th:attr="hx-post=@{/admin/reports/user/reject}"
+                        hx-target="closest tr" hx-swap="delete">
+                    <input type="hidden" name="reportId" th:value="${r.reportId}"/>
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Reject</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(userReports)}">
+                <td colspan="4" class="text-center text-muted">No reported users.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>

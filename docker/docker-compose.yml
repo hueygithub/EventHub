@@ -1,4 +1,3 @@
-# docker/docker-compose.yml
 name: eventhub
 
 services:
@@ -25,7 +24,7 @@ services:
 
   adminer:
     container_name: eventhub_adminer
-    image: adminer
+    image: adminer:latest
     restart: unless-stopped
     ports:
       - "9000:8080"
@@ -41,7 +40,6 @@ services:
     volumes:
       - ../:/app
       - m2_cache:/root/.m2
-      - ./src/main/resources/static/images/avatars:/app/src/main/resources/static/images/avatars
     ports:
       - "8081:8081"
     environment:
@@ -49,7 +47,6 @@ services:
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: user
       SPRING_PROFILES_ACTIVE: dev
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-dummy}
       SPRING_CONFIG_LOCATION: classpath:/application-dev.properties
     depends_on:
       mysqldb:
@@ -65,10 +62,14 @@ services:
       retries: 5
       start_period: 60s
 
-  # PROD: built image (fat JAR) — no bind mounts
+  # PROD: build a real image (no bind mounts)
   webapp-prod:
     container_name: eventhub_webapp_prod
+    build:
+      context: ..
+      dockerfile: Dockerfile
     image: eventhub-webapp:latest
+    pull_policy: never # avoid accidental registry pulls
     restart: unless-stopped
     ports:
       - "8082:8082"
@@ -91,8 +92,6 @@ services:
       timeout: 10s
       retries: 5
       start_period: 60s
-    volumes:
-      - ./src/main/resources/static/images/avatars:/app/src/main/resources/static/images/avatars
 
 volumes:
   mysql_data:

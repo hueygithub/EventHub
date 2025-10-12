@@ -13,6 +13,7 @@ import au.edu.rmit.sept.webapp.common.services.TagService;
 import au.edu.rmit.sept.webapp.event.services.ClubEventService;
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
+import au.edu.rmit.sept.webapp.event.repositories.EventReadRepository;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -23,6 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
@@ -36,7 +38,28 @@ public class ClubController {
     private final EventService eventService;
     private final TagService tagService;
     private final LocationValidationService locationValidationService;
+    // Make nullable to preserve old-ctor compatibility
+    private EventReadRepository eventReadRepository;
 
+    // Preferred constructor used by Spring
+    @Autowired
+    public ClubController(ClubService clubService,
+                          ReportService reportService,
+                          ClubEventService clubEventService,
+                          EventService eventService,
+                          LocationValidationService locationValidationService,
+                          TagService tagService,
+                          EventReadRepository eventReadRepository) {
+        this.clubService = clubService;
+        this.reportService = reportService;
+        this.clubEventService = clubEventService;
+        this.eventService = eventService;
+        this.locationValidationService = locationValidationService;
+        this.tagService = tagService;
+        this.eventReadRepository = eventReadRepository;
+    }
+
+    // Backward-compatible constructor for tests that pass 6 args
     public ClubController(ClubService clubService,
                           ReportService reportService,
                           ClubEventService clubEventService,
@@ -49,6 +72,7 @@ public class ClubController {
         this.eventService = eventService;
         this.locationValidationService = locationValidationService;
         this.tagService = tagService;
+        this.eventReadRepository = null; // optional in tests
     }
 
     /* ----------------------------- Admin: organizer requests ----------------------------- */
@@ -248,6 +272,18 @@ public class ClubController {
             model.addAttribute("pastGalleries", clubService.listPastGalleries(id));
         } catch (Exception ignored) {
             model.addAttribute("pastGalleries", java.util.List.of());
+        }
+
+        // Past events list (safe if repo is null in legacy tests)
+        try {
+            if (eventReadRepository != null) {
+                var past = eventReadRepository.listPastEventsForClub(id);
+                model.addAttribute("pastEvents", past);
+            } else {
+                model.addAttribute("pastEvents", java.util.Collections.emptyList());
+            }
+        } catch (Exception ignored) {
+            model.addAttribute("pastEvents", java.util.Collections.emptyList());
         }
 
         return "club/detail";
