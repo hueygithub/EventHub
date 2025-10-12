@@ -24,6 +24,10 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -320,6 +324,68 @@ class EventControllerTest {
 
         // Note: Event management tests removed as methods don't exist in EventService
     }
+
+        @Nested
+    @DisplayName("User Story: As a user, I can view my events in the calendar")
+    class UserCalendarView {
+
+        @Test
+        @DisplayName("POSITIVE: GET /calendar returns user's events (upcoming + past)")
+        void calendar_withUserSession_returnsUserEvents() throws Exception {
+            // Given
+            List<EventModel> upcoming = List.of(
+                createTestEvent(1, 1, "Upcoming Event", "Upcoming description")
+            );
+            List<EventModel> past = List.of(
+                createTestEvent(2, 1, "Past Event", "Past description")
+            );
+
+            when(eventService.getUpcomingEventsForUser(1L)).thenReturn(upcoming);
+            when(eventService.getPastEventsForUser(1L)).thenReturn(past);
+
+            // When & Then
+            mvc.perform(get("/calendar").session(session))
+                .andExpect(status().isOk())
+                .andExpect(view().name("event/calendar"))
+                .andExpect(model().attributeExists("events"))
+                .andExpect(model().attribute("selectedClubId", (Object) null));
+
+            verify(eventService).getUpcomingEventsForUser(1L);
+            verify(eventService).getPastEventsForUser(1L);
+        }
+
+        @Test
+        @DisplayName("NEGATIVE: GET /calendar without session returns empty events")
+        void calendar_withoutUserSession_returnsEmptyEvents() throws Exception {
+            mvc.perform(get("/calendar"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("event/calendar"))
+                .andExpect(model().attribute("events", List.of()))
+                .andExpect(model().attribute("selectedClubId", (Object) null));
+
+            verify(eventService, never()).getUpcomingEventsForUser(anyLong());
+            verify(eventService, never()).getPastEventsForUser(anyLong());
+        }
+
+        @Test
+        @DisplayName("BOUNDARY: GET /calendar with no events returns empty list")
+        void getCalendar_withNoEvents_returnsEmptyList() throws Exception {
+            // Given: user has no events
+            when(eventService.getUpcomingEventsForUser(1L)).thenReturn(List.of());
+            when(eventService.getPastEventsForUser(1L)).thenReturn(List.of());
+
+            // When & Then
+            mvc.perform(get("/calendar")
+                    .session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("events", List.of())); // ✅ Expect empty events
+                
+            verify(eventService).getUpcomingEventsForUser(1L);
+            verify(eventService).getPastEventsForUser(1L);
+        }
+
+    }
+
 
     // Helper method for creating test data
     private EventModel createTestEvent(int eventId, int organiserId, String name, String description) {
