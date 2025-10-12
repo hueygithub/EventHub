@@ -355,8 +355,8 @@ class EventControllerTest {
         }
 
         @Test
-        @DisplayName("NEGATIVE: GET /calendar without session returns empty events")
-        void calendar_withoutUserSession_returnsEmptyEvents() throws Exception {
+        @DisplayName("NEGATIVE: GET /calendar without session returns safe empty calendar")
+        void calendar_withoutSession_returnsEmptyCalendar() throws Exception {
             mvc.perform(get("/calendar"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("event/calendar"))
@@ -366,6 +366,7 @@ class EventControllerTest {
             verify(eventService, never()).getUpcomingEventsForUser(anyLong());
             verify(eventService, never()).getPastEventsForUser(anyLong());
         }
+
 
         @Test
         @DisplayName("BOUNDARY: GET /calendar with no events returns empty list")
