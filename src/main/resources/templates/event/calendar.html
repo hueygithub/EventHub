@@ -23,15 +23,24 @@
   <div th:replace="~{common/navbar :: navbar}"></div>
 
   <main class="container py-4">
-    <!-- Ticket/Calendar Toggle -->
-    <div class="ticket-calendar-toggle d-inline-flex align-items-center">
-      <a th:href="@{/tickets}" class="toggle-item" id="ticket-toggle">
-        <img src="/images/event-icons/ticket-star-icon.png" alt="Tickets" class="toggle-icon-ticket"/>
-      </a>
-      <span class="divider"></span>
-      <a th:href="@{/calendar}" class="toggle-item active" id="calendar-toggle">
-        <img src="/images/event-icons/calendar-icon.png" alt="Calendar" class="toggle-icon-calendar"/>
-      </a>
+
+    <div class="d-flex justify-content-between align-items-center">
+       
+      <!-- Tabs for upcoming/past events -->
+      <div class="tabs">
+        <button class="tab-link active" type="button" onclick="openTab(event, 'myevents')">My Events</button>
+        <button class="tab-link" type="button" onclick="openTab(event, 'past')">Past Events</button>
+      </div>
+      <!-- Ticket/Calendar Toggle -->
+      <div class="ticket-calendar-toggle d-inline-flex align-items-center">
+        <a th:href="@{/tickets}" class="toggle-item" id="ticket-toggle">
+          <img src="/images/event-icons/ticket-star-icon.png" alt="Tickets" class="toggle-icon-ticket"/>
+        </a>
+        <span class="divider"></span>
+        <a th:href="@{/calendar}" class="toggle-item active" id="calendar-toggle">
+          <img src="/images/event-icons/calendar-icon.png" alt="Calendar" class="toggle-icon-calendar"/>
+        </a>
+      </div>
     </div>
     <div id="calendar"></div>
     

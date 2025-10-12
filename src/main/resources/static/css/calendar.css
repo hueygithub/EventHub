@@ -56,15 +56,6 @@
 }
 
 
-/* Day Numbers */
-.fc-daygrid-day-number {
-    font-size: 1.3rem;
-    /* padding: 4px; */
-    color: #333;
-    text-decoration: none !important
-}
-
-
 /* Events Styling */
 
 .fc-toolbar.fc-header-toolbar {
@@ -97,7 +88,6 @@
 .fc .fc-daygrid-day {
   background-color: #ffffff;
   border-radius: 15px;
-  /* margin: 20px; */
   transition: background-color 0.2s;
   padding: 6px !important;
   background: transparent !important;
@@ -106,11 +96,19 @@
 .fc .fc-daygrid-day-frame {
     border-radius: 8px;                      
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);  
-    padding: 10px;        
+    height: 50px !important;
+    overflow: hidden;
+    /* padding: 10px;      */
     background: rgba(255, 255, 255, 0.9) !important;                  
 }
 
-
+/* Day Numbers */
+.fc-daygrid-day-number {
+    font-size: 1.3rem;
+    /* padding: 4px; */
+    color: #333;
+    text-decoration: none !important
+}
 
 /* Style only today's number, but keep it at top-right */
 .fc .fc-day-today .fc-daygrid-day-number {
@@ -132,10 +130,10 @@
 
 /* Event blocks */
 .fc .fc-event {
-  background-color: #a1c4fd; /* pastel blue */
+  background-color: #9fc1f8; /* pastel blue */
   color: #fff;
   border-radius: 12px;
-  padding: 2px 6px;
+  padding: 5px;     
   font-size: 0.85rem;
   text-align: center;
   cursor: pointer;
@@ -143,7 +141,7 @@
 }
 
 .fc .fc-event:hover {
-  background-color: #c2e0ff; /* lighter blue on hover */
+  background-color: #bfd2fa; /* lighter blue on hover */
   transform: translateY(-2px);
 }
 
@@ -159,17 +157,18 @@
 }
 
 /* Weekday headers */
-.fc .fc-col-header-cell {
+.fc .fc-col-header {
   background-color: #ffffff; 
   color: #444 !important;
   font-weight: 600;
-  border-radius: 80px;
-  padding: 8px 0;
+  border-radius: 30px;
+  padding: 20px 0;
   font-family: 'Jersey 10', sans-serif; 
-    font-size: 1.2rem;
-    text-transform: uppercase;
+  font-size: 1.5rem;
+  text-transform: uppercase;
   text-decoration: none !important;
   pointer-events: none; 
+  background: rgba(255, 255, 255, 0.7) !important; 
 }
 
 /* Optional: remove default borders */

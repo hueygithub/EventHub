@@ -27,11 +27,6 @@
   <main class="container py-4 ">
 
     <div class="tickets-page">
-      <!-- Empty state when both upcoming and past are empty -->
-      <div th:if="${#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents)}" class="text-center py-5 my-4 border rounded-3 bg-white">
-        <h5 class="mb-1">No tickets yet</h5>
-        <p class="text-muted mb-0">You haven't RSVP'd to any events.</p>
-      </div>
 
       <div class="d-flex justify-content-between align-items-center">
        
@@ -56,8 +51,10 @@
 
         <!-- Upcoming Events tab content -->
         <div id="upcoming" class="tab-content active" style="display: block;">
-          <div th:if="${#lists.isEmpty(upcomingEvents)}" class="text-center text-muted my-5">
-            <p>You have no upcoming event tickets.</p>
+          <!-- Empty state when both upcoming and past are empty -->
+          <div th:if="${#lists.isEmpty(upcomingEvents) and #lists.isEmpty(pastEvents)}" class="text-center py-5 my-4 border rounded-3 bg-white">
+            <h5 class="mb-1">No tickets yet</h5>
+            <p class="text-muted mb-0">You haven't RSVP'd to any events.</p>
           </div>
           <div th:each="event : ${upcomingEvents}" class="ticket-card">
       <img th:src="@{'/events/' + ${event.eventId} + '/image'}" alt="Event image" class="ticket-image" th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"/>
