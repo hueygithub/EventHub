@@ -5,10 +5,9 @@ WORKDIR /build
 
 # Pre-copy only files that affect dependency resolution to leverage caching
 COPY pom.xml .
+
 COPY .mvn/ .mvn
 COPY mvnw .
-RUN chmod +x mvnw \
-    && sed -i 's/\r$//' mvnw || true
 
 # Go offline (best-effort, won't fail build if some plugins skip)
 RUN ./mvnw -q dependency:go-offline || true
@@ -16,8 +15,8 @@ RUN ./mvnw -q dependency:go-offline || true
 # Copy source
 COPY src src
 
-# Build
-RUN ./mvnw -q clean package \
+# Build (skip tests for container image build speed)
+RUN ./mvnw -q clean package -DskipTests \
     && cp target/*.jar app.jar
 
 ## Stage 2: Slim runtime (JRE only)
@@ -37,7 +36,3 @@ COPY --from=builder /build/app.jar ./app.jar
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD ["/bin/sh", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 || exit 1"]
 
 ENTRYPOINT ["java","-jar","app.jar"]
-
-# Usage:
-# docker build -t eventhub-webapp .
-# docker run -p 8080:8080 eventhub-webapp

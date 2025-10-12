@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Ignore .env file (when in production, do not commit secrets)
+# commiting secrets for now so that the app works out of the box for demo purposes
+# .env

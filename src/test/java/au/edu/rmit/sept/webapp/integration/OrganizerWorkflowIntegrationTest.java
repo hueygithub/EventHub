@@ -5,6 +5,8 @@ import au.edu.rmit.sept.webapp.club.services.ClubService;
 import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.user.services.UserService;
+import io.github.cdimascio.dotenv.Dotenv;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -51,6 +53,12 @@ class OrganizerWorkflowIntegrationTest {
     private MockMvc mvc;
     private Long organizerUserId;
     private int testClubId;
+
+    @BeforeAll
+    static void loadEnv() {
+        Dotenv dotenv = Dotenv.configure().load();
+        dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
+    }
 
     @BeforeEach
     void setUp() {

@@ -8,6 +8,8 @@ import au.edu.rmit.sept.webapp.common.services.TagService;
 import au.edu.rmit.sept.webapp.event.services.ClubEventService;
 import au.edu.rmit.sept.webapp.event.services.EventService;
 import au.edu.rmit.sept.webapp.common.services.LocationValidationService;
+import io.github.cdimascio.dotenv.Dotenv;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -40,6 +42,12 @@ class ClubControllerTest {
     private EventService eventService;
     private TagService tagService;
     private LocationValidationService locationValidationService;
+
+    @BeforeAll
+    static void loadEnv() {
+        Dotenv dotenv = Dotenv.configure().load();
+        dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
+    }
 
     @BeforeEach
     void setUp() {

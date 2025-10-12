@@ -7,6 +7,8 @@ import au.edu.rmit.sept.webapp.event.models.EventModel;
 import au.edu.rmit.sept.webapp.event.models.EventStatusModel;
 import au.edu.rmit.sept.webapp.event.repositories.EventRepository;
 import au.edu.rmit.sept.webapp.user.repositories.NotificationRepository;
+import io.github.cdimascio.dotenv.Dotenv;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -423,5 +425,11 @@ class EventServiceTest {
         verify(clubRepository).getClubNameById(clubId);
 
         verifyNoMoreInteractions(notificationRepository);
+    }
+
+    @BeforeAll
+    static void loadEnv() {
+        Dotenv dotenv = Dotenv.configure().load();
+        dotenv.entries().forEach(entry -> System.setProperty(entry.getKey(), entry.getValue()));
     }
 }

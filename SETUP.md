@@ -18,18 +18,26 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 ### Running the Application
 
 1. Clone the GitHub repository and open it in your IDE. [GitHub Repository](https://github.com/cosc2299-2025/team-project-group-p03-06)
-2. From the project root, run:
+2. From the project root, you can either:
 
-- macOS / Linux: `make`
-- Windows: install make first (`choco install make`), then `make`
+   - Use Docker Compose directly:
+
+     ```bash
+     docker compose down -v
+     docker compose up --build
+     ```
+
+   - Or use the Makefile for convenience:
+     ```bash
+     make
+     ```
 
 What `make` does:
 
 1. Builds the Docker image for the web app (if not already built).
-2. Starts all required services (MySQL, Adminer, DEV app, PROD app) in detached mode via Docker Compose.
+2. Starts all required services (MySQL, Adminer, web app) in detached mode via Docker Compose.
 3. Waits for the services to become available:
-   - DEV app: [http://localhost:8081](http://localhost:8081)
-   - PROD app: [http://localhost:8082](http://localhost:8082)
+   - Web App: [http://localhost:8080](http://localhost:8080)
    - Adminer: [http://localhost:9000](http://localhost:9000)
 4. Opens the URLs in your default browser.
 
