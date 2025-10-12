@@ -42,6 +42,16 @@
 
   <script th:inline="javascript">
   /*<![CDATA[*/
+  const calendarBackgrounds = [
+  "/images/clouds/lblue-clouds.png",
+  "/images/clouds/blue-clouds.png",
+  "/images/clouds/purple-clouds.png",
+  "/images/clouds/sunset-clouds.png",
+  "/images/clouds/orange-clouds.png"
+];
+
+let bgIndex = 0;
+
   document.addEventListener('DOMContentLoaded', function() {
     var calendarEl = document.getElementById('calendar');
 
@@ -50,11 +60,18 @@
 
     var calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: 'dayGridMonth',
+      firstDay: 1, // <-- Starts week on Monday
       headerToolbar: {
-        left: 'prev,next',
+        left: 'prev',
         center: 'title',
-        right: ''
+        right: 'next'
       },
+
+      datesSet: function() {   // This triggers when month changes
+        bgIndex = (bgIndex + 1) % calendarBackgrounds.length;
+        calendarEl.style.backgroundImage = `url('${calendarBackgrounds[bgIndex]}')`;
+      },
+
       events: events.map(ev => ({
         title: ev.name,
         start: ev.date,
@@ -67,6 +84,8 @@
         }
       }
     });
+
+    
 
     calendar.render();
   });

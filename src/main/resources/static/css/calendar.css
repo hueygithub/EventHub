@@ -1,0 +1,180 @@
+
+/* Calendar container */
+
+#calendar {
+  background-size: cover;
+  background-position: center;
+  transition: background-image 0.3s ease-in-out;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Apply Jersey 10 to entire calendar */
+.fc {
+    font-family: 'Jersey 10', sans-serif !important;
+    letter-spacing: 1px;
+}
+
+/* Month Title (e.g., October 2025) */
+.fc-toolbar-title {
+    font-size: 2.5rem !important;
+    text-transform: uppercase;
+    font-weight: normal;
+}
+
+/* Navigation Arrows */
+.fc-prev-button,
+.fc-next-button {
+    background: none !important;
+    border: none !important;
+    font-size: 1.8rem !important;
+    margin: 0 10px;
+}
+
+/* Replace MON → Monday, etc. */
+.fc-col-header-cell:nth-child(1) .fc-col-header-cell-cushion::after { content: "Monday"; }
+.fc-col-header-cell:nth-child(2) .fc-col-header-cell-cushion::after { content: "Tuesday"; }
+.fc-col-header-cell:nth-child(3) .fc-col-header-cell-cushion::after { content: "Wednesday"; }
+.fc-col-header-cell:nth-child(4) .fc-col-header-cell-cushion::after { content: "Thursday"; }
+.fc-col-header-cell:nth-child(5) .fc-col-header-cell-cushion::after { content: "Friday"; }
+.fc-col-header-cell:nth-child(6) .fc-col-header-cell-cushion::after { content: "Saturday"; }
+.fc-col-header-cell:nth-child(7) .fc-col-header-cell-cushion::after { content: "Sunday"; }
+
+/* Hide original short text (Mon/Tue) */
+.fc-col-header-cell-cushion {
+    font-size: 0 !important;
+    text-decoration: none;
+    
+}
+.fc-col-header-cell-cushion::after {
+    font-size: 1.3rem;
+    font-family: 'Jersey 10', sans-serif;
+    color: #444;
+    text-decoration: none;
+}
+
+
+/* Day Numbers */
+.fc-daygrid-day-number {
+    font-size: 1.3rem;
+    /* padding: 4px; */
+    color: #333;
+    text-decoration: none !important
+}
+
+
+/* Events Styling */
+
+.fc-toolbar.fc-header-toolbar {
+    justify-content: center !important;
+}
+
+.fc .fc-toolbar-title {
+  color: #4c4c5b; 
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+
+.fc .fc-toolbar button {
+  background-color: #d6aafb; 
+  border: none;
+  color: #5e5858;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.fc .fc-toolbar button:hover {
+  background-color: #cba0ff; /* slightly darker on hover */
+  transform: translateY(-1px);
+}
+
+/* Days */
+
+.fc .fc-daygrid-day {
+  background-color: #ffffff;
+  border-radius: 15px;
+  /* margin: 20px; */
+  transition: background-color 0.2s;
+  padding: 6px !important;
+  background: transparent !important;
+}
+
+.fc .fc-daygrid-day-frame {
+    border-radius: 8px;                      
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);  
+    padding: 10px;        
+    background: rgba(255, 255, 255, 0.9) !important;                  
+}
+
+
+
+/* Style only today's number, but keep it at top-right */
+.fc .fc-day-today .fc-daygrid-day-number {
+  background: #c4cccf;   /* highlight color */
+  color: rgb(48, 48, 48);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+
+  display: inline-flex;          /* instead of flex so it doesn't center */
+  align-items: center;
+  justify-content: center;
+
+  float: right;                  /* push to the right corner */
+  margin: 4px 4px 0 0;           /* small offset to match others */
+  font-weight: bold;
+}
+
+
+/* Event blocks */
+.fc .fc-event {
+  background-color: #a1c4fd; /* pastel blue */
+  color: #fff;
+  border-radius: 12px;
+  padding: 2px 6px;
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.fc .fc-event:hover {
+  background-color: #c2e0ff; /* lighter blue on hover */
+  transform: translateY(-2px);
+}
+
+/* Event text wrap */
+.fc .fc-event-title {
+  white-space: normal;
+}
+
+/* Ensure no border lines override */
+.fc-theme-standard th,
+.fc-theme-standard td {
+    border: none !important;
+}
+
+/* Weekday headers */
+.fc .fc-col-header-cell {
+  background-color: #ffffff; 
+  color: #444 !important;
+  font-weight: 600;
+  border-radius: 80px;
+  padding: 8px 0;
+  font-family: 'Jersey 10', sans-serif; 
+    font-size: 1.2rem;
+    text-transform: uppercase;
+  text-decoration: none !important;
+  pointer-events: none; 
+}
+
+/* Optional: remove default borders */
+.fc .fc-daygrid-day-frame,
+.fc .fc-scrollgrid-section {
+  border: none;
+}
+
