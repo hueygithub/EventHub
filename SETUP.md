@@ -14,8 +14,9 @@ The platform is intended to grow with the needs of RMIT. It will serve as a foun
 
 1. Install and run Docker, please follow the installation steps for your operating system here: [Docker Installation Guide](https://www.docker.com/get-started/)
 2. _(Optional but recommended)_ MySQL is already included in the Docker setup. You don’t need to install it locally unless you want to connect outside of Docker for testing purposes. To install mysql, please follow the installation steps for your operating system here: [MySQL Installation Guide](https://dev.mysql.com/doc/mysql-installation-excerpt/5.7/en/)
+3. Python 3.10+ and ~6–8 GB RAM (recommended) for the AI models that will be running.
 
-### Running the Application
+### Running the Application & AI Models
 
 1. Clone the GitHub repository and open it in your IDE. [GitHub Repository](https://github.com/cosc2299-2025/team-project-group-p03-06)
 2. From the project root, you can either:
@@ -90,21 +91,56 @@ Running `make` (or `make up-open`) now performs the following steps:
 
 ---
 
-### Development Using GitHub
+# Toxicity Detection Service (FastAPI + Hugging Face)
 
-When developing features for this application, you will have to create a feature branch for each task on the GitHub Board.
+EventHub includes a **content moderation service** powered by open-source [Hugging Face](https://huggingface.co) models.  
+It detects **toxic**, **offensive**, or **hateful** language in event titles and comments before they are published.
 
-1. Access the GitHub Board here: [GitHub Board](https://github.com/orgs/cosc2299-2025/projects/81/views/7)
-2. Create a branch for the feature you would like to work on via the GitHub Board.
-3. Switch to your working branch by typing `git switch your-branch`.
-4. Do your work and commit changes on this branch.
-5. Periodically keep your branch up to date with remote main by running `git pull origin main` from within your branch.
-6. When your feature is ready switch to your local main by typing `git switch main`.
-7. Update your local main with changes from remote main by typing `git pull origin main`.
-8. Switch to the working branch you were in by typing `git switch your-branch`.
-9. In your branch, run `git pull origin main` to sync remote main into your branch.
-10. Switch to your local main by typing `git switch main`.
-11. Merge your working branch into main by typing `git merge your-branch`.
-12. Finally, push your changes to remote main by typing `git push origin main`.
-    Credit: [GeeksforGeeks How to Merge a Git Branch into Master](https://www.geeksforgeeks.org/git/how-to-merge-a-git-branch-into-master/)
-    **_Note: Use `git branch` to list your local branches. If you don’t see the branch from GitHub, run `git fetch all` to pull all remote branches. Then run `git branch -r` to view them_**
+---
+
+## Models Used
+
+| Model                                                                                                           | Purpose                             | Description                                                                                                                              |
+| :-------------------------------------------------------------------------------------------------------------- | :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| [`unitary/unbiased-toxic-roberta`](https://huggingface.co/unitary/unbiased-toxic-roberta)                       | **Multilingual toxicity detection** | Identifies general toxic language such as insults, obscenity, and threats. Works well across multiple languages and for subtle toxicity. |
+| [`cardiffnlp/twitter-roberta-base-offensive`](https://huggingface.co/cardiffnlp/twitter-roberta-base-offensive) | **Offensive speech detection**      | Trained on Twitter data to classify text as _offensive_ or _not offensive_. It’s lightweight and ideal for short messages or comments.   |
+| [`Hate-speech-CNERG/dehatebert-mono-english`](https://huggingface.co/Hate-speech-CNERG/dehatebert-mono-english) | **Hate speech detection**           | Detects hate or discriminatory language aimed at individuals or groups based on race, gender, or religion.                               |
+
+The service flags text as **offensive** if _any_ of the models detect a harmful score ≥ **0.60**.
+
+---
+
+## Setup (macOS / Linux)
+
+From the project root:
+
+```bash
+# 1. Create and activate a virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Install dependencies
+pip install -r src/main/python/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+# 3. Run the moderation API
+uvicorn --app-dir src/main/python app:app --host 0.0.0.0 --port 8011
+```
+
+Once running, open your browser at:
+👉 http://localhost:8011/docs
+
+## Setup (Windows PowerShell)
+
+From the project root:
+
+```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
+.venv\Scripts\activate
+
+# 2. Install dependencies
+pip install -r src\main\python\requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+
+# 3. Run the moderation API
+uvicorn --app-dir src\main\python app:app --host 0.0.0.0 --port 8011
+```

@@ -1,0 +1,9 @@
+# Web framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.1
+
+# Transformers & ML
+transformers==4.44.2
+torch==2.3.1
+numpy==1.26.4
+pydantic==2.8.2
