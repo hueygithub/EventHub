@@ -12,7 +12,7 @@ MODEL_MAP: Dict[str, str] = {
     "dehatebert": "Hate-speech-CNERG/dehatebert-mono-english",   # hate speech
 }
 
-# Load all 3 at startup (needs RAM).
+# Load all 3 at startup.
 pipes: Dict[str, any] = {}
 
 class TextIn(BaseModel):
