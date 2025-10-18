@@ -1,12 +1,6 @@
-<!--
-  Club Detail Page
-  Displays club information, join/leave/report actions, and upcoming events.
-  Template: club/detail.html
--->
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
-  <!-- Head: Meta, title, stylesheets, favicon -->
   <meta charset="UTF-8"/>
   <title th:text="${club.name}">Club Details</title>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -16,19 +10,12 @@
   <link rel="icon" href="/images/favicon.png" type="image/png" sizes="32x32">
 </head>
 <body class="bg-light">
-
-<!-- Navbar section -->
-
 <div th:replace="~{common/navbar :: navbar}"></div>
-
-
-<!-- Main content: Club details, actions, and events -->
 <main class="container py-4">
-  <!-- Club profile and actions -->
   <div class="row mb-4 align-items-center">
     <div class="col-md-4 text-center">
-  <img class="club_profile rounded-circle shadow" style="width: 180px; height: 180px; object-fit: cover; border: 4px solid #fff; margin-top: -60px; background: #f8f9fa;"
-       th:src="@{'/clubs/' + ${club.clubId} + '/image'}"
+      <img class="club_profile rounded-circle shadow" style="width: 180px; height: 180px; object-fit: cover; border: 4px solid #fff; margin-top: -60px; background: #f8f9fa;"
+           th:src="@{'/clubs/' + ${club.clubId} + '/image'}"
            th:attr="onerror=|this.onerror=null;this.src='@{/images/club-placeholder.jpg}'|"
            alt="club_profile" referrerpolicy="no-referrer">
     </div>
@@ -40,13 +27,11 @@
       </div>
       <p class="lead text-muted mb-3" th:text="${club.description}">Club description...</p>
       <div class="mb-2">
-        <!-- Organizer: only show Edit/Delete and Create Event -->
         <div th:if="${isOrganizer}">
           <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#editClubModal">Edit Club</button>
           <button type="button" class="btn btn-outline-danger me-2" data-bs-toggle="modal" data-bs-target="#deleteClubModal">Delete Club</button>
           <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#createEventModal">Create Event</button>
         </div>
-        <!-- Non-organizer logged-in: join/leave + report -->
         <div th:if="${userId != null and !isOrganizer}">
           <form th:if="${!isMember}" th:action="@{'/clubs/' + ${club.clubId} + '/join'}" method="post" style="display:inline;">
             <button type="submit" class="btn btn-success me-2">Join Club</button>
@@ -56,16 +41,14 @@
           </form>
           <button type="button" class="btn btn-outline-warning me-2" data-bs-toggle="modal" data-bs-target="#reportClubModal">Report Club</button>
         </div>
-        <!-- Logged out: CTA to login for join/report -->
         <div th:if="${userId == null}">
-          <a class="btn btn-success me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
+          <a class="btn btn成功 me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Join Club</a>
           <a class="btn btn-outline-warning me-2" th:href="@{/login(redirectTo=${'/clubs/' + club.clubId})}">Report Club</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- About us and Past Event Galleries -->
   <div class="row mb-4">
     <div class="col-md-6 mb-3">
       <div class="card h-100">
@@ -75,8 +58,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Past Event Gallery Section -->
     <div class="col-md-6 mb-3" id="past-gallery">
       <div class="card h-100">
         <div class="card-body d-flex flex-column">
@@ -92,15 +73,12 @@
               <span class="badge bg-secondary">View</span>
             </a>
           </div>
-          <div th:if="${pastEvents == null or #lists.isEmpty(pastEvents)}" class="text-muted">
-            No past events yet.
-          </div>
+          <div th:if="${pastEvents == null or #lists.isEmpty(pastEvents)}" class="text-muted">No past events yet.</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Upcoming Events section -->
   <div class="mb-4">
     <div class="card">
       <div class="card-body">
@@ -111,8 +89,8 @@
               <a class="text-decoration-none text-reset d-block" th:href="@{/events/{id}(id=${e.eventId})}">
                 <div class="card h-100 shadow-sm">
                   <div class="ratio ratio-16x9">
-    <img th:src="@{'/events/' + ${e.eventId} + '/image'}"
-          th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
+                    <img th:src="@{'/events/' + ${e.eventId} + '/image'}"
+                         th:attr="onerror=|this.onerror=null;this.src='@{/images/event-placeholder.jpg}'|"
                          class="w-100 h-100 object-cover" alt="event" referrerpolicy="no-referrer" />
                   </div>
                   <div class="card-body py-2">
@@ -125,15 +103,11 @@
             </div>
           </div>
         </div>
-        <div th:if="${clubEvents == null or #lists.isEmpty(clubEvents)}">
-          <p class="card-text">No upcoming events for this club.</p>
-        </div>
+        <div th:if="${clubEvents == null or #lists.isEmpty(clubEvents)}"><p class="card-text">No upcoming events for this club.</p></div>
       </div>
     </div>
   </div>
 
-
-  <!-- Report Modal: Report a club -->
   <div class="modal fade" id="reportClubModal" tabindex="-1" aria-labelledby="reportClubModalLabel" aria-hidden="true">
     <div class="modal-dialog">
       <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/report'}">
@@ -153,16 +127,15 @@
     </div>
   </div>
 
-  <!-- Edit Modal: Edit club details (organisers only) -->
   <div class="modal fade" id="editClubModal" tabindex="-1" aria-labelledby="editClubModalLabel" aria-hidden="true" th:if="${isOrganizer}">
     <div class="modal-dialog">
-    <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/edit'}">
+      <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/edit'}">
         <div class="modal-header">
           <h5 class="modal-title" id="editClubModalLabel">Edit Club</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-      <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
           <div class="mb-3">
             <label for="clubName" class="form-label">Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control" id="clubName" name="name" th:value="${club.name}" required maxlength="150">
@@ -171,7 +144,6 @@
             <label for="clubDescription" class="form-label">Description</label>
             <textarea class="form-control" id="clubDescription" name="description" rows="4" th:text="${club.description}"></textarea>
           </div>
-          <!-- Image is managed via upload on creation for now; editing image can be added later -->
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -181,7 +153,6 @@
     </div>
   </div>
 
-  <!-- Delete Modal: Confirm delete club (organisers only) -->
   <div class="modal fade" id="deleteClubModal" tabindex="-1" aria-labelledby="deleteClubModalLabel" aria-hidden="true" th:if="${isOrganizer}">
     <div class="modal-dialog">
       <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/delete'}">
@@ -202,28 +173,45 @@
   </div>
 </main>
 
-<!-- Scripts -->
-<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+<div class="modal fade" id="moderationModal" tabindex="-1" aria-hidden="true" th:if="${moderationBlocked}">
+  <div class="modal-dialog">
+    <div class="modal-content border-danger">
+      <div class="modal-header">
+        <h5 class="modal-title text-danger">Action blocked</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p th:text="${moderationMsg}">Your content seems inappropriate and was blocked. Please rephrase and try again.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
 
+<script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
 <script>
 (function () {
   const p = new URLSearchParams(window.location.search).get('open');
-  const map = {
-    editClub:    '#editClubModal',
-    deleteClub:  '#deleteClubModal',
-    createEvent: '#createEventModal'
-  };
+  const map = { editClub: '#editClubModal', deleteClub: '#deleteClubModal', createEvent: '#createEventModal' };
   const sel = map[p];
-  if (!sel) return;
-  const el = document.querySelector(sel);
-  if (el) bootstrap.Modal.getOrCreateInstance(el).show();
+  if (sel) {
+    const el = document.querySelector(sel);
+    if (el) bootstrap.Modal.getOrCreateInstance(el).show();
+  }
+  const modEl = document.getElementById('moderationModal');
+  if (modEl) {
+    bootstrap.Modal.getOrCreateInstance(modEl).show();
+    const createEl = document.getElementById('createEventModal');
+    if (createEl) bootstrap.Modal.getOrCreateInstance(createEl).show();
+  }
 })();
 </script>
 
-<!-- Create Event Modal (organisers only) -->
 <div class="modal fade" id="createEventModal" tabindex="-1" aria-labelledby="createEventModalLabel" aria-hidden="true" th:if="${isOrganizer}">
   <div class="modal-dialog">
-  <form class="modal-content" method="post" enctype="multipart/form-data" th:action="@{'/clubs/' + ${club.clubId} + '/events/create'}">
+    <form class="modal-content" method="post" enctype="multipart/form-data" th:action="@{'/clubs/' + ${club.clubId} + '/events/create'}">
       <div class="modal-header">
         <h5 class="modal-title" id="createEventModalLabel">Create Event</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -232,11 +220,11 @@
         <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
         <div class="mb-3">
           <label for="eventName" class="form-label">Name <span class="text-danger">*</span></label>
-          <input type="text" class="form-control" id="eventName" name="name" required maxlength="200">
+          <input type="text" class="form-control" id="eventName" name="name" required maxlength="200" th:value="${lastEventName}">
         </div>
         <div class="mb-3">
           <label for="eventDescription" class="form-label">Description <span class="text-danger">*</span></label>
-          <textarea class="form-control" id="eventDescription" name="description" rows="4" required maxlength="2000"></textarea>
+          <textarea class="form-control" id="eventDescription" name="description" rows="4" required maxlength="2000" th:text="${lastEventDescription}"></textarea>
         </div>
         <div class="mb-3">
           <label for="eventDate" class="form-label">Date and Time <span class="text-danger">*</span></label>
@@ -273,18 +261,15 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-success">Create Event</button>
+        <button type="submit" class="btn btn成功">Create Event</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- Add Past Gallery Modal -->
 <div class="modal fade" id="addPastGalleryModal" tabindex="-1" aria-labelledby="addPastGalleryModalLabel" aria-hidden="true" th:if="${isOrganizer}">
   <div class="modal-dialog">
-    <form class="modal-content" method="post"
-          th:action="@{'/clubs/' + ${club.clubId} + '/past-gallery'}"
-          enctype="multipart/form-data">
+    <form class="modal-content" method="post" th:action="@{'/clubs/' + ${club.clubId} + '/past-gallery'}" enctype="multipart/form-data">
       <div class="modal-header">
         <h5 class="modal-title" id="addPastGalleryModalLabel">Add Past Event Gallery</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
