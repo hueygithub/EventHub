@@ -1,7 +1,8 @@
 package au.edu.rmit.sept.webapp.event.controllers;
 
-import au.edu.rmit.sept.webapp.common.services.CommentUserReportService;
 import au.edu.rmit.sept.webapp.common.repositories.ImageRepository;
+import au.edu.rmit.sept.webapp.common.services.CommentUserReportService;
+import au.edu.rmit.sept.webapp.common.services.ModerationService;
 import au.edu.rmit.sept.webapp.event.repositories.EventReadRepository;
 import au.edu.rmit.sept.webapp.event.repositories.FeedbackRepository;
 import jakarta.servlet.http.HttpSession;
@@ -9,19 +10,19 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
 
 @Controller
 @RequestMapping("/events")
@@ -32,40 +33,48 @@ public class EventGalleryController {
     private final EventReadRepository eventReadRepository;
     private final CommentUserReportService cuReportService;
     private final JdbcTemplate jdbc;
+    private final ModerationService moderationService;
 
     public EventGalleryController(ImageRepository imageRepository,
                                   FeedbackRepository feedbackRepository,
                                   EventReadRepository eventReadRepository,
                                   CommentUserReportService cuReportService,
-                                  JdbcTemplate jdbc) {
+                                  JdbcTemplate jdbc,
+                                  ModerationService moderationService) {
         this.imageRepository = imageRepository;
         this.feedbackRepository = feedbackRepository;
         this.eventReadRepository = eventReadRepository;
         this.cuReportService = cuReportService;
         this.jdbc = jdbc;
+        this.moderationService = moderationService;
     }
 
     @GetMapping("/{eventId}/gallery")
     public String viewGallery(@PathVariable int eventId, Model model, HttpSession session, RedirectAttributes ra) {
         try {
             var e = eventReadRepository.getEventBasic(eventId);
+
             var ids = imageRepository.findVisibleImageIdsByEvent(eventId);
             List<String> imageUrls = new ArrayList<>(ids != null ? ids.size() : 0);
             if (ids != null) for (Long id : ids) imageUrls.add("/events/" + eventId + "/images/" + id);
+
             var comments = feedbackRepository.listByEvent(eventId);
             if (comments == null) comments = java.util.List.of();
+
             Long userId = getUserId(session);
             boolean isOrganizer = (userId != null) && eventReadRepository.isUserOrganizerForEvent(userId, eventId);
+
             model.addAttribute("eventId", eventId);
             model.addAttribute("eventName", e.name());
             model.addAttribute("eventDate", e.date() != null
                     ? e.date().format(DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm"))
                     : "Date not available");
             model.addAttribute("images", imageUrls);
-            List<Map<String,Object>> imageList = new ArrayList<>(ids != null ? ids.size() : 0);
+
+            List<Map<String, Object>> imageList = new ArrayList<>(ids != null ? ids.size() : 0);
             if (ids != null) {
                 for (Long id : ids) {
-                    Map<String,Object> m = new HashMap<>();
+                    Map<String, Object> m = new HashMap<>();
                     m.put("id", id);
                     m.put("url", "/events/" + eventId + "/images/" + id);
                     imageList.add(m);
@@ -91,11 +100,13 @@ public class EventGalleryController {
                                 RedirectAttributes ra) {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
+
         String r = reason == null ? "" : reason.trim();
         if (r.isEmpty()) {
             ra.addFlashAttribute("error", "Reason is required.");
             return "redirect:/events/" + eventId + "/gallery";
         }
+
         cuReportService.reportComment(eventId, commentId, userId, r);
         ra.addFlashAttribute("message", "Report submitted.");
         return "redirect:/events/" + eventId + "/gallery";
@@ -109,11 +120,13 @@ public class EventGalleryController {
                              RedirectAttributes ra) {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
+
         String r = reason == null ? "" : reason.trim();
         if (r.isEmpty()) {
             ra.addFlashAttribute("error", "Reason is required.");
             return "redirect:/events/" + eventId + "/gallery";
         }
+
         cuReportService.reportUser(targetUserId, userId, r);
         ra.addFlashAttribute("message", "Report submitted.");
         return "redirect:/events/" + eventId + "/gallery";
@@ -127,10 +140,11 @@ public class EventGalleryController {
             }
             byte[] bytes = imageRepository.fetchImageBytes(imageId);
             if (bytes == null || bytes.length == 0) return ResponseEntity.notFound().build();
+
             return ResponseEntity.ok()
-                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
-                .contentType(sniffContentType(bytes))
-                .body(new ByteArrayResource(bytes));
+                    .header(HttpHeaders.CACHE_CONTROL, "public, max-age=3600")
+                    .contentType(sniffContentType(bytes))
+                    .body(new ByteArrayResource(bytes));
         } catch (Exception e) {
             return ResponseEntity.internalServerError().body("Failed to load image");
         }
@@ -143,15 +157,18 @@ public class EventGalleryController {
                             RedirectAttributes ra) {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
+
         if (!eventReadRepository.isUserOrganizerForEvent(userId, eventId)) {
             ra.addFlashAttribute("error", "Only organizers can add images.");
             return "redirect:/events/" + eventId + "/gallery";
         }
+
         try {
-            java.util.List<byte[]> toInsert = new java.util.ArrayList<>();
+            List<byte[]> toInsert = new ArrayList<>();
             if (photos != null) {
                 for (MultipartFile f : photos) {
                     if (f == null || f.isEmpty()) continue;
+
                     String ct = f.getContentType();
                     if (!isSupportedImageContentType(ct)) {
                         ra.addFlashAttribute("error", "Unsupported file: " + safe(f.getOriginalFilename()));
@@ -164,6 +181,7 @@ public class EventGalleryController {
                     toInsert.add(f.getBytes());
                 }
             }
+
             if (toInsert.isEmpty()) {
                 ra.addFlashAttribute("error", "No valid images to upload.");
             } else {
@@ -184,15 +202,33 @@ public class EventGalleryController {
                              RedirectAttributes ra) {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
+
         try {
             int r = rating == null ? 3 : Math.max(1, Math.min(5, rating));
             String c = content == null ? "" : content.trim();
+
             if (c.isEmpty()) {
                 ra.addFlashAttribute("error", "Comment cannot be empty.");
-            } else {
-                feedbackRepository.addFeedback(eventId, userId, r, c);
-                ra.addFlashAttribute("message", "Comment posted.");
+                return "redirect:/events/" + eventId + "/gallery";
             }
+
+            // 🔎 AI moderation BEFORE saving — early return if blocked
+            var decision = moderationService.check(c);
+            System.out.printf("[moderation] event=%d flagged=%s score=%.4f model=%s%n",
+                    eventId, decision.flagged(), decision.score(), decision.model());
+
+            if (decision.flagged()) {
+                ra.addFlashAttribute("moderationBlocked", true);
+                ra.addFlashAttribute("moderationMsg",
+                        "Your comment seems inappropriate and was blocked. Please rephrase and try again.");
+                ra.addFlashAttribute("lastAttemptedComment", c);
+                return "redirect:/events/" + eventId + "/gallery";
+            }
+
+            
+            feedbackRepository.addFeedback(eventId, userId, r, c);
+            ra.addFlashAttribute("message", "Comment posted.");
+
         } catch (Exception e) {
             ra.addFlashAttribute("error", "Failed to post comment.");
         }
@@ -206,10 +242,12 @@ public class EventGalleryController {
                               RedirectAttributes ra) {
         Long userId = getUserId(session);
         if (userId == null) return "redirect:/login";
+
         if (!eventReadRepository.isUserOrganizerForEvent(userId, eventId)) {
             ra.addFlashAttribute("error", "Only organizers can delete images.");
             return "redirect:/events/" + eventId + "/gallery";
         }
+
         try {
             if (!imageRepository.imageBelongsToEvent(imageId, eventId)) {
                 ra.addFlashAttribute("error", "Image not found.");
@@ -237,7 +275,9 @@ public class EventGalleryController {
         return ct.toLowerCase().startsWith("image/");
     }
 
-    private static String safe(String s) { return s == null ? "" : StringUtils.cleanPath(s); }
+    private static String safe(String s) {
+        return s == null ? "" : StringUtils.cleanPath(s);
+    }
 
     private static MediaType sniffContentType(byte[] b) {
         if (b.length >= 4) {

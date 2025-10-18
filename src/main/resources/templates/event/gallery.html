@@ -70,7 +70,10 @@
             <input type="radio" id="star2" name="rating" value="2"><label for="star2">★</label>
             <input type="radio" id="star1" name="rating" value="1"><label for="star1">★</label>
           </div>
-          <textarea class="comment-textbox" name="content" rows="1" placeholder="Share your thoughts on this event..." maxlength="2000" required></textarea>
+          <textarea class="comment-textbox" name="content" rows="1"
+                    placeholder="Share your thoughts on this event..." maxlength="2000" required
+                    th:text="${lastAttemptedComment}">
+          </textarea>
           <button class="btn post-button btn-success" type="submit">Post</button>
         </form>
       </div>
@@ -113,6 +116,7 @@
             </div>
           </div>
 
+          <!-- report modals unchanged ... -->
           <div class="modal fade" th:id="${'reportComment-' + c.feedbackId}" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
               <form class="modal-content" method="post" th:action="@{'/events/' + ${eventId} + '/gallery/report/comment'}">
@@ -193,9 +197,37 @@
     </div>
   </div>
 
+  <!-- MODERATION POPUP -->
+  <div class="modal fade" id="moderationModal" tabindex="-1" aria-hidden="true"
+       th:if="${moderationBlocked}">
+    <div class="modal-dialog">
+      <div class="modal-content border-danger">
+        <div class="modal-header">
+          <h5 class="modal-title text-danger">Comment blocked</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p th:text="${moderationMsg}">Your comment seems inappropriate and was blocked. Please rephrase and try again.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- /MODERATION POPUP -->
+
   <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
   <script>
   document.addEventListener("DOMContentLoaded", function() {
+    // Show moderation popup if present
+    const modEl = document.getElementById("moderationModal");
+    if (modEl) {
+      const modal = new bootstrap.Modal(modEl);
+      modal.show();
+    }
+
+    // Image previews
     const input = document.getElementById("photoInput");
     const preview = document.getElementById("previewContainer");
     if (!input) return;
